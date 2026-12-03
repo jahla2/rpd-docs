@@ -63,3 +63,6 @@
 
 /* Developer preview containment, using existing shared tokens. */
 .organize-stack fieldset{min-width:0;width:100%;border:1px solid var(--border);border-radius:8px;padding:12px}.organize-stack fieldset legend{overflow-wrap:anywhere;max-width:100%}.organize-stack ul{padding-left:24px;overflow-wrap:anywhere}.organize-stack .sample-source pre{max-width:100%;min-width:0}
+
+/* U4.09 usage and workspace management. */
+.management-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;min-width:0}.management-metrics strong{font-size:24px;font-variant-numeric:tabular-nums}.usage-progress{width:100%;accent-color:var(--primary)}.organize-module .ui-table td{overflow-wrap:anywhere}.organize-module .ui-table td p{overflow-wrap:anywhere}
