@@ -10,3 +10,5 @@ test('desktop navigation and all preview routes',async({page,request})=>{await p
 test('copy sample JSON with permitted clipboard',async({page,context})=>{await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toHaveText('Sample JSON copied.');expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('INV-001')});
 test('landscape and 200 percent equivalent reflow',async({page})=>{for(const [width,height] of [[844,390],[720,450]]){await page.setViewportSize({width,height});await page.goto('/');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}});
 
+
+test('mobile get started closes drawer and opens playground',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByRole('button',{name:/Menu/}).click();await page.getByRole('dialog').getByRole('link',{name:'Get started'}).click();await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page).toHaveURL(/#playground$/)});
