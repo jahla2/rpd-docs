@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Brand, CTA, PreviewNotice } from '@/components/ui/primitives';
 import { navGroups } from '../navigation';
 export function MarketingHeader(){
@@ -9,6 +9,7 @@ export function MarketingHeader(){
  const dialog=useRef<HTMLDialogElement>(null);
  const trigger=useRef<HTMLButtonElement>(null);
  function close(){dialog.current?.close();setOpen(false);trigger.current?.focus()}
+ useEffect(()=>{const desktop=window.matchMedia('(min-width: 1024px)');function onResize(){if(desktop.matches&&dialog.current?.open){dialog.current.close();setOpen(false)}}desktop.addEventListener('change',onResize);return()=>desktop.removeEventListener('change',onResize)},[]);
  return <header data-section="L01" className="marketing-header"><PreviewNotice/><div className="container nav-bar"><Brand/>
  <nav className="desktop-nav" aria-label="Main navigation" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActive(null)}} onKeyDown={e=>{if(e.key==='Escape'){setActive(null);(e.currentTarget.querySelector('button[aria-expanded="true"]') as HTMLButtonElement|null)?.focus()}}}>
  {navGroups.map(g=><div className="nav-group" key={g.label}><button className="nav-trigger" aria-expanded={active===g.label} onClick={()=>setActive(active===g.label?null:g.label)}>{g.label}<span aria-hidden="true">⌄</span></button>{active===g.label&&<div className="nav-panel">{g.links.map(([name,url])=><Link key={url} href={url} onClick={()=>setActive(null)}>{name}<small>{url.includes('#')?'On this page':'Preview page'}</small></Link>)}</div>}</div>)}

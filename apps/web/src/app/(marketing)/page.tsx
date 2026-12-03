@@ -14,4 +14,4 @@ import { PricingPreview } from '@/features/marketing/sections/PricingPreview';
 import { FAQ } from '@/features/marketing/sections/FAQ';
 import { FinalCTA } from '@/features/marketing/sections/FinalCTA';
 import { MarketingFooter } from '@/features/marketing/sections/MarketingFooter';
-export default function Home(){return <><MarketingHeader/><main id="main"><Hero/><ExtractionPlayground/><SupportedDocuments/><HowItWorks/><ProductFeatures/><FinanceSection/><AdaptiveIntelligence/><BenchmarkSection/><DevelopersSection/><IntegrationsDeployment/><TrustSection/><PricingPreview/><FAQ/><FinalCTA/></main><MarketingFooter/></>}
+export default function Home(){return <><MarketingHeader/><main id="main" tabIndex={-1}><Hero/><ExtractionPlayground/><SupportedDocuments/><HowItWorks/><ProductFeatures/><FinanceSection/><AdaptiveIntelligence/><BenchmarkSection/><DevelopersSection/><IntegrationsDeployment/><TrustSection/><PricingPreview/><FAQ/><FinalCTA/></main><MarketingFooter/></>}
