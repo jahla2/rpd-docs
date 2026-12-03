@@ -74,7 +74,8 @@ test('route render failure hides internal error and recovers on reload',async({p
  const heading=page.getByRole('heading',{name:'Something went wrong.'});
  await expect(heading).toBeVisible();
  await expect(heading).toBeFocused();
- await expect(page.getByText('Fictional development recovery probe',{exact:true})).toHaveCount(0);
+ // Next development diagnostics may display the deliberate exception outside the application main.
+ await expect(page.locator('main#main')).not.toContainText('Fictional development recovery probe');
  await expect(page.getByRole('button',{name:'Try again'})).toBeVisible();
  await page.getByRole('link',{name:'Return to home',exact:true}).click();await expect(page).toHaveURL('/');
  await page.goto('/dev/recovery');await page.reload();await expect(page.getByRole('heading',{name:'Development recovery probe'})).toBeVisible();
