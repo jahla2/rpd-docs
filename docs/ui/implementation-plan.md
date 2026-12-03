@@ -76,3 +76,7 @@ Evidence: tracked original package-lock.json (hash verified), npm ci, token pari
 
 ## Coding agent instruction
 Read docs/ui/README.md and this checklist first. Implement U0 then L01–L16 one section at a time. Do not skip ahead to dashboard or new backend functions before landing and public pages accepted. Use React and strict TypeScript; do not scaffold Angular. Preserve existing backend and code-bearing tests. Use labeled fixtures for preview; no fake production functionality. Update task status only after verified implementation, responsive screenshots, tests and review; small reviewable commits. Report blockers explicitly. Final paid pricing, legal text, branding approval and production release still pending.
+
+
+## U2.04 finance delivery — source implemented, verification pending
+2026-12-03: Dedicated `/solutions/finance` source, shared reconciliation preview, AP use cases, evidence/validation/exception guidance, FAQ and product links added. Route registry updated. Added six-width Playwright coverage, screenshots and axe assertions at 390/1440, interaction/navigation tests and route-registry unit regression. New CI results pending; previous baseline 115 browser / 37 unit tests remains the last documented count. U2.04 remains unchecked; official progress 20/50. After finance CI and review, next is `/solutions/procurement`, followed by logistics, contracts and `/docs`. No live integration, backend or production changes; manual acceptance remains open.

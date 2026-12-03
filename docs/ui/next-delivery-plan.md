@@ -47,3 +47,7 @@ Reuse PublicPage, PublicHero, Section, Card, shared tokens and typed fixture mod
 5. Developer documentation hub (`/docs`): verify existing API contracts before examples; distinguish actual endpoints from future plans.
 
 Reuse shared layouts and synthetic fixtures, label capability boundaries, test routes and interactions at six widths, retain axe checks and screenshots. U2.04 is a single checklist item; check it only after all five destinations pass. No backend or deployment changes; manual acceptance gates remain open.
+
+
+## U2.04 finance delivery — source implemented, verification pending
+2026-12-03: Dedicated `/solutions/finance` source, shared reconciliation preview, AP use cases, evidence/validation/exception guidance, FAQ and product links added. Route registry updated. Added six-width Playwright coverage, screenshots and axe assertions at 390/1440, interaction/navigation tests and route-registry unit regression. New CI results pending; previous baseline 115 browser / 37 unit tests remains the last documented count. U2.04 remains unchecked; official progress 20/50. After finance CI and review, next is `/solutions/procurement`, followed by logistics, contracts and `/docs`. No live integration, backend or production changes; manual acceptance remains open.
