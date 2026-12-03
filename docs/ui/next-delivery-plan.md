@@ -8,7 +8,7 @@ Date: 2026-12-03. This is an ordered execution guide for existing tasks, not dup
 3. **U0.04/U1.17 visual acceptance:** updated desktop/mobile section contact sheets inspected; automated six-width and keyboard checks passed. Still verify actual 200% zoom, manual keyboard and assistive technology; confirm no unintended overlap or page overflow. Review typography, section rhythm, hero and demo with owner. Capture baseline evidence and record explicit owner acceptance. Noindex remains during private preview; production canonical/SEO and verified claims later. Update checklist only after completion.
 
 ## U2 — Public website pages
-Owner requested continuation after receiving landing screenshots; proceed with U2.01 and U2.02 preview implementation; U2.03 after regression verification. Navigation regression checks passed (57 browser tests, run 47035685932). Pricing, About and Contact source/automated checks complete; owner confirmed local checkout synchronized to 3b73c79 (0 ahead/0 behind). Local browser rendering after restart remains unconfirmed. U2.03 in progress per owner continuation; Extraction verified, Classification source implemented. Local review remains outstanding. Final owner visual approval and manual accessibility acceptance remain open and must be recorded before wider rollout. No actual paid pricing or production approval inferred.
+Owner requested continuation after receiving landing screenshots; proceed with U2.01 and U2.02 preview implementation; U2.03 after regression verification. Navigation regression checks passed (57 browser tests, run 47035685932). Pricing, About and Contact source/automated checks complete; owner confirmed local checkout synchronized to 3b73c79 (0 ahead/0 behind). Local browser rendering after restart remains unconfirmed. U2.03 in progress per owner continuation; Extraction and Classification verified, Split & Merge source implemented. Local review remains outstanding. Final owner visual approval and manual accessibility acceptance remain open and must be recorded before wider rollout. No actual paid pricing or production approval inferred.
 | Order | Existing task | Deliverable |
 |---|---|---|
 | 1 | U2.01 — complete | /pricing: four plan concept cards, comparison, usage estimator and FAQs; paid amounts TBD, no checkout |
@@ -31,9 +31,9 @@ These are ordered deliverables inside the existing U2.03 task, not additional ro
 | Order | Route | UI deliverable |
 |---|---|---|
 | 1 | /product/extraction — verified (67 browser / 12 unit, run 47040101848) | Schema-driven field/table extraction, synthetic invoice and structured output, source evidence, current vs planned capability labels |
-| 2 | /product/classification — source implemented, CI pending | Known/custom/unknown classification preview, supported formats and review routing |
-| 3 | /product/splitting — next after Classification verification | Synthetic multi-page split/merge preview, page ranges and lineage |
-| 4 | /product/review | Source-linked field/table review and exception states |
+| 2 | /product/classification — verified (76 browser / 16 unit, run 47060593856) | Known/custom/unknown classification preview, supported formats and review routing |
+| 3 | /product/splitting — source implemented, CI pending | Synthetic multi-page split/merge preview, page ranges and lineage |
+| 4 | /product/review — next after Split & Merge verification | Source-linked field/table review and exception states |
 | 5 | /product/workflows | Preview routing diagram, validation gates and workflow versioning concepts |
 | 6 | /product/reconciliation | ERP import, matching, exceptions and export preview with synthetic financial data |
 
