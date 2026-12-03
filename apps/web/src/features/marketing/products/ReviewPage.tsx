@@ -19,5 +19,5 @@ export function ReviewPage(){return <>
  ['What happens to original extracted values?','They are preserved separately from corrections. History shows saved changes and approval until reset or reload.'],
  ['Is this a production audit log?','No. Persistent audit events, user identities, permissions and evidence storage require backend implementation and security verification.']
  ].map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></Section>
- <section className="section"><div className="container"><div className="final-card"><span className="eyebrow">Explore more</span><h2>Connect review with the right workflow.</h2><p>Explore extraction and the planned workflow automation experience.</p><div className="actions"><CTA href="/product/extraction">Explore extraction</CTA><CTA href="/product/workflows" secondary>Explore workflows roadmap</CTA></div></div></div></section>
+ <section className="section"><div className="container"><div className="final-card"><span className="eyebrow">Explore more</span><h2>Connect review with the right workflow.</h2><p>Explore extraction and the workflow automation preview.</p><div className="actions"><CTA href="/product/extraction">Explore extraction</CTA><CTA href="/product/workflows" secondary>Explore workflows preview</CTA></div></div></div></section>
  </>}
