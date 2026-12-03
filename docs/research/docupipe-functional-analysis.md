@@ -12,7 +12,7 @@ Independent implementation informed by public documentation, product behavior, a
 - Technical blog (cursor and feedback): https://www.docupipe.ai/blog/why-ai-fails-to-understand-documents
 - Public dataset/scorer: https://github.com/DocuPipe/DocuBench
 - Documentation index for discovering review, splitting, webhooks, API and deployment guides: https://docs.docupipe.ai/llms.txt
-- Previously identified visual review guide https://docs.docupipe.ai/docs/generating-a-visual-review could not be reopened during this update; verify exact URL/contracts before implementing parity.
+- Visual review guide https://docs.docupipe.ai/docs/generating-a-visual-review re-opened successfully on 2026-12-03; it documents page/bbox annotations and qualitative confidence. Verify API contract before implementation.
 
 ## Findings
 V3 accepts a schema, chooses extraction strategies during page-wise traversal, and post-processes results; standard/high use different model capabilities. V2 offered manual spatial/sections/image and splitting choices. V3 exposes pageMap (1-indexed page attribution), optional guidelines, metadata and page selection (0-indexed), async job/standardization IDs, downloads and webhooks. Vendor docs report roughly 89% V2 vs 95% V3 on their evaluation; not the same as the DocuBench leaderboard. Standard/high are documented as 2/4 credits per page, not local compute cost.
@@ -55,3 +55,6 @@ Source files: [reviewer](../../apps/ai-engine/app/agents/document_reviewer.py), 
 
 ## Benchmark and performance
 See [evaluation](../benchmarks/adaptive-extraction-evaluation.md) for vendor-published leaderboard, local estimates, proposed targets and comparable test design. No real-PDF model execution was performed for this analysis. Avoid unsupported completion percentages. A fast deterministic path plus targeted AI and ERP reconciliation is our proposed differentiator, subject to measurement.
+
+## Product follow-up
+See [independent product PRD](../product/product-requirements.md) and [UI/UX specification](../product/ui-ux-design-spec.md) for public site, pricing, workspace navigation and format coverage analysis. Internal vendor PRD and authenticated dashboard remain inaccessible.
