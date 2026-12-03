@@ -1,0 +1,24 @@
+import {PublicHero} from '@/components/layout/PublicPage';
+import {CTA,Card,Section,Tag} from '@/components/ui/primitives';
+import {ClassificationDemo} from './ClassificationDemo';
+export function ClassificationPage(){return <>
+ <PublicHero label="Product · Document classification" title="Document Classification" description="Identify the kind of document before choosing an extraction or review path. Explore transparent class indicators and a conservative approach to unknown documents."><CTA href="#classification-demo">Try classification preview</CTA><CTA href="/product/extraction" secondary>Explore extraction</CTA></PublicHero>
+ <Section id="CL01" anchor="classification-demo" kicker="Interactive product preview" title="Choose a document. Inspect its route." description="Select one of six fictional samples, examine matched indicators and optionally enable an example custom rule. Results are illustrative deterministic rules, not model predictions."><ClassificationDemo/></Section>
+ <Section id="CL02" anchor="classification-coverage" kicker="Document types" title="Recognize supported records first." alt><div className="grid three">{[
+ ['Invoice','Invoice identifiers, suppliers and financial totals.','MVP scope'],
+ ['Supplier statement','Supplier accounts, transactions and balances.','MVP scope'],
+ ['Bank statement','Bank account metadata, transactions and balances.','MVP scope'],
+ ['Custom classes','Purchase-order example illustrates configurable categories; custom extraction schemas are not connected.','Planned'],
+ ['Unknown documents','No complete class match; retain for manual review.','Review path'],
+ ['Conflicting documents','Multiple class indicators; avoid choosing an unsupported class.','Review path']
+ ].map(([title,description,status])=><Card key={title} title={title} tag={<Tag tone={status==='MVP scope'?'success':'planned'}>{status}</Tag>}><p>{description}</p></Card>)}</div></Section>
+ <Section id="CL03" anchor="classification-process" kicker="Routing architecture" title="Classify before extracting." description="This sequence illustrates the intended processing contract; it is not a live execution trace."><ol className="steps">{[['Inspect','Identify text and document signals.'],['Classify','Compare signals with known or configured class rules.'],['Resolve','Retain ambiguous and unknown documents for review.'],['Route','Select an approved extraction path or manual review.']].map(([title,description],i)=><li key={title}><span className="step-number">{i+1}</span><h3>{title}</h3><p>{description}</p></li>)}</ol></Section>
+ <Section id="CL04" anchor="classification-formats" kicker="Format and capability boundaries" title="Separate file format from document class." alt><div className="grid two"><Card title="File format" tag={<Tag>Preview boundary</Tag>}><p>The sample viewer uses fixed text from fictional PDF examples. Real PDF and image intake, native text and OCR paths require verified backend integration.</p></Card><Card title="Document class" tag={<Tag tone="planned">Custom schema roadmap</Tag>}><p>Invoice, supplier statement and bank statement are the initial extraction scope. A recognized custom category does not automatically enable an extraction schema.</p></Card></div><div className="callout"><strong>Unknown is an explicit outcome.</strong><p>Confidence, classification accuracy and supported formats must be measured and verified before production claims.</p><CTA href="/#benchmarks" secondary>Explore evaluation approach</CTA></div></Section>
+ <Section id="CL05" anchor="classification-faq" kicker="Classification FAQ" title="How does the preview behave?"><div className="faq-list">{[
+ ['Can I upload a real document?','No. This preview uses six fixed fictional source snippets.'],
+ ['What does the custom rule do?','It recognizes the fictional purchase-order markers locally. The example still routes to review because no custom extraction schema is connected.'],
+ ['What happens with conflicting indicators?','The demo returns Unknown document and keeps the sample in manual review rather than selecting one class arbitrarily.'],
+ ['Are these real AI confidence scores?','No. The interface displays deterministic example rules and matched text, not model probabilities or measured accuracy.']
+ ].map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></Section>
+ <section className="section"><div className="container"><div className="final-card"><span className="eyebrow">Explore more</span><h2>Send the right document to the right workflow.</h2><p>Explore extraction today and the planned split and merge experience.</p><div className="actions"><CTA href="/product/extraction">Explore extraction</CTA><CTA href="/product/splitting" secondary>Explore split &amp; merge roadmap</CTA></div></div></div></section>
+ </>}

@@ -13,8 +13,8 @@ export type PreviewPath = keyof typeof previewRoutes;
 export function isPreviewPath(path:string):path is PreviewPath{return Object.hasOwn(previewRoutes,path)}
  
 // One registry separates completed public pages from navigation-only previews.
-export const implementedPublicPaths = ['/','/pricing','/about','/contact','/product/extraction'] as const;
+export const implementedPublicPaths = ['/','/pricing','/about','/contact','/product/extraction','/product/classification'] as const;
 export function isImplementedPublicPath(path:string){return implementedPublicPaths.some(p=>p===path)}
 export function isPlaceholderPath(path:string):path is PreviewPath{return isPreviewPath(path)&&!isImplementedPublicPath(path)}
 export function navigationStatus(path:string){return path.startsWith('/#')?'Landing page':isImplementedPublicPath(path)?'Product preview':'Coming soon'}
-export function destinationHeading(path:PreviewPath){return path==='/about'?'About RPD Docs':path==='/contact'?'Contact RPD Docs':path==='/product/extraction'?'Document Extraction':previewRoutes[path]}
+export function destinationHeading(path:PreviewPath){return path==='/about'?'About RPD Docs':path==='/contact'?'Contact RPD Docs':path==='/product/extraction'?'Document Extraction':path==='/product/classification'?'Document Classification':previewRoutes[path]}
