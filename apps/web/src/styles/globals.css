@@ -16,3 +16,6 @@
 @media(min-width:768px){.public-hero{padding-block:88px 64px}.mission-grid{grid-template-columns:1fr 1fr;align-items:center}.contact-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
 @media(min-width:1024px){.contact-form .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:639px){.public-hero .actions,.contact-actions{display:grid;width:100%}.public-hero .actions>*,.contact-actions>*{width:100%}}
+
+/* Keep hidden dropdowns out of the focus order; anchor active state is visible. */
+.nav-panel[hidden]{display:none}.marketing-header{position:relative;z-index:20}.desktop-nav a[aria-current=page],.mobile-drawer a[aria-current=page]{color:var(--primary);font-weight:700}.nav-panel a:focus-visible{background:var(--background)}

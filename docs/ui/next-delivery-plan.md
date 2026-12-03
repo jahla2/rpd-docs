@@ -8,7 +8,7 @@ Date: 2026-12-03. This is an ordered execution guide for existing tasks, not dup
 3. **U0.04/U1.17 visual acceptance:** updated desktop/mobile section contact sheets inspected; automated six-width and keyboard checks passed. Still verify actual 200% zoom, manual keyboard and assistive technology; confirm no unintended overlap or page overflow. Review typography, section rhythm, hero and demo with owner. Capture baseline evidence and record explicit owner acceptance. Noindex remains during private preview; production canonical/SEO and verified claims later. Update checklist only after completion.
 
 ## U2 — Public website pages
-Owner requested continuation after receiving landing screenshots; proceed with U2.01 and U2.02 preview implementation; U2.03 after regression verification. Final owner visual approval and manual accessibility acceptance remain open and must be recorded before wider rollout. No actual paid pricing or production approval inferred.
+Owner requested continuation after receiving landing screenshots; proceed with U2.01 and U2.02 preview implementation; U2.03 after regression verification. Prioritize the owner-reported dropdown navigation defect: actual menu click-through tests on desktop and mobile, direct links, keyboard, history and shared placeholder shell. Final owner visual approval and manual accessibility acceptance remain open and must be recorded before wider rollout. No actual paid pricing or production approval inferred.
 | Order | Existing task | Deliverable |
 |---|---|---|
 | 1 | U2.01 | /pricing: four plan concept cards, comparison, usage estimator and FAQs; paid amounts TBD, no checkout |
