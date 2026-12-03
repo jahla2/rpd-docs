@@ -13,8 +13,8 @@ export type PreviewPath = keyof typeof previewRoutes;
 export function isPreviewPath(path:string):path is PreviewPath{return Object.hasOwn(previewRoutes,path)}
  
 // One registry separates completed public pages from navigation-only previews.
-export const implementedPublicPaths = ['/','/pricing','/about','/contact','/product/extraction','/product/classification','/product/splitting'] as const;
+export const implementedPublicPaths = ['/','/pricing','/about','/contact','/product/extraction','/product/classification','/product/splitting','/product/review'] as const;
 export function isImplementedPublicPath(path:string){return implementedPublicPaths.some(p=>p===path)}
 export function isPlaceholderPath(path:string):path is PreviewPath{return isPreviewPath(path)&&!isImplementedPublicPath(path)}
 export function navigationStatus(path:string){return path.startsWith('/#')?'Landing page':isImplementedPublicPath(path)?'Product preview':'Coming soon'}
-export function destinationHeading(path:PreviewPath){return path==='/about'?'About RPD Docs':path==='/contact'?'Contact RPD Docs':path==='/product/extraction'?'Document Extraction':path==='/product/classification'?'Document Classification':path==='/product/splitting'?'Document Split & Merge':previewRoutes[path]}
+export function destinationHeading(path:PreviewPath){return path==='/about'?'About RPD Docs':path==='/contact'?'Contact RPD Docs':path==='/product/extraction'?'Document Extraction':path==='/product/classification'?'Document Classification':path==='/product/splitting'?'Document Split & Merge':path==='/product/review'?'Visual Review':previewRoutes[path]}

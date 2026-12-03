@@ -19,5 +19,5 @@ export function SplittingPage(){return <>
  ['Can I change page order?','Merge mode lets you reorder whole source documents. Internal page order stays intact. Split mode preserves packet order.'],
  ['Does this generate an output file?','No. It displays groups and lineage only. PDF generation and persistent job processing are deferred to backend integration.']
  ].map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></Section>
- <section className="section"><div className="container"><div className="final-card"><span className="eyebrow">Explore more</span><h2>Organize first. Review with confidence.</h2><p>Explore source-linked extraction and the planned visual review experience.</p><div className="actions"><CTA href="/product/extraction">Explore extraction</CTA><CTA href="/product/review" secondary>Explore visual review roadmap</CTA></div></div></div></section>
+ <section className="section"><div className="container"><div className="final-card"><span className="eyebrow">Explore more</span><h2>Organize first. Review with confidence.</h2><p>Explore source-linked extraction and the visual review preview.</p><div className="actions"><CTA href="/product/extraction">Explore extraction</CTA><CTA href="/product/review" secondary>Explore visual review preview</CTA></div></div></div></section>
  </>}
