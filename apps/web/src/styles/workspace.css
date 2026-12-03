@@ -60,3 +60,6 @@
 
 /* U4.06 ordered workflow steps and review evidence. */
 .automation-steps{display:grid;gap:10px;list-style:decimal;padding-left:28px;width:100%;min-width:0}.automation-steps li{padding:10px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere}.automation-steps li p{margin-top:4px}.organize-module .ui-table-wrap{width:100%;min-width:0}.organize-module .ui-table td p{font-size:12px}
+
+/* Developer preview containment, using existing shared tokens. */
+.organize-stack fieldset{min-width:0;width:100%;border:1px solid var(--border);border-radius:8px;padding:12px}.organize-stack fieldset legend{overflow-wrap:anywhere;max-width:100%}.organize-stack ul{padding-left:24px;overflow-wrap:anywhere}.organize-stack .sample-source pre{max-width:100%;min-width:0}
