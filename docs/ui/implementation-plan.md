@@ -191,3 +191,6 @@ Owner requested API Keys, Webhooks, Activity & Jobs preserving gates. Previous U
 
 ### U4.08 independent retry chain refinement
 Each simulated webhook event receives a separate immutable delivery chain ID. Retries preserve that chain and cannot be repeated after a subsequent attempt, while later independent deliveries of the same event remain retryable. Completed job snapshots display finalized rather than awaiting-review stages. Regression covers two independent failed deliveries with successful retries. Source CI pending; U4.08 remains unchecked, 35/50 verified. No network or backend changes.
+
+### U4.08 strict job event typing
+Initial [CI 47217100895](https://github.com/jahla2/rpd-docs/actions/runs/47217100895) passed dependency, token and lint steps but failed TypeScript TS2769 on inferred job-event literal types during concatenation of failure events. Explicitly type the event projection with Job.events element type; preserve all test and production-route guards. Independent webhook delivery chain correction is included. Finance documentation CI 47215889277 passed. U4.08 remains unchecked pending full fresh CI and screenshot verification; 35/50 checked. Manual acceptance unchanged.

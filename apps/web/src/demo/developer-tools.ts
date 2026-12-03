@@ -40,7 +40,7 @@ export function initialJobs(w:DemoWorkspace):Job[]{
  const docs=dashboardFixtures[w];return (['queued','processing','failed','review','completed'] as const).flatMap(status=>{
  const doc=docs.find(d=>d.status===status);if(!doc)return [];
  const step=status==='queued'?0:status==='processing'||status==='failed'?2:4;
- return [{id:'JOB-'+doc.id,documentId:doc.id,status,step,attempt:1,events:Array.from({length:step+1},(_,i)=>({attempt:1,message:status==='completed'&&i===4?'Finalized sample':jobStages[i],sampleMs:i*250})).concat(status==='failed'?[{attempt:1,message:'Illustrative stage failure',sampleMs:600}]:[])}];
+ return [{id:'JOB-'+doc.id,documentId:doc.id,status,step,attempt:1,events:Array.from({length:step+1},(_,i):Job['events'][number]=>({attempt:1,message:status==='completed'&&i===4?'Finalized sample':jobStages[i],sampleMs:i*250})).concat(status==='failed'?[{attempt:1,message:'Illustrative stage failure',sampleMs:600}]:[])}];
  });
 }
 export function jobAction(jobs:readonly Job[],id:string,action:'retry'|'cancel'|'advance',confirmed:boolean):readonly Job[]{
