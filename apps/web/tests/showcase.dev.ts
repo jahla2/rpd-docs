@@ -7,10 +7,8 @@ for(const width of [320,375,390,768,1024,1440]){
   await expect(page.getByRole('heading',{name:'React component showcase'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Disabled action'})).toBeDisabled();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  if(width===390||width===1440){
-   await page.screenshot({path:info.outputPath('component-showcase.png'),fullPage:true});
-   const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(result.violations).toEqual([]);
-  }
+  await page.screenshot({path:info.outputPath('component-showcase.png'),fullPage:true});
+  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();expect(result.violations).toEqual([]);
  });
 }
 test('controls, notifications and error recovery',async({page})=>{
@@ -102,4 +100,18 @@ test('foundation reflow at 200 percent equivalent viewport and keyboard focus',a
  await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
  await page.screenshot({path:info.outputPath('showcase-reflow-720.png'),fullPage:true});
+});
+
+
+test('foundation landscape, reduced motion, visible keyboard focus and control boundaries',async({page},info)=>{
+ await page.setViewportSize({width:844,height:390});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/dev/components');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&getComputedStyle(document.documentElement).scrollBehavior==='auto')).toBe(true);
+ const brand=page.getByRole('link',{name:'RPD Docs home'});await brand.focus();await page.keyboard.press('Tab');
+ const primary=page.getByRole('button',{name:'Primary action',exact:true});await expect(primary).toBeFocused();
+ expect(await primary.evaluate(el=>{const s=getComputedStyle(el);return el.matches(':focus-visible')&&s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=3})).toBe(true);
+ for(const button of await page.getByRole('button').all())if(await button.isVisible()){const box=await button.boundingBox();expect(box?.height??0).toBeGreaterThanOrEqual(44)}
+ const field=page.getByLabel('Sample document name');await expect(field).toHaveCSS('border-top-color','rgb(180, 35, 24)');
+ await page.getByRole('button',{name:'Toggle validation'}).click();await expect(field).toHaveCSS('border-top-color','rgb(83, 98, 122)');
+ await page.screenshot({path:info.outputPath('showcase-landscape.png'),fullPage:true});
 });

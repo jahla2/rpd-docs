@@ -14,3 +14,7 @@
 
 .ui-table-wrap{width:100%;min-width:0}.ui-table-hint{font-size:13px;margin-bottom:8px;color:var(--muted)}
 @media(min-width:768px){.ui-table-hint{display:none}}
+
+/* Interactive field boundaries need stronger contrast than decorative card separators. */
+.ui-control,.form-field input.ui-control,.form-field select.ui-control,.form-field textarea.ui-control{border-color:var(--muted)}
+.ui-control[aria-invalid=true],.form-field input.ui-control[aria-invalid=true],.form-field select.ui-control[aria-invalid=true],.form-field textarea.ui-control[aria-invalid=true]{border-color:var(--danger)}

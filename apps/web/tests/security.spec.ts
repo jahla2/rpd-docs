@@ -6,8 +6,8 @@ for(const width of [320,375,390,768,1024,1440]){
   const response=await page.goto('/security');expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading',{level:1})).toHaveText('Trust center');
   await expect(page.getByRole('heading',{name:'Interface in development'})).toHaveCount(0);
-  await expect(page.locator('#trust-controls').getByText('Existing source',{exact:true})).toHaveCount(6);
-  await expect(page.locator('#trust-assurance').getByText('Verification required',{exact:true})).toHaveCount(6);
+  await expect(page.locator('#trust-controls article.card').getByText('Existing source',{exact:true})).toHaveCount(6);
+  await expect(page.locator('#trust-assurance article.card').getByText('Verification required',{exact:true})).toHaveCount(6);
   await expect(page.locator('#trust-assurance')).toContainText('No SOC 2');
   await expect(page.locator('form,input[type=file],input[type=password]')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
