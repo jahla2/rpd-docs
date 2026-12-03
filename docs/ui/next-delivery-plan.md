@@ -30,7 +30,7 @@ These are ordered deliverables inside the existing U2.03 task, not additional ro
 
 | Order | Route | UI deliverable |
 |---|---|---|
-| 1 | /product/extraction | Schema-driven field/table extraction, synthetic invoice and structured output, source evidence, current vs planned capability labels |
+| 1 | /product/extraction — source implemented, CI pending | Schema-driven field/table extraction, synthetic invoice and structured output, source evidence, current vs planned capability labels |
 | 2 | /product/classification | Known/custom/unknown classification preview, supported formats and review routing |
 | 3 | /product/splitting | Synthetic multi-page split/merge preview, page ranges and lineage |
 | 4 | /product/review | Source-linked field/table review and exception states |
