@@ -21,8 +21,10 @@ export function WorkspaceShell({children}:{children:ReactNode}){
  const drawerTrigger=useRef<HTMLButtonElement>(null);
  const closeDrawerButton=useRef<HTMLButtonElement>(null);
  const previousPath=useRef(path);
+ const drawerNavigating=useRef(false);
  const matches=searchWorkspace(query);
  function closeDrawer(){drawer.current?.close()}
+ function navigateDrawer(){drawerNavigating.current=true;closeDrawer()}
  useEffect(()=>{
   const media=matchMedia('(min-width:1024px)');
   function resize(){if(media.matches)drawer.current?.close()}
@@ -35,7 +37,7 @@ export function WorkspaceShell({children}:{children:ReactNode}){
   <aside className="workspace-sidebar"><div className="workspace-brand"><Brand/></div><div className="workspace-sidebar-control"><Button variant="secondary" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24"><path d={collapsed?'m9 6 6 6-6 6':'m15 6-6 6 6 6'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span className="workspace-nav-label">Collapse</span></Button></div><WorkspaceNav path={path}/></aside>
   <div className="workspace-body">
    <header className="workspace-header"><div className="workspace-header-top">
-    <button ref={drawerTrigger} type="button" className="button button-secondary workspace-mobile-toggle" aria-haspopup="dialog" onClick={()=>{drawer.current?.showModal();closeDrawerButton.current?.focus()}}>Menu</button>
+    <button ref={drawerTrigger} type="button" className="button button-secondary workspace-mobile-toggle" aria-haspopup="dialog" onClick={()=>{drawerNavigating.current=false;drawer.current?.showModal();closeDrawerButton.current?.focus()}}>Menu</button>
     <nav aria-label="Breadcrumb" className="workspace-breadcrumb"><Link href="/app">Workspace</Link><span aria-hidden="true">/</span><span aria-current="page">{current?.label??'Overview'}</span></nav>
     <div className="workspace-header-actions">
      <Dialog triggerLabel="Search" title="Search workspace pages"><div className="workspace-search"><label htmlFor="workspace-search">Find a module</label><Input id="workspace-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search module names" autoComplete="off"/><p role="status">{query.trim()?matches.length+' matching pages':'Type to find a module.'}</p>{matches.length>0&&<ul>{matches.map(item=><li key={item.path}><Link href={item.path} onClick={e=>{e.currentTarget.closest('dialog')?.close();setQuery('')}}>{item.label}</Link></li>)}</ul>}</div></Dialog>
@@ -46,6 +48,6 @@ export function WorkspaceShell({children}:{children:ReactNode}){
    </div><div className="workspace-context"><div className="workspace-selector"><label htmlFor="workspace-choice">Workspace</label><Select id="workspace-choice" value={workspace} onChange={e=>setWorkspace(e.target.value==='demo-operations'?'demo-operations':'demo-finance')}><option value="demo-finance">Demo Finance</option><option value="demo-operations">Demo Operations</option></Select></div><Tag>Local preview</Tag><p role="status">Synthetic workspace · No live data</p></div></header>
    <main id="main" tabIndex={-1} className="workspace-main"><div className="workspace-preview-notice"><strong>Development preview</strong><p>Synthetic activity and navigation only. No authentication, uploads, payments or server operations.</p></div><WorkspaceContext.Provider value={workspace}>{children}</WorkspaceContext.Provider></main>
   </div>
-  <dialog ref={drawer} className="workspace-drawer" aria-labelledby="workspace-drawer-title" onClose={()=>{if(!matchMedia('(min-width:1024px)').matches)drawerTrigger.current?.focus()}}><div className="workspace-drawer-top"><h2 id="workspace-drawer-title">Workspace menu</h2><button ref={closeDrawerButton} type="button" className="button button-secondary" onClick={closeDrawer}>Close menu</button></div><WorkspaceNav path={path} onNavigate={closeDrawer}/></dialog>
+  <dialog ref={drawer} className="workspace-drawer" aria-labelledby="workspace-drawer-title" onClose={()=>{if(!drawerNavigating.current&&!matchMedia('(min-width:1024px)').matches)drawerTrigger.current?.focus();drawerNavigating.current=false}}><div className="workspace-drawer-top"><h2 id="workspace-drawer-title">Workspace menu</h2><button ref={closeDrawerButton} type="button" className="button button-secondary" onClick={closeDrawer}>Close menu</button></div><WorkspaceNav path={path} onNavigate={navigateDrawer}/></dialog>
  </div>
 }

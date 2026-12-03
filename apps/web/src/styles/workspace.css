@@ -27,3 +27,12 @@
 @media(min-width:520px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:768px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-chart{gap:5px}}
 @media(min-width:1280px){.dashboard-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* U3.03 visual acceptance: stretch chart content instead of shrink-wrapping it. */
+.dashboard-chart,.dashboard-breakdown,.dashboard-chart-data,.dashboard-quick-actions{width:100%;min-width:0}
+.dashboard-toolbar{align-items:center}.dashboard-filters{display:grid;grid-template-columns:minmax(0,1fr);width:100%}.dashboard-filters .form-field{width:100%}
+.dashboard-chart-column{gap:0}.dashboard-chart-bar{max-height:none;flex:none}.dashboard-chart-column span{flex:none;margin-top:4px}
+.dashboard-chart-column .dashboard-chart-plot{display:flex;flex:1;width:100%;min-height:0;align-items:flex-end;justify-content:center}
+.dashboard-chart:has(.dashboard-chart-column:nth-child(8)) .dashboard-chart-column span{display:none}
+.workspace-page-heading h1:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(min-width:640px){.dashboard-filters{width:auto;grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}.dashboard-filters .form-field{min-width:160px}}

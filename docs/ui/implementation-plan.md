@@ -4,7 +4,7 @@ Decision 2026-12-03: React only, UI before functionality. Complete each phase in
 
 ## Progress checkpoint — 2026-12-03
 
-26/50 tasks checked (52% of the roadmap checklist, not overall product completion). Completed: U0.01–U0.03, U1.01–U1.16, U2.01–U2.07. Navigation fixes verified by [CI run 47035685932](https://github.com/jahla2/rpd-docs/actions/runs/47035685932): 57 browser and 9 unit tests passed. See [U2 verification](u2-public-pages-status.md) for the completed work and local sync evidence. Remaining 24 tasks include U0.04, U1.17, U2.08 and all U3–U6. U2.03.01 Extraction is verified at source/automated level; U2.03.02 Classification verified; U2.03.03 Split & Merge verified. U2.03.04 Visual Review verified. U2.03.05 Workflows verified. U2.03.06 ERP Reconciliation verified by [CI 47078347815](https://github.com/jahla2/rpd-docs/actions/runs/47078347815) with 115 browser and 37 unit tests. U2.03 checked; next U2.04; outstanding manual accessibility and owner visual approval are not waived.
+28/50 tasks checked (56% of the roadmap checklist, not overall product completion). Completed: U0.01–U0.03, U1.01–U1.16, U2.01–U2.07, U3.01–U3.02. Navigation fixes verified by [CI run 47035685932](https://github.com/jahla2/rpd-docs/actions/runs/47035685932): 57 browser and 9 unit tests passed. See [U2 verification](u2-public-pages-status.md) for the completed work and local sync evidence. Remaining 22 tasks include U0.04, U1.17, U2.08, U3.03 and all U4–U6. U2.03.01 Extraction is verified at source/automated level; U2.03.02 Classification verified; U2.03.03 Split & Merge verified. U2.03.04 Visual Review verified. U2.03.05 Workflows verified. U2.03.06 ERP Reconciliation verified by [CI 47078347815](https://github.com/jahla2/rpd-docs/actions/runs/47078347815) with 115 browser and 37 unit tests. U2.03 checked; next U2.04; outstanding manual accessibility and owner visual approval are not waived.
 
 ## U0 — React foundation (implemented; closure pending)
 - [x] U0.01 Create React/TypeScript workspace and choose supported versions; initialize lockfile, scripts, CI lint/typecheck/test/build.
@@ -46,8 +46,8 @@ Evidence: tracked original package-lock.json (hash verified), npm ci, token pari
 - [ ] U2.08 Check all public routes, navigation, mobile responsiveness and accessibility; accept before U3.
 
 ## U3 — Dashboard and app shell
-- [ ] U3.01 Build desktop collapsible sidebar, mobile drawer, topbar, breadcrumbs, workspace switch, search/account/notifications UI.
-- [ ] U3.02 Build Overview KPI cards, charts, quick actions, recent documents/jobs, loading/empty/error states using labeled demo.
+- [x] U3.01 Build desktop collapsible sidebar, mobile drawer, topbar, breadcrumbs, workspace switch, search/account/notifications UI.
+- [x] U3.02 Build Overview KPI cards, charts, quick actions, recent documents/jobs, loading/empty/error states using labeled demo.
 - [ ] U3.03 Review responsive shell, all sidebar links and keyboard navigation before U4.
 
 ## U4 — Module UI screens
@@ -141,3 +141,6 @@ Owner requested next UI task. Workspace shell source 516848c [CI 47201888430](ht
 
 ### Workspace desktop accessibility correction — 2026-12-04
 Shell CI 47201888430 passed 58 unit and 236 production browser tests, with 18/20 development browser tests passing; desktop 1024/1440 failed axe label-content-name-mismatch on abbreviated text inside navigation links. Replaced decorative abbreviation glyphs with aria-hidden non-text SVG markers while preserving accessible link labels and keyboard targets; added collapsed-sidebar accessibility regression. Dashboard source remains local-only. Fresh CI required before closing U3.01 or U3.02.
+
+## U3.01–02 verified; U3.03 acceptance preparation — 2026-12-04
+Owner requested verification record and U3.03 checks without waiving manual approvals. Source 41a13a5 [Web CI 47202701556](https://github.com/jahla2/rpd-docs/actions/runs/47202701556) passed 60 unit, 236 production browser and 28 development browser tests (324 total), including shell accessibility correction, all desktop module routes and dashboard consistency. Close U3.01 and U3.02 at source/automated verification level. Downloaded [artifact 15773587511](https://github.com/jahla2/rpd-docs/actions/runs/47202701556/artifacts/15773587511) and inspected actual desktop 1440px, mobile 390px and mobile drawer screenshots. No apparent page-wide overflow, drawer focus visible, but chart/status content shrink-wrapped and desktop filters stacked; refine chart width and proportional bar plot, side-by-side desktop filters and route-navigation focus. Add six development browser tests for full-width chart, correct proportional bar heights, 30-day accessible table, four reflow/landscape widths, all mobile navigation/history/reload, drawer axe and keyboard entry/focus, and expand production fail-closed tests to all workspace destinations. New CI and screenshot inspection pending. U3.03 remains open until accepted; U0.04/U1.17/U2.08 owner visual approval, actual 200% browser zoom and manual keyboard/screen-reader tests remain outstanding. 28/50 (56%) checked, U3 2/3. No real data, backend, new dependencies or deployment. Next after U3.03: U4.01 Documents and Upload.
