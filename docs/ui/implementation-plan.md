@@ -4,7 +4,7 @@ Decision 2026-12-03: React only, UI before functionality. Complete each phase in
 
 ## Progress checkpoint — 2026-12-03
 
-33/50 tasks checked (66% of the roadmap checklist, not overall product completion). Completed: U0.01–U0.03, U1.01–U1.16, U2.01–U2.07, U3.01–U3.02, U4.01–U4.05. Navigation fixes verified by [CI run 47035685932](https://github.com/jahla2/rpd-docs/actions/runs/47035685932): 57 browser and 9 unit tests passed. See [U2 verification](u2-public-pages-status.md) for the completed work and local sync evidence. Remaining 17 tasks include U0.04, U1.17, U2.08, U3.03, U4.06–U4.10 and all U5–U6. U2.03.01 Extraction is verified at source/automated level; U2.03.02 Classification verified; U2.03.03 Split & Merge verified. U2.03.04 Visual Review verified. U2.03.05 Workflows verified. U2.03.06 ERP Reconciliation verified by [CI 47078347815](https://github.com/jahla2/rpd-docs/actions/runs/47078347815) with 115 browser and 37 unit tests. U2.03 checked; next U2.04; outstanding manual accessibility and owner visual approval are not waived.
+34/50 tasks checked (68% of the roadmap checklist, not overall product completion). Completed: U0.01–U0.03, U1.01–U1.16, U2.01–U2.07, U3.01–U3.02, U4.01–U4.06. Navigation fixes verified by [CI run 47035685932](https://github.com/jahla2/rpd-docs/actions/runs/47035685932): 57 browser and 9 unit tests passed. See [U2 verification](u2-public-pages-status.md) for the completed work and local sync evidence. Remaining 16 tasks include U0.04, U1.17, U2.08, U3.03, U4.07–U4.10 and all U5–U6. U2.03.01 Extraction is verified at source/automated level; U2.03.02 Classification verified; U2.03.03 Split & Merge verified. U2.03.04 Visual Review verified. U2.03.05 Workflows verified. U2.03.06 ERP Reconciliation verified by [CI 47078347815](https://github.com/jahla2/rpd-docs/actions/runs/47078347815) with 115 browser and 37 unit tests. U2.03 checked; next U2.04; outstanding manual accessibility and owner visual approval are not waived.
 
 ## U0 — React foundation (implemented; closure pending)
 - [x] U0.01 Create React/TypeScript workspace and choose supported versions; initialize lockfile, scripts, CI lint/typecheck/test/build.
@@ -56,7 +56,7 @@ Evidence: tracked original package-lock.json (hash verified), npm ci, token pari
 - [x] U4.03 Extraction Runs and effort selector.
 - [x] U4.04 Schema Studio nested editor, sample results and draft/test/diff/publish UI.
 - [x] U4.05 Classifications and Split & Merge.
-- [ ] U4.06 Workflows and Review Inbox.
+- [x] U4.06 Workflows and Review Inbox.
 - [ ] U4.07 ERP Datasets, Reconciliation, Exports.
 - [ ] U4.08 API Keys, Webhooks, Activity & Jobs and API docs.
 - [ ] U4.09 Usage & Billing, Members & Roles, Settings & Audit.
@@ -174,3 +174,7 @@ Owner requested U4.06. U4.05 source c931d81 [CI 47211293357](https://github.com/
 
 ## U4.05 automated verification recorded — 2026-12-04
 Source c931d81 [Web CI 47211293357](https://github.com/jahla2/rpd-docs/actions/runs/47211293357) passed all steps: 75 unit, 236 production browser, 83 development browser tests (394 total). Close U4.05 at source/automated verification level. U4.06 source affdccd [CI 47212271869](https://github.com/jahla2/rpd-docs/actions/runs/47212271869) in progress; remains unchecked. Authoritative 33/50 (66%), U4 5/10. Manual acceptance U0.04/U1.17/U2.08/U3.03 and current screenshot review remain outstanding. No actual PDF processing, workflow execution, financial approval or release.
+
+
+## U4.06 automated verification and U4.07 finance source — 2026-12-04
+U4.06 source affdccd passed [Web CI 47212271869](https://github.com/jahla2/rpd-docs/actions/runs/47212271869): unit/lint/typecheck/build and 236 production + 98 development browser tests passed. Close U4.06 at automated implementation level. Authoritative checklist 34/50 (68%), U4 6/10. U4.07 adds development-only /app/datasets, /app/reconciliation and /app/exports: fixed fictional CSV/XLSX rows with required unique mapping, duplicate/decimal/date validation and local import history; exact supplier/reference and integer-cent currency-aware reconciliation, ambiguous/unmatched/conflict evidence, stale-run and reason-required local decision controls; pre-approved immutable fixture export versions, ordered columns, JSON/CSV text and XLSX worksheet preview, confirmation and local history. No actual imports, financial approval, binary export, downloads or API writes. Independent sessions reset on workspace switch/reload. Three unit and 21 development browser tests added; six widths and 390/1440 screenshots/axe. Existing navigation and production fail-closed guard retained. U4.07 unchecked until CI and evidence. U0.04/U1.17/U2.08/U3.03 manual gates remain open. Prior backend CI 47212494734 Go dependency checksum network error; no security bypass or backend changes. Next U4.08 after verification.
