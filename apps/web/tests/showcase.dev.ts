@@ -73,3 +73,23 @@ test('route render failure hides internal error and recovers on reload',async({p
  await page.getByRole('link',{name:'Return to home',exact:true}).click();await expect(page).toHaveURL('/');
  await page.goto('/dev/recovery');await page.reload();await expect(page.getByRole('heading',{name:'Development recovery probe'})).toBeVisible();
 });
+
+test('foundation reflow at 200 percent equivalent viewport and keyboard focus',async({page},info)=>{
+ await page.setViewportSize({width:720,height:450});
+ await page.goto('/dev/components');
+ await expect(page.getByRole('heading',{name:'React component showcase'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const trigger=page.getByRole('button',{name:'Open sample dialog'});
+ await trigger.focus();await page.keyboard.press('Enter');
+ const modal=page.getByRole('dialog',{name:'Sample dialog'});
+ await expect(modal).toBeVisible();
+ const close=modal.getByRole('button',{name:'Close dialog'});
+ const done=modal.getByRole('button',{name:'Done'});
+ await expect(close).toBeFocused();
+ await page.keyboard.press('Tab');await expect(done).toBeFocused();
+ await page.keyboard.press('Shift+Tab');await expect(close).toBeFocused();
+ await page.screenshot({path:info.outputPath('dialog-reflow-720.png')});
+ await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
+ expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+ await page.screenshot({path:info.outputPath('showcase-reflow-720.png'),fullPage:true});
+});

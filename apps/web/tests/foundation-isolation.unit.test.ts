@@ -9,7 +9,7 @@ import {sampleSources,sampleErp,initialRecon,loadErp} from '../src/demo/reconcil
 import {reviewFields,initialReview} from '../src/demo/review.ts';
 import {sourcePages,splitPreview} from '../src/demo/splitting.ts';
 import {scenarios,initialVersions} from '../src/demo/workflows.ts';
-import {authPreviewPaths,isMarketingPlaceholderPath,isAuthPreviewPath,isPreviewPath} from '../src/features/marketing/navigation.ts';
+import {authPreviewPaths,isMarketingPlaceholderPath,isAuthPreviewPath,isPreviewPath,isImplementedPublicPath,previewRoutes} from '../src/features/marketing/navigation.ts';
 describe('foundation isolation',()=>{
  it('protects shared fixtures including nested records',()=>{
   for(const value of [samples,samples[0].fields,samples[0].fields[0],classificationSamples[0].lines[0],invoiceItems[0],invoiceOutput.line_items[0],invoiceSchema.properties.line_items.items.properties,procurementCases[0].po,packingLine,logisticsCases[0],sampleSources[0],sampleErp[0],reviewFields[0],sourcePages[0].lines,scenarios[0],splitPreview([2])[0].pages[0]])assert.ok(Object.isFrozen(value));
@@ -24,7 +24,9 @@ describe('foundation isolation',()=>{
  });
  it('keeps auth previews out of the marketing catch-all and workspace out of public previews',()=>{
   for(const path of authPreviewPaths){assert.ok(isPreviewPath(path));assert.ok(isAuthPreviewPath(path));assert.equal(isMarketingPlaceholderPath(path),false)}
-  assert.ok(isMarketingPlaceholderPath('/solutions/logistics'));
+  assert.ok(isImplementedPublicPath('/solutions/logistics'));
+  assert.equal(isMarketingPlaceholderPath('/solutions/logistics'),false);
+  for(const path of Object.keys(previewRoutes))assert.equal(isMarketingPlaceholderPath(path),!isAuthPreviewPath(path)&&!isImplementedPublicPath(path),path);
   for(const path of ['/app','/app/documents','/dev/components','/dev/recovery'])assert.equal(isPreviewPath(path),false);
  });
 });
