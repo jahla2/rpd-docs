@@ -1,4 +1,4 @@
-# Next delivery plan — React foundation first, then U2.04 solutions and developer hub
+# Next delivery plan — U3 workspace shell and outstanding acceptance
 
 Date: 2026-12-03. This is an ordered execution guide for existing tasks, not duplicate progress checkboxes. [Authoritative checklist](implementation-plan.md) and [verification](u0-u1-implementation-status.md).
 
@@ -16,9 +16,9 @@ Owner requested continuation after receiving landing screenshots; proceed with U
 | 2 | U2.02 — complete | /about, /contact: mission, product story, verified details, form validation preview; no actual data submission |
 | 3 | U2.03 — complete | Product extraction, classification, splitting, review, workflows and reconciliation pages; capabilities clearly labeled |
 | 4 | U2.04 — verified | Solutions pages (finance/AP, procurement, logistics, contracts) and developer docs hub, API examples only after contract verification |
-| 5 | U2.05 | Benchmarks, trust/security, blog, changelog, status; no invented metrics, incidents or claims |
-| 6 | U2.06 | /terms and /privacy draft interfaces, legal facts and approval pending; no final legal publication |
-| 7 | U2.07 | /login, /signup, /forgot-password, 404; UI-only, never collect real credentials |
+| 5 | U2.05 — verified | Benchmarks, trust/security, blog, changelog, status; no invented metrics, incidents or claims |
+| 6 | U2.06 — verified draft UI | /terms and /privacy draft interfaces, legal facts and approval pending; no final legal publication |
+| 7 | U2.07 — verified preview UI | /login, /signup, /forgot-password, 404; UI-only, never collect real credentials |
 | 8 | U2.08 | Shared header/footer, full route and interaction tests, responsive 320–1440, screenshots, accessibility and owner review |
 
 Implement reusable React/strict TypeScript page layouts; preserve token palette, metadata and original design. Replace preview placeholders only when their corresponding real UI is complete. No billing/auth/backend calls. See [public page specification](public-pages.md). Each page gets tests and reviewable commits. No U3 until U2 accepted.
@@ -108,3 +108,6 @@ Owner requested completion of React Foundation. Prior full green source abc08c6 
 
 ## U2 public page completion source — 2026-12-03
 Owner requested completion of Public Website Pages. Baseline 70f9eaa with [successful CI 47119421228](https://github.com/jahla2/rpd-docs/actions/runs/47119421228); prior complete suite 54 unit + 196 browser tests. Benchmarks and Trust verified. Added dedicated Blog with three original editorial-preview guides and topic/empty-state filtering, article detail routes and 404; Changelog with four actual source commits and CI references (no invented releases); Status with unknown/unmonitored state and unavailable incident history (no fabricated uptime); Terms/Privacy unapproved legal review outlines; login/signup/reset fixed read-only synthetic account fields with ready/error/loading/local-result/reset states, no real credentials or submission. Registered all public preview routes as implemented, preserved workspace 404, shared layout and noindex, expanded six-width layout, axe, screenshots, link/anchor, reload, unknown-route and no-write tests. No new dependencies or backend/deployment changes. U2.05–07 implementation present, new CI pending; U2.08 requires full regression and owner/manual acceptance, U0.04 and U1.17 remain open. Checklist stays 23/50 (46%) until verified. Legal/editorial review and live service/auth remain later gates.
+
+## U2 automated closure and U3.01 workspace shell — 2026-12-04
+Owner explicitly requested recording successful public-page CI and proceeding with U3.01 while preserving outstanding manual gates. Source d76e22f [Web CI 47124639591](https://github.com/jahla2/rpd-docs/actions/runs/47124639591) passed all steps: 56 unit, 236 production browser and 11 development browser tests (303 total). Close U2.05, U2.06 and U2.07 at preview implementation/automated verification level; legal/editorial approval, real authentication and monitoring remain pending. U2.08, U0.04 and U1.17 remain open for owner visual approval, actual 200% browser zoom and manual assistive technology. U3.01 source adds the local-only /app shell, 240/64px desktop sidebar, mobile native dialog, grouped module navigation, breadcrumb, workspace selector, local page search, notification/account/upload-unavailable dialogs and clearly planned module destinations; /docs links to public API docs. Production /app and descendants still fail closed with 404, unknown development paths 404, no credentials, files or API writes. Reuse shared React components, tokens and existing package lock. Added two unit and nine development browser tests plus expanded production guard coverage. New CI pending; U3.01 remains unchecked until verified. U3.02 overview data and U3.03 acceptance next; no real backend or deployment changes. Authoritative roadmap 26/50 (52%), U2 7/8 (87.5%).

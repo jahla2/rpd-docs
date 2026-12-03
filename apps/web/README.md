@@ -1,6 +1,6 @@
 # RPD Docs web preview
 
-U0/U1 implementation candidate only. React + strict TypeScript, Next.js App Router and CSS design tokens; no Angular. Plain CSS selected to minimize initial dependencies; no backend changes or live API calls. All examples synthetic. All other pages are explicitly labeled route placeholders for U2, not completed pages. No dashboard, authentication, uploads or payments.
+U0–U3.01 development preview. React + strict TypeScript, Next.js App Router and CSS design tokens; no Angular. Plain CSS selected to minimize initial dependencies; no backend changes or live API calls. All examples synthetic. Public pages are implemented and automatically verified; final manual acceptance remains open. Workspace shell is development-only. No real dashboard metrics, authentication, uploads or payments.
 
 From apps/web with Node 24 LTS:
 ```sh
@@ -38,3 +38,7 @@ Use the feature branch, not main. Do not discard local edits; if pull fails, sto
 
 ## Shared React component showcase
 Run `npm run dev -- --hostname 127.0.0.1 --port 3001` and open http://localhost:3001/dev/components. Development only; production returns 404. Use `npm run test:showcase` for the isolated development server browser suite; `npm run test:e2e` runs production regression plus the showcase suite. No real data or authorization is implemented by the showcase.
+
+
+## Workspace shell preview
+Run `npm run dev -- --hostname 127.0.0.1 --port 3001` and open http://localhost:3001/app. The sidebar, topbar, workspace selector, search, notifications, upload-unavailable and account dialogs are local previews. All future module routes explicitly show planned UI. No account, live data or upload. Production build returns 404 for /app and descendants; unknown development paths also return 404. Use `npm run test:showcase` to run foundation and workspace development checks. Dashboard data is U3.02.
