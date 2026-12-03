@@ -35,3 +35,6 @@ npm run dev -- --port 3001
 ```
 
 Use the feature branch, not main. Do not discard local edits; if pull fails, stop and inspect git status. Visit http://localhost:3001/contact (a separate port avoids stale port-3000 processes; if 3001 is occupied, choose another free port). Expected H1: Contact RPD Docs; form heading: Preview an inquiry. The old Coming in U2 page must not appear. Confirm the dev server's actual URL in the terminal. If still wrong, provide git log, git branch, current working directory and dev terminal output. No need to reset or delete the repo. Production build/navigation validated at c126880 in GitHub Actions run 47035685932.
+
+## Shared React component showcase
+Run `npm run dev -- --hostname 127.0.0.1 --port 3001` and open http://localhost:3001/dev/components. Development only; production returns 404. Use `npm run test:showcase` for the isolated development server browser suite; `npm run test:e2e` runs production regression plus the showcase suite. No real data or authorization is implemented by the showcase.

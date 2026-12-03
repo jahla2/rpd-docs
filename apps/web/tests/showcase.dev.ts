@@ -1,0 +1,62 @@
+import {test,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+for(const width of [320,375,390,768,1024,1440]){
+ test('component baseline '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto('/dev/components');
+  await expect(page.getByRole('heading',{name:'React component showcase'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Disabled action'})).toBeDisabled();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(width===390||width===1440){
+   await page.screenshot({path:info.outputPath('component-showcase.png'),fullPage:true});
+   const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(result.violations).toEqual([]);
+  }
+ });
+}
+test('controls, notifications and error recovery',async({page})=>{
+ await page.goto('/dev/components');
+ await page.getByRole('button',{name:'Primary action'}).click();
+ await expect(page.getByText('Sample action completed.')).toBeVisible();
+ await page.getByRole('button',{name:'Dismiss notification'}).click();
+ await expect(page.getByText('Sample action completed.')).toHaveCount(0);
+ await page.getByRole('button',{name:'Start sample operation'}).click();
+ await expect(page.getByRole('button',{name:'Working…'})).toBeDisabled();
+ await page.getByRole('button',{name:'Reset operation'}).click();
+ await expect(page.getByRole('button',{name:'Start sample operation'})).toBeEnabled();
+ const field=page.getByLabel('Sample document name');
+ await expect(field).toHaveAttribute('aria-invalid','true');
+ await page.getByRole('button',{name:'Toggle validation'}).click();
+ await expect(field).toHaveValue('Invoice sample');
+ await expect(field).toHaveAttribute('aria-invalid','false');
+ await page.getByRole('button',{name:'Retry sample'}).click();
+ await expect(page.getByText('Sample recovered locally.')).toBeVisible();
+ await page.getByRole('button',{name:'Reset error'}).click();
+ await expect(page.getByText('Sample unavailable')).toBeVisible();
+});
+test('dialog keyboard recovery, tab navigation and pagination',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/dev/components');
+ const trigger=page.getByRole('button',{name:'Open sample dialog'});
+ await trigger.click();
+ const modal=page.getByRole('dialog',{name:'Sample dialog'});
+ await expect(modal).toBeVisible();
+ await expect(modal.getByRole('button',{name:'Close dialog'})).toBeFocused();
+ await page.keyboard.press('Escape');
+ await expect(modal).not.toBeVisible();
+ await expect(trigger).toBeFocused();
+ const tab=page.getByRole('tab',{name:'Fields'});await tab.focus();
+ await page.keyboard.press('ArrowRight');
+ await expect(page.getByRole('tab',{name:'JSON'})).toBeFocused();
+ await expect(page.getByRole('tabpanel',{name:'JSON'})).toBeVisible();
+ await page.keyboard.press('End');
+ await expect(page.getByRole('tab',{name:'Evidence'})).toHaveAttribute('aria-selected','true');
+ const pager=page.getByRole('navigation',{name:'Table pagination'});
+ await expect(pager.getByRole('button',{name:'Previous'})).toBeDisabled();
+ await pager.getByRole('button',{name:'Next'}).click();
+ await expect(page.getByText('DEMO-03')).toBeVisible();
+ await expect(pager.getByRole('button',{name:'Next'})).toBeDisabled();
+ await pager.getByRole('button',{name:'Previous'}).click();
+ await expect(page.getByText('DEMO-01')).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('tab',{name:'Fields'})).toHaveAttribute('aria-selected','true');
+});

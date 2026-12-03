@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SkipLink } from '@/components/layout/SkipLink';
 import '../styles/tokens.css';
 import '../styles/globals.css';
+import '../styles/components.css';
 export const metadata: Metadata = {
   title: 'RPD Docs | Document intelligence',
   description: 'Explore evidence-backed document extraction, validation and reconciliation in the RPD Docs product preview.',
