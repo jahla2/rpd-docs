@@ -49,3 +49,5 @@
 #developer-endpoints .faq-list details{min-width:0;max-width:100%}
 #developer-endpoints .faq-list summary{overflow-wrap:anywhere}
 #developer-endpoints .recon-import-sample{width:auto;min-width:0;max-width:calc(100% - 32px);overflow-x:auto}
+
+.benchmark-command{width:100%;min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:var(--background);border:1px solid var(--border);border-radius:8px;font-size:13px}

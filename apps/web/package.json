@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/fixtures.unit.test.ts tests/pricing.unit.test.ts tests/contact.unit.test.ts tests/extraction.unit.test.ts tests/classification.unit.test.ts tests/splitting.unit.test.ts tests/review.unit.test.ts tests/workflows.unit.test.ts tests/reconciliation.unit.test.ts tests/preview-adapter.unit.test.ts tests/procurement.unit.test.ts tests/logistics.unit.test.ts tests/foundation-isolation.unit.test.ts tests/design-contrast.unit.test.ts tests/contracts.unit.test.ts tests/api-reference.unit.test.ts",
+    "test": "node --test tests/fixtures.unit.test.ts tests/pricing.unit.test.ts tests/contact.unit.test.ts tests/extraction.unit.test.ts tests/classification.unit.test.ts tests/splitting.unit.test.ts tests/review.unit.test.ts tests/workflows.unit.test.ts tests/reconciliation.unit.test.ts tests/preview-adapter.unit.test.ts tests/procurement.unit.test.ts tests/logistics.unit.test.ts tests/foundation-isolation.unit.test.ts tests/design-contrast.unit.test.ts tests/contracts.unit.test.ts tests/api-reference.unit.test.ts tests/benchmark-evidence.unit.test.ts",
     "test:e2e": "playwright test && playwright test --config=playwright.showcase.config.ts",
     "test:showcase": "playwright test --config=playwright.showcase.config.ts",
     "check:tokens": "node scripts/check-tokens.mjs"
