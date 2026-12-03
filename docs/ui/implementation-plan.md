@@ -1,31 +1,35 @@
 # UI-first implementation plan — authoritative checklist
 
-Decision 2026-12-03: React only, UI before functionality. Complete each phase in order, with implementation proof and review before next. Prior F0–F5 is superseded by U0–U6. Existing M0–M6 remain mandatory but new backend work begins U5 after UI acceptance. Existing backend tests and urgent approved maintenance may continue. U0/U1 source implementation candidate added; completion checkboxes remain pending until dependency lockfile, build, responsive screenshots, tests and design review are verified. U2–U6 remain pending. See [landing sections](landing-page.md), [public pages](public-pages.md), [workspace](workspace.md), [design system](design-system.md), [architecture](react-architecture.md), [QA](integration-and-qa.md).
+Decision 2026-12-03: React only, UI before functionality. Complete each phase in order, with implementation proof and review before next. Prior F0–F5 is superseded by U0–U6. Existing M0–M6 remain mandatory but new backend work begins U5 after UI acceptance. Existing backend tests and urgent approved maintenance may continue. U0/U1 implementation and automated testing verified on 2026-12-03. Individual L01–L16 section tasks are complete at source/automated-responsive-test level; final landing acceptance is still pending. U0 foundation tasks remain open where lockfile, component/focus coverage, error-state testing or owner brand approval are incomplete. U2–U6 remain pending. See [verification record](u0-u1-implementation-status.md) and [next delivery plan](next-delivery-plan.md). See [landing sections](landing-page.md), [public pages](public-pages.md), [workspace](workspace.md), [design system](design-system.md), [architecture](react-architecture.md), [QA](integration-and-qa.md).
 
-## U0 — React foundation
+## U0 — React foundation (implemented; closure pending)
 - [ ] U0.01 Create React/TypeScript workspace and choose supported versions; initialize lockfile, scripts, CI lint/typecheck/test/build.
 - [ ] U0.02 Implement shared design tokens, layout primitives, navigation, focus, responsive grid, buttons/forms and states.
 - [ ] U0.03 Create synthetic fixtures, preview indicator, isolated demo adapter, route groups and base error/not-found pages.
 - [ ] U0.04 Review working brand and design system; capture responsive baseline.
 
+Evidence: Node 24 dependency install, token parity, lint, typecheck, 3 unit tests, Next.js production build and browser tests pass. Generated lockfile and 32 section screenshots plus 2 full-page screenshots are in CI artifact 15677869296. Lockfile not yet tracked in Git; component/error-state coverage and skip-link focus behavior need follow-up, owner visual approval outstanding.
+
 ## U1 — Complete landing page
-- [ ] U1.01 L01 — Marketing header/navigation; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.02 L02 — Hero and CTAs; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.03 L03 — Interactive sample extraction playground; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.04 L04 — Supported documents; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.05 L05 — How it works; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.06 L06 — Product features; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.07 L07 — Finance and reconciliation; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.08 L08 — Adaptive intelligence; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.09 L09 — Benchmark methodology; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.10 L10 — Developer/API section; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.11 L11 — Integrations and deployment; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.12 L12 — Trust/security section; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.13 L13 — Pricing preview; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.14 L14 — FAQ; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.15 L15 — Final CTA; implement and verify section on mobile/tablet/desktop.
-- [ ] U1.16 L16 — Footer; implement and verify section on mobile/tablet/desktop.
+- [x] U1.01 L01 — Marketing header/navigation; implement and verify section on mobile/tablet/desktop.
+- [x] U1.02 L02 — Hero and CTAs; implement and verify section on mobile/tablet/desktop.
+- [x] U1.03 L03 — Interactive sample extraction playground; implement and verify section on mobile/tablet/desktop.
+- [x] U1.04 L04 — Supported documents; implement and verify section on mobile/tablet/desktop.
+- [x] U1.05 L05 — How it works; implement and verify section on mobile/tablet/desktop.
+- [x] U1.06 L06 — Product features; implement and verify section on mobile/tablet/desktop.
+- [x] U1.07 L07 — Finance and reconciliation; implement and verify section on mobile/tablet/desktop.
+- [x] U1.08 L08 — Adaptive intelligence; implement and verify section on mobile/tablet/desktop.
+- [x] U1.09 L09 — Benchmark methodology; implement and verify section on mobile/tablet/desktop.
+- [x] U1.10 L10 — Developer/API section; implement and verify section on mobile/tablet/desktop.
+- [x] U1.11 L11 — Integrations and deployment; implement and verify section on mobile/tablet/desktop.
+- [x] U1.12 L12 — Trust/security section; implement and verify section on mobile/tablet/desktop.
+- [x] U1.13 L13 — Pricing preview; implement and verify section on mobile/tablet/desktop.
+- [x] U1.14 L14 — FAQ; implement and verify section on mobile/tablet/desktop.
+- [x] U1.15 L15 — Final CTA; implement and verify section on mobile/tablet/desktop.
+- [x] U1.16 L16 — Footer; implement and verify section on mobile/tablet/desktop.
 - [ ] U1.17 Assemble full landing page, SEO, original assets, accessibility and responsive visual review; accept before U2.
+
+**Acceptance gate:** L01–L16 passed Chromium layout/visibility at 320, 375, 390, 768, 1024, 1440 px; interaction tests and axe checks passed. Reviewed generated 390/1440 section contact sheets: mobile skip-to-content link appears over content in some screenshots; investigate and fix, test focus/hidden state, regenerate screenshots. Confirm owner visual approval, no unintended overlaps, production claims/SEO preview labeling and tracked dependency lockfile before U2. Keep U1.17 open. These checks do not certify actual OCR or production readiness.
 
 ## U2 — Public website pages
 - [ ] U2.01 Pricing cards/comparison/estimator; no unapproved paid amounts.

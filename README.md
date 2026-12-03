@@ -4,7 +4,7 @@ A modular document intelligence and reconciliation platform built with **Go + C+
 
 ## Next development priority — React UI first
 
-Start with [docs/ui/README.md](docs/ui/README.md) and [UI implementation checklist](docs/ui/implementation-plan.md). Owner decision: React, complete landing page and public pages, then dashboard and modules, before new backend functionality. Existing backend MVP below is preserved. UI implementation not yet started.
+Start with [docs/ui/README.md](docs/ui/README.md) and [UI implementation checklist](docs/ui/implementation-plan.md). Owner decision: React, complete landing page and public pages, then dashboard and modules, before new backend functionality. Existing backend MVP below is preserved. React UI source now exists at [apps/web](apps/web); all 16 landing sections passed automated responsive checks. Final U0/U1 acceptance pending; see [verification record](docs/ui/u0-u1-implementation-status.md) and [next delivery plan](docs/ui/next-delivery-plan.md).
 
 ## MVP flow
 
