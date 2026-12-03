@@ -2,6 +2,10 @@
 
 A modular document intelligence and reconciliation platform built with **Go + C++ + Python + PostgreSQL**.
 
+## Next development priority — React UI first
+
+Start with [docs/ui/README.md](docs/ui/README.md) and [UI implementation checklist](docs/ui/implementation-plan.md). Owner decision: React, complete landing page and public pages, then dashboard and modules, before new backend functionality. Existing backend MVP below is preserved. UI implementation not yet started.
+
 ## MVP flow
 
 ```text

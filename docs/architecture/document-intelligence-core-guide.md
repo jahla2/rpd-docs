@@ -698,4 +698,4 @@ The next initiative extends the current reliable MVP with independently designed
 - [Dynamic schema, API and product contracts](../api/adaptive-extraction-api.md)
 - [Benchmark protocol, speed estimates and quality gates](../benchmarks/adaptive-extraction-evaluation.md)
 
-Development priorities: baseline and agent evidence hardening; UDR; dynamic schemas; adaptive cursor-based LangGraph; cross-page transactions; review/workflows/feedback; production readiness. Keep the deterministic fast path and Go financial acceptance authority. All new tasks are pending unless verified by code and tests; benchmark targets are not measured results.
+Owner decision 2026-12-03: [React UI-first U0–U4](../ui/implementation-plan.md) before new backend development. Then resume baseline and agent evidence hardening; UDR; dynamic schemas; adaptive cursor-based LangGraph; cross-page transactions; review/workflows/feedback; production readiness. Existing backend requirements remain mandatory. Keep the deterministic fast path and Go financial acceptance authority. All new tasks are pending unless verified by code and tests; benchmark targets are not measured results.

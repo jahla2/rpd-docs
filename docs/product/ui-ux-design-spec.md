@@ -1,5 +1,7 @@
 # UI/UX design specification — RPD-Docs
 
+Implementation decision: React only, UI-first. Detailed section-by-section specs, palette/tokens and task checklist in [docs/ui](../ui/README.md).
+
 Status: proposed textual wireframes, not implemented screens or approved Figma. Original clean enterprise SaaS style inspired by public document products. Working brand RPD-Docs, visual choices subject to owner review.
 
 ## Public website

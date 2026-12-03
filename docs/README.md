@@ -1,5 +1,13 @@
 # RPD-Docs documentation
 
+## Start here — UI-first (owner decision)
+- [React UI implementation folder](ui/README.md)
+- [Authoritative U0–U6 task checklist](ui/implementation-plan.md)
+- [Landing page L01–L16](ui/landing-page.md)
+- [Design system and palette](ui/design-system.md)
+
+Complete U0–U4 before new backend functionality. React, not Angular. Existing M0–M6 remain required at integration.
+
 ## Implemented MVP
 - [Core architecture and implementation guide](architecture/document-intelligence-core-guide.md)
 - [ERP reconciliation MVP API](api/erp-reconciliation-mvp.md)
@@ -20,4 +28,4 @@ Research date: 2026-12-03. The existing MVP remains the baseline; proposed compo
 - [Product requirements](product/product-requirements.md)
 - [UI/UX specification and wireframes](product/ui-ux-design-spec.md)
 - [Frontend architecture](architecture/frontend-architecture.md)
-- [Frontend delivery roadmap F0–F5](plans/frontend-product-roadmap.md)
+- [Frontend delivery roadmap U0–U6](plans/frontend-product-roadmap.md)

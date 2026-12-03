@@ -1,0 +1,64 @@
+{
+  "color": {
+    "primary": "#2855D9",
+    "accent": "#0F766E",
+    "background": "#F6F8FC",
+    "surface": "#FFFFFF",
+    "text": "#172033",
+    "muted": "#53627A",
+    "border": "#DCE3ED",
+    "success": "#166534",
+    "warning": "#92400E",
+    "danger": "#B42318",
+    "selected": "#E8EEFF",
+    "successTint": "#DCFCE7",
+    "warningTint": "#FEF3C7",
+    "evidence": "#DBEAFE",
+    "codeSurface": "#111D32"
+  },
+  "font": {
+    "family": "Inter, system-ui, sans-serif",
+    "sizePx": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      24,
+      32,
+      40,
+      48,
+      56
+    ]
+  },
+  "spacingPx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    80,
+    96
+  ],
+  "radiusPx": [
+    8,
+    10,
+    12
+  ],
+  "breakpointsPx": {
+    "sm": 640,
+    "md": 768,
+    "lg": 1024,
+    "xl": 1280
+  },
+  "layout": {
+    "marketingMaxWidthPx": 1200,
+    "sidebarExpandedPx": 240,
+    "sidebarCollapsedPx": 64,
+    "topbarPx": 64,
+    "touchTargetPx": 44
+  }
+}

@@ -1,0 +1,30 @@
+# Public page specifications
+
+Build after entire landing page U1 is accepted. Reuse header/footer, section layout, CTA, typography, metadata, responsive tokens. Each page has mobile/tablet/desktop review, route smoke test, accessible forms/navigation and honest availability labels.
+
+| Route | UI content |
+|---|---|
+| /pricing | Free sandbox, Developer, Business, Enterprise/self-hosted cards, features comparison, usage estimator (pages × selected operation units), quota/overage FAQs, monthly/annual toggle only if approved, contact/waitlist instead of nonexistent purchase. Free concept $0; paid amounts TBD. |
+| /about | About Us: mission, product story, principles, verified company/team details only; no invented founding dates. |
+| /contact | Sales/technical inquiry fields, consent, validation, success/error preview; actual submission disabled until endpoint or verified contact configured. |
+| /product/extraction | Schema-driven extraction, sample document/output, current/roadmap features, evidence. |
+| /product/classification | Known/custom/unknown class, supported format distinctions, examples. |
+| /product/splitting | Split/merge previews and lineage; planned until backend. |
+| /product/review | PDF evidence and review workflow. |
+| /product/workflows | Configurable route diagram, versioning and review gates. |
+| /product/reconciliation | ERP import/matching/exceptions/approval and export. |
+| /solutions/{slug} | Finance/AP, procurement, supplier, logistics, contracts; use cases only when validated, healthcare/insurance future. |
+| /docs | Developer hub, quickstart, API reference, integration examples, link existing OpenAPI after verification. |
+| /benchmarks | Methodology, corpus scope, measured results and limitations; no fake leaderboard. |
+| /security | Trust center, actual encryption/retention/access/deployment controls, roadmap separated. |
+| /blog and /blog/{slug} | Article list/detail, meaningful published articles only; empty state. |
+| /changelog | Real version history; no invented releases. |
+| /status | Service status and incident UI, unavailable if no source; no fake green health. |
+| /privacy | Draft privacy notice, data categories/purpose/retention/rights/processors/contact; owner/legal review before publication. |
+| /terms | Draft Terms and Conditions, use, account, acceptable use, payment/refunds if applicable, IP, liability, termination, jurisdiction/contact; no invented legal entity or jurisdiction. |
+| /login, /signup, /forgot-password | Accessible form and error/loading states; actual auth deferred, preview-only, no real credentials collected in demo. |
+| /404 | Accessible not-found and navigation back. |
+
+Pricing reference remains in prior UI spec: DocuPipe historically documented $0/100 credits, $99/2500, $499/20000 and custom; parse 1 + standard extraction 2 credits/page, high extraction 4 credits/page. Do not use as our prices. Approve RPD metering/COGS/tax and payment policy before enabling subscriptions. Self-host separate commercial model. Terms and privacy are UI/draft content until actual company facts and legal review; do not publish as final policy.
+
+All public forms during UI-only phase use harmless synthetic inputs or clearly disabled submission. Local prototype navigation must work; production must hide unfinished links and actions. No tracking/customer data before consent/retention policies are ready.

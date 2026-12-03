@@ -1,0 +1,24 @@
+# Design system
+
+Working identity RPD-Docs / rpd.docs. Premium, minimalist, original enterprise SaaS; use consistent tokens on marketing and app. Preserve palette agreed in previous UI discussion; owner may refine branding later.
+
+| Role | Hex | Use |
+|---|---|---|
+| Primary | #2855D9 | main CTA, links, selected navigation |
+| Accent | #0F766E | secondary accents, evidence |
+| Background | #F6F8FC | app canvas, alternating sections |
+| Surface | #FFFFFF | cards and panels |
+| Text | #172033 | headings/body |
+| Muted | #53627A | secondary readable text |
+| Border | #DCE3ED | separators |
+| Success | #166534 | completed/verified |
+| Warning | #92400E | review required |
+| Danger | #B42318 | failed/destructive |
+
+Supporting tints from concept: #E8EEFF selected, #DCFCE7 success, #FEF3C7 warning, #DBEAFE evidence, #111D32 code surface. Use color plus icon/text for status; verify WCAG 2.2 AA for actual foreground/background combinations. Tokens in design-tokens.json; generate CSS variables from tokens or keep automated parity, no inconsistent hardcoded colors.
+
+Typography Inter with system fallback; proposed scale 12/14/16/18/20/24/32/40/48/56 px (responsive clamp for large headings), body 16/1.6 marketing, 14/1.5 app, tabular numerals for data. 8px grid, 4px substep; spacing 4/8/12/16/24/32/48/64/80/96; radii 8/10/12, restrained shadows; visible focus, minimum 44px touch targets. Marketing max container 1200px, gutters 16 mobile/24 tablet/32 desktop, section padding 48–96px. Dashboard sidebar 240px expanded/64px collapsed, topbar 64px. Light first; dark mode optional after token and contrast verification.
+
+Mobile-first breakpoints (proposed): 640, 768, 1024, 1280px. Verify at 320/375/390/768/1024/1440 widths, 200% zoom, portrait/landscape. No page-wide horizontal scroll; wide tables scroll in labeled region or become cards; navigation collapses to keyboard-accessible drawer; document/result panes stack or switch tabs. Hero/demo stack on phone; pricing cards stack; compare table scrolls within container. No hover-only critical action. Respect reduced motion, avoid autoplay and expensive decoration.
+
+Components: logo, header/footer, container/section, buttons/links, menus, inputs/forms, modal/drawer, toast, status chips, tabs, cards, table/filter/pagination, chart with text/table alternative, skeleton/empty/error/permission states, upload zone, PDF viewer, evidence chip, JSON viewer, schema tree, workflow step editor, timeline. Define default/hover/focus/disabled/loading/invalid states. Icons proposed Lucide; original assets, no fake logos, client testimonials, accuracy or certifications. Use CSS variables and reusable primitives; avoid page-specific duplicates.
