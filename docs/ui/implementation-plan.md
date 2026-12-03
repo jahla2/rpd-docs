@@ -1,6 +1,6 @@
 # UI-first implementation plan — authoritative checklist
 
-Decision 2026-12-03: React only, UI before functionality. Complete each phase in order, with implementation proof and review before next. Prior F0–F5 is superseded by U0–U6. Existing M0–M6 remain mandatory but new backend work begins U5 after UI acceptance. Existing backend tests and urgent approved maintenance may continue. All items pending; documentation is not implementation. See [landing sections](landing-page.md), [public pages](public-pages.md), [workspace](workspace.md), [design system](design-system.md), [architecture](react-architecture.md), [QA](integration-and-qa.md).
+Decision 2026-12-03: React only, UI before functionality. Complete each phase in order, with implementation proof and review before next. Prior F0–F5 is superseded by U0–U6. Existing M0–M6 remain mandatory but new backend work begins U5 after UI acceptance. Existing backend tests and urgent approved maintenance may continue. U0/U1 source implementation candidate added; completion checkboxes remain pending until dependency lockfile, build, responsive screenshots, tests and design review are verified. U2–U6 remain pending. See [landing sections](landing-page.md), [public pages](public-pages.md), [workspace](workspace.md), [design system](design-system.md), [architecture](react-architecture.md), [QA](integration-and-qa.md).
 
 ## U0 — React foundation
 - [ ] U0.01 Create React/TypeScript workspace and choose supported versions; initialize lockfile, scripts, CI lint/typecheck/test/build.

@@ -1,0 +1,3 @@
+import { Brand } from '@/components/ui/primitives';
+import { navGroups } from '../navigation';
+export function MarketingFooter(){return <footer data-section="L16" className="footer"><div className="container"><div className="footer-grid"><div><Brand/><p>Evidence-first document intelligence.<br/>Product preview.</p></div>{navGroups.map(g=><div key={g.label}><h2>{g.label}</h2>{g.links.filter(([,u])=>!u.includes('#')).map(([n,u])=><a key={u} href={u}>{n}</a>)}</div>)}</div><div className="footer-bottom"><span>RPD Docs · Development preview</span><div><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></div></div></footer>}
