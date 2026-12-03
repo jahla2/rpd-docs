@@ -42,7 +42,7 @@ test('dialog keyboard recovery, tab navigation and pagination',async({page})=>{
  await page.keyboard.press('Escape');
  await expect(modal).not.toBeVisible();
  await expect(trigger).toBeFocused();
- const tab=page.getByRole('tab',{name:'Fields'});await tab.focus();
+ const tab=page.getByRole('tab',{name:'Fields'});await tab.focus();await expect(tab).toBeFocused();
  await page.keyboard.press('ArrowRight');
  await expect(page.getByRole('tab',{name:'JSON'})).toBeFocused();
  await expect(page.getByRole('tabpanel',{name:'JSON'})).toBeVisible();
