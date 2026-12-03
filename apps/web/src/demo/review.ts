@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // A deliberately incorrect extraction of the same fictional invoice used in Extraction.
 import {invoiceFields,invoiceItems,invoiceTotalCents,decimal,lineTotalCents} from './extraction.ts';
 export const reviewFields=[
@@ -35,3 +36,5 @@ export function approveReview(state:ReviewState):ReviewState{
  if(state.approved||validateReview(state.values).length)return state;
  return {...state,approved:true,history:[...state.history,{kind:'approval'}]};
 }
+
+freezeFixture(reviewFields);

@@ -60,3 +60,16 @@ test('dialog keyboard recovery, tab navigation and pagination',async({page})=>{
  await page.reload();
  await expect(page.getByRole('tab',{name:'Fields'})).toHaveAttribute('aria-selected','true');
 });
+
+test('route render failure hides internal error and recovers on reload',async({page})=>{
+ await page.goto('/dev/recovery');
+ await expect(page.getByRole('heading',{name:'Development recovery probe'})).toBeVisible();
+ await page.getByRole('button',{name:'Trigger sample render error'}).click();
+ const heading=page.getByRole('heading',{name:'Something went wrong.'});
+ await expect(heading).toBeVisible();
+ await expect(heading).toBeFocused();
+ await expect(page.getByText('Fictional development recovery probe',{exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Try again'})).toBeVisible();
+ await page.getByRole('link',{name:'Return to home',exact:true}).click();await expect(page).toHaveURL('/');
+ await page.goto('/dev/recovery');await page.reload();await expect(page.getByRole('heading',{name:'Development recovery probe'})).toBeVisible();
+});

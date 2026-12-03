@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // Fictional source pages only. No PDF bytes are loaded, generated or modified.
 export type SourcePage={id:string;source:string;page:number;packetPage:number;kind:string;heading:string;lines:readonly string[]};
 export const sourcePages:readonly SourcePage[]=[
@@ -32,3 +33,7 @@ export function moveSource(order:readonly string[],index:number,direction:-1|1):
  const next=index+direction;if(!Number.isInteger(index)||index<0||index>=order.length||next<0||next>=order.length)return [...order];
  const copy=[...order];[copy[index],copy[next]]=[copy[next],copy[index]];return copy;
 }
+
+freezeFixture(sourcePages);
+freezeFixture(defaultBoundaries);
+freezeFixture(sourceNames);

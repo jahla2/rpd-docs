@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // Fictional two-document comparison. No live procurement or approval.
 export type OrderLine={supplier:string;order:string;sku:string;currency:string;quantity:number;unitCents:number};
 export type ProcurementCase={id:string;label:string;po:OrderLine;invoice:OrderLine;invoiceFile:string};
@@ -21,3 +22,5 @@ export function compareOrder(po:OrderLine,invoice:OrderLine){
  const difference=validAmounts&&po.currency===invoice.currency?invoice.quantity*invoice.unitCents-po.quantity*po.unitCents:null;
  return {issues,difference,aligned:issues.length===0};
 }
+
+freezeFixture(procurementCases);

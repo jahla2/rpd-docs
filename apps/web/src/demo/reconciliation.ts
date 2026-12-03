@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // Fixed synthetic financial records; exact-key matching is an illustrative policy.
 import {invoiceTotalCents,decimal} from './extraction.ts';
 export type FinancialKey={supplier:string;reference:string;currency:string};
@@ -50,3 +51,9 @@ export function exportPreview(state:ReconState):string|null{
  const csv=(value:string|number)=>'"'+String(value).replaceAll('"','""')+'"';
  return [header,...matchRecords(state.sources,state.erp).map(r=>[r.identity.supplier,r.identity.reference,r.identity.currency,decimal(r.sources[0].sourceCents),decimal(r.erp[0].amountCents),r.sources[0].file,r.sources[0].page,r.erp[0].id].map(csv).join(','))].join('\n');
 }
+
+freezeFixture(sampleSources);
+freezeFixture(sampleErp);
+freezeFixture(supplementalSource);
+freezeFixture(supplementalErp);
+freezeFixture(statusLabels);

@@ -18,3 +18,9 @@ export function isImplementedPublicPath(path:string){return implementedPublicPat
 export function isPlaceholderPath(path:string):path is PreviewPath{return isPreviewPath(path)&&!isImplementedPublicPath(path)}
 export function navigationStatus(path:string){return path.startsWith('/#')?'Landing page':isImplementedPublicPath(path)?'Product preview':'Coming soon'}
 export function destinationHeading(path:PreviewPath){return path==='/about'?'About RPD Docs':path==='/contact'?'Contact RPD Docs':path==='/product/extraction'?'Document Extraction':path==='/product/classification'?'Document Classification':path==='/product/splitting'?'Document Split & Merge':path==='/product/review'?'Visual Review':path==='/product/workflows'?'Document Workflows':path==='/product/reconciliation'?'ERP Reconciliation':path==='/solutions/finance'?'Finance & Accounts Payable':previewRoutes[path]}
+
+// Auth placeholders have dedicated routes, not the marketing catch-all.
+export const authPreviewPaths=['/login','/signup','/forgot-password'] as const;
+export type AuthPreviewPath=typeof authPreviewPaths[number];
+export function isAuthPreviewPath(path:string):path is AuthPreviewPath{return authPreviewPaths.some(value=>value===path)}
+export function isMarketingPlaceholderPath(path:string):path is PreviewPath{return isPlaceholderPath(path)&&!isAuthPreviewPath(path)}

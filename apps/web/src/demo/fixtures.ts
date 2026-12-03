@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 export type SampleField = {label:string;key:string;value:string;line:number};
 export type Sample = {id:string;name:string;heading:string;issuer:string;fields:SampleField[]};
 export const samples: Sample[] = [
@@ -9,3 +10,4 @@ export function sampleResult(sample:Sample){return Object.fromEntries(sample.fie
 export function sampleJson(sample:Sample){return JSON.stringify(sampleResult(sample),null,2)}
 export function getSample(id:string){return samples.find(s=>s.id===id)??samples[0]}
 
+freezeFixture(samples);

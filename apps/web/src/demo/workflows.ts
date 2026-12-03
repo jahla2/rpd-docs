@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // Deterministic, in-memory workflow policy preview. No real jobs or files.
 export type WorkflowConfig={split:boolean;requireApproval:boolean;output:'json'|'csv'};
 export type WorkflowVersion={number:number;config:Readonly<WorkflowConfig>};
@@ -34,3 +35,5 @@ export function approveWorkflow(run:WorkflowRun,version:WorkflowVersion):Workflo
  if(run.version!==version.number||run.outcome!=='awaiting_approval'||run.scenario!=='clean'||!version.config.requireApproval)return run;
  return simulateWorkflow(version,run.scenario,true);
 }
+
+freezeFixture(scenarios);

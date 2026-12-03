@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+for(const width of [320,375,390,768,1024,1440]){
+ test('auth route boundaries and workspace unavailable '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:900});
+  for(const [path,title] of [['/login','Sign in'],['/signup','Get started'],['/forgot-password','Reset password']] as const){
+   const response=await page.goto(path);expect(response?.status()).toBe(200);
+   await expect(page.getByRole('heading',{level:1})).toHaveText(title);
+   await expect(page.getByRole('heading',{name:'Interface in development'})).toBeVisible();
+   await expect(page.locator('form,input[type=password],input[type=email],input[type=file]')).toHaveCount(0);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   if((width===390||width===1440)&&path==='/login'){
+    await page.screenshot({path:info.outputPath('auth-preview.png'),fullPage:true});
+    expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+   }
+  }
+  for(const path of ['/app','/app/documents','/app/unknown']){
+   const response=await page.goto(path);expect(response?.status()).toBe(404);
+   await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();
+  }
+ });
+}
+test('production recovery probe unavailable and auth reload preserves preview',async({page})=>{
+ const response=await page.goto('/dev/recovery');expect(response?.status()).toBe(404);
+ await expect(page.getByRole('heading',{name:'Development recovery probe'})).toHaveCount(0);
+ await page.goto('/login');await page.reload();await expect(page.getByRole('heading',{level:1})).toHaveText('Sign in');
+ await page.getByRole('link',{name:'Back to home',exact:true}).click();await expect(page).toHaveURL('/');
+});

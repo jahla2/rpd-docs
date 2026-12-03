@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // Fixed synthetic page snippets; rules below are illustrative, not the production classifier.
 export type ClassId='invoice'|'supplier_statement'|'bank_statement'|'custom_purchase_order'|'unknown';
 export type SampleId='invoice'|'statement'|'bank'|'purchase-order'|'ambiguous'|'unknown';
@@ -28,3 +29,6 @@ export function classifyPreview(sample:ClassificationSample,customEnabled=false)
  if(matches.length!==1)return {classId:'unknown',route:'manual_review',reason:matches.length?'Conflicting class indicators. Keep for review.':'No complete class rule matched. Keep for review.',evidence:sample.lines.filter(line=>matches.some(match=>match.lines.some(e=>e.id===line.id))),matchedClasses};
  const match=matches[0];return {classId:match.id,route:match.id==='custom_purchase_order'?'manual_review':'extraction_preview',reason:match.id==='custom_purchase_order'?'Example custom rule matched; extraction schema is not configured.':'Two illustrative class markers matched.',evidence:match.lines,matchedClasses};
 }
+
+freezeFixture(classificationSamples);
+freezeFixture(classLabels);

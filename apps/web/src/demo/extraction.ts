@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // Dedicated, fictional invoice preview. Values and evidence share a single fixture.
 export const invoiceFields=[
  {key:'supplier_name',label:'Supplier',value:'Sample Trading Ltd.',type:'string'},
@@ -25,3 +26,8 @@ export const invoiceSchema={
  properties:{supplier_name:{type:'string'},invoice_number:{type:'string'},invoice_date:{type:'string',format:'date'},currency:{type:'string'},line_items:{type:'array',items:{type:'object',required:['description','quantity','unit_price','amount'],properties:{description:{type:'string'},quantity:{type:'integer'},unit_price:{type:'string',pattern:'^[0-9]+[.][0-9]{2}$'},amount:{type:'string',pattern:'^[0-9]+[.][0-9]{2}$'}}}},grand_total:{type:'string',pattern:'^[0-9]+[.][0-9]{2}$'}}
 } as const;
 export function evidenceLabel(id:EvidenceId){return id==='grand_total'?'Grand total':invoiceFields.find(field=>field.key===id)?.label??invoiceItems.find(item=>item.id===id)?.description??''}
+
+freezeFixture(invoiceFields);
+freezeFixture(invoiceItems);
+freezeFixture(invoiceOutput);
+freezeFixture(invoiceSchema);
