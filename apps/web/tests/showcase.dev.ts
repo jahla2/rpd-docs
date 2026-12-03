@@ -50,6 +50,12 @@ test('dialog keyboard recovery, tab navigation and pagination',async({page})=>{
  await expect(page.getByRole('tabpanel',{name:'JSON'})).toBeVisible();
  await page.keyboard.press('End');
  await expect(page.getByRole('tab',{name:'Evidence'})).toHaveAttribute('aria-selected','true');
+ const region=page.getByRole('region',{name:'Fictional documents'});
+ await expect(region).toHaveAccessibleDescription(/Scroll horizontally/);
+ await expect(page.getByText('Scroll horizontally to see all columns when needed.').first()).toBeVisible();
+ expect(await region.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+ await region.focus();await page.keyboard.press('ArrowRight');
+ await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
  const pager=page.getByRole('navigation',{name:'Table pagination'});
  await expect(pager.getByRole('button',{name:'Previous'})).toBeDisabled();
  await pager.getByRole('button',{name:'Next'}).click();
