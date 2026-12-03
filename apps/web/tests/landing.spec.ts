@@ -19,3 +19,20 @@ for(const width of [390,1440]){
 test('mobile dialog closes when resizing to desktop',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByRole('button',{name:/Menu/}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.setViewportSize({width:1440,height:900});await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible()});
 test('not found route gives recoverable navigation',async({page})=>{const response=await page.goto('/unknown-preview-route');expect(response?.status()).toBe(404);await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();await page.getByRole('link',{name:'Return to home'}).click();await expect(page.getByRole('heading',{level:1})).toContainText('Turn documents into');});
 test('clipboard failure remains local and recoverable',async({page})=>{await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Denied'))}})});await page.goto('/');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toContainText('Copy unavailable');await expect(page.locator('#playground pre')).toContainText('INV-001');});
+
+
+test('landing acceptance: preview metadata and keyboard reflow',async({page},info)=>{
+ await page.setViewportSize({width:720,height:450});
+ await page.goto('/');
+ await expect(page).toHaveTitle(/RPD Docs/);
+ await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
+ await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content','');
+ await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+ await page.keyboard.press('Tab');await expect(page.locator('.skip-link')).toBeFocused();
+ await page.keyboard.press('Enter');await expect(page.locator('#main')).toBeFocused();
+ const faq=page.locator('#faq summary').first();await faq.focus();await page.keyboard.press('Enter');
+ await expect(page.locator('#faq details').first()).toHaveAttribute('open','');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+ await page.screenshot({path:info.outputPath('landing-720-reflow.png'),fullPage:true});
+});

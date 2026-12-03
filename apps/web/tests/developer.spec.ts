@@ -7,7 +7,15 @@ for(const width of [320,375,390,768,1024,1440]){
   const response=await page.goto('/docs');expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading',{level:1})).toHaveText('Developer documentation');
   await expect(page.getByRole('heading',{name:'Interface in development'})).toHaveCount(0);
-  await page.locator('#developer-endpoints summary').nth(1).click();
+  const groups=page.locator('#developer-endpoints details');
+  for(let i=0;i<await groups.count();i++){
+   const group=groups.nth(i);await group.locator('summary').click();
+   const region=group.getByRole('region');await expect(region).toBeVisible();
+   expect(await region.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1})).toBe(true);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'expanded endpoint group '+i+' at '+width).toBe(true);
+   await group.locator('summary').click();
+  }
+  await groups.nth(1).locator('summary').click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.locator('.docs-demo').getByRole('button',{name:'SSE events',exact:true}).click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
