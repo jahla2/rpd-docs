@@ -28,3 +28,6 @@ Lock import run 47029778637 succeeded; exact artifact lockfile now tracked (Git 
 
 ## Pricing preview continuation
 Owner requested continuation after the verified landing fixes and screenshots. Proceed with U2.01 preview source and tests, while keeping manual accessibility/visual sign-off open; this is not formal product acceptance. Added reusable accessible FormField, input validation, pricing comparison, illustrative unit estimator, FAQ and shared navigation. All results pending new CI; no backend or commercial changes.
+
+## U0 foundation return — 2026-12-03
+Owner redirected work to React foundation before further U2 pages. Shared FormField now wires label/hint/error associations, the landing sample uses an explicitly local adapter with independent copies, and its render boundary offers a local restart. Regression tests added for accessible form states, fixture isolation, error recovery at six widths, screenshots and axe. CI pending; U0.02–04 remain unchecked pending sufficient verification and owner acceptance. The concurrent Finance & AP commit is preserved; further U2.04 work follows foundation work. No backend, branding or release changes.

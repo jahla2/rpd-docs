@@ -15,10 +15,10 @@ export function UsageEstimator(){
  <h3>Estimate monthly usage</h3>
  <p>Choose a sample operation and page count. Nothing is submitted or stored.</p>
  <FormField id="usage-pages" label="Pages per month" hint="Whole pages, up to 1,000,000." error={error}>
- <input id="usage-pages" type="text" inputMode="numeric" value={pages} onChange={e=>setPages(e.target.value)} aria-invalid={Boolean(error)} aria-describedby={'usage-pages-hint'+(error?' usage-pages-error':'')}/>
+ <input id="usage-pages" type="text" inputMode="numeric" value={pages} onChange={e=>setPages(e.target.value)}/>
  </FormField>
  <FormField id="usage-operation" label="Illustrative operation" hint="Units are examples, not approved rates.">
- <select id="usage-operation" value={operation} onChange={e=>setOperation(e.target.value as OperationId)} aria-describedby="usage-operation-hint">{operations.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select>
+ <select id="usage-operation" value={operation} onChange={e=>setOperation(e.target.value as OperationId)}>{operations.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select>
  </FormField>
  <button type="button" className="button button-secondary" onClick={()=>{setPages('1000');setOperation('standard')}}>Reset estimate</button>
  </div>
