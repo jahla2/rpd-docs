@@ -17,6 +17,8 @@ jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
     defaults:
       run:
         working-directory: apps/web
@@ -26,8 +28,7 @@ jobs:
         with:
           node-version: '24'
       - name: Resolve dependencies
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+        run: npm ci --no-audit --no-fund
       - name: Record resolved dependency lock
         run: |
           node -e "const fs=require('node:fs'); const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8')); console.log('LOCK_SHA='+require('node:crypto').createHash('sha256').update(fs.readFileSync('package-lock.json')).digest('hex')); console.log('Resolved packages: '+Object.keys(lock.packages).length)"

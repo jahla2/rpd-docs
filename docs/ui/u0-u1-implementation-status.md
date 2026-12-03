@@ -17,3 +17,5 @@ Next: close U0/U1 gates, then U2. See [next delivery plan](next-delivery-plan.md
 
 ## Follow-up closure implementation
 Skip link clipping/focus transfer, main landmark focus target, responsive drawer resize and 404/clipboard failure tests added. One-time lock import workflow is restricted to feat/mvp-foundation and verifies artifact hash before committing only package-lock.json. Await new CI and owner acceptance; no U2 changes yet.
+
+Lock import run 47029778637 succeeded; exact artifact lockfile now tracked (Git blob b316cbf67237cb6029f261830e98a6aeac7e70c6). SHA-256 verified against the original successful CI log. Temporary write-enabled import workflow removed; regular read-only web CI now uses npm ci. New CI verification pending.
