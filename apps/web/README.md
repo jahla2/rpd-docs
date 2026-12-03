@@ -42,3 +42,7 @@ Run `npm run dev -- --hostname 127.0.0.1 --port 3001` and open http://localhost:
 
 ## Workspace shell preview
 Run `npm run dev -- --hostname 127.0.0.1 --port 3001` and open http://localhost:3001/app. The sidebar, topbar, workspace selector, search, notifications, upload-unavailable and account dialogs are local previews. All future module routes explicitly show planned UI. No account, live data or upload. Production build returns 404 for /app and descendants; unknown development paths also return 404. Use `npm run test:showcase` to run foundation and workspace development checks. Dashboard data is U3.02.
+
+
+## Dashboard overview
+The development-only /app now renders deterministic synthetic document metrics, date-range and workspace filters, accessible chart data, status breakdown, sample page usage, recent documents/jobs, and explicit loading/empty/error/permission/offline examples. No API calls, file selection, real metering, or account operations. Production /app remains 404. Run the isolated development suite with npm run test:showcase.

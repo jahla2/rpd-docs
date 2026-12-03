@@ -5,6 +5,8 @@ import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {Brand,Tag} from '@/components/ui/primitives';
 import {Button,Input,Select} from '@/components/ui/controls';
 import {Dialog} from '@/components/ui/Dialog';
+import {WorkspaceContext} from './WorkspaceContext';
+import type {DemoWorkspace} from '@/demo/dashboard';
 import {findWorkspaceDestination,searchWorkspace,workspaceGroups} from './navigation';
 
 function WorkspaceNav({path,onNavigate}:{path:string;onNavigate?:()=>void}){
@@ -13,7 +15,7 @@ function WorkspaceNav({path,onNavigate}:{path:string;onNavigate?:()=>void}){
 export function WorkspaceShell({children}:{children:ReactNode}){
  const path=usePathname();const current=findWorkspaceDestination(path);
  const [collapsed,setCollapsed]=useState(false);
- const [workspace,setWorkspace]=useState('demo-finance');
+ const [workspace,setWorkspace]=useState<DemoWorkspace>('demo-finance');
  const [query,setQuery]=useState('');
  const drawer=useRef<HTMLDialogElement>(null);
  const drawerTrigger=useRef<HTMLButtonElement>(null);
@@ -41,8 +43,8 @@ export function WorkspaceShell({children}:{children:ReactNode}){
      <Dialog triggerLabel="Upload" title="Upload unavailable"><p>Document upload will be implemented in U4. No file can be selected or transferred in this preview.</p><div className="actions"><Link href="/app/documents" onClick={e=>e.currentTarget.closest('dialog')?.close()}>Go to Documents preview</Link></div></Dialog>
      <Dialog triggerLabel="Account" title="Demo account"><p>Fictional workspace visitor. No account or session exists.</p><div className="actions"><Link href="/" onClick={e=>e.currentTarget.closest('dialog')?.close()}>Return to website</Link></div></Dialog>
     </div>
-   </div><div className="workspace-context"><div className="workspace-selector"><label htmlFor="workspace-choice">Workspace</label><Select id="workspace-choice" value={workspace} onChange={e=>setWorkspace(e.target.value)}><option value="demo-finance">Demo Finance</option><option value="demo-operations">Demo Operations</option></Select></div><Tag>Local preview</Tag><p role="status">Synthetic workspace · No live data</p></div></header>
-   <main id="main" tabIndex={-1} className="workspace-main"><div className="workspace-preview-notice"><strong>Development preview</strong><p>Fictional navigation only. No authentication, uploads, payments or server operations.</p></div>{children}</main>
+   </div><div className="workspace-context"><div className="workspace-selector"><label htmlFor="workspace-choice">Workspace</label><Select id="workspace-choice" value={workspace} onChange={e=>setWorkspace(e.target.value==='demo-operations'?'demo-operations':'demo-finance')}><option value="demo-finance">Demo Finance</option><option value="demo-operations">Demo Operations</option></Select></div><Tag>Local preview</Tag><p role="status">Synthetic workspace · No live data</p></div></header>
+   <main id="main" tabIndex={-1} className="workspace-main"><div className="workspace-preview-notice"><strong>Development preview</strong><p>Synthetic activity and navigation only. No authentication, uploads, payments or server operations.</p></div><WorkspaceContext.Provider value={workspace}>{children}</WorkspaceContext.Provider></main>
   </div>
   <dialog ref={drawer} className="workspace-drawer" aria-labelledby="workspace-drawer-title" onClose={()=>{if(!matchMedia('(min-width:1024px)').matches)drawerTrigger.current?.focus()}}><div className="workspace-drawer-top"><h2 id="workspace-drawer-title">Workspace menu</h2><button ref={closeDrawerButton} type="button" className="button button-secondary" onClick={closeDrawer}>Close menu</button></div><WorkspaceNav path={path} onNavigate={closeDrawer}/></dialog>
  </div>
