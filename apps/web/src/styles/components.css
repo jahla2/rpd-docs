@@ -18,3 +18,6 @@
 /* Interactive field boundaries need stronger contrast than decorative card separators. */
 .ui-control,.form-field input.ui-control,.form-field select.ui-control,.form-field textarea.ui-control{border-color:var(--muted)}
 .ui-control[aria-invalid=true],.form-field input.ui-control[aria-invalid=true],.form-field select.ui-control[aria-invalid=true],.form-field textarea.ui-control[aria-invalid=true]{border-color:var(--danger)}
+
+/* Resource reading layouts and fixed synthetic account previews. */
+.resource-filter{display:grid;gap:12px;max-width:420px;margin-bottom:24px}.resource-stack{display:grid;gap:16px;min-width:0}.resource-stack .card{width:100%;overflow-wrap:anywhere}.article-reading{display:grid;gap:24px;max-width:760px;min-width:0;margin-inline:auto}.article-reading>section{display:grid;gap:12px;scroll-margin-top:24px}.article-reading .tag,.article-reading .button{justify-self:start}.auth-preview-card{max-width:560px;margin-inline:auto}.auth-preview-card .card{width:100%}.auth-preview-card .actions{margin-top:8px}.auth-preview-card .ui-state{width:100%}

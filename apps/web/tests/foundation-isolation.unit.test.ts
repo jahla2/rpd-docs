@@ -25,7 +25,7 @@ describe('foundation isolation',()=>{
   const contractA=initialContract(),contractB=initialContract();contractA.payment='changed';assert.notEqual(contractA.payment,contractB.payment);
  });
  it('keeps auth previews out of the marketing catch-all and workspace out of public previews',()=>{
-  for(const path of authPreviewPaths){assert.ok(isPreviewPath(path));assert.ok(isAuthPreviewPath(path));assert.equal(isMarketingPlaceholderPath(path),false)}
+  for(const path of authPreviewPaths){assert.ok(isImplementedPublicPath(path));assert.ok(isPreviewPath(path));assert.ok(isAuthPreviewPath(path));assert.equal(isMarketingPlaceholderPath(path),false)}
   assert.ok(isImplementedPublicPath('/solutions/logistics'));
   assert.equal(isMarketingPlaceholderPath('/solutions/logistics'),false);
   for(const path of Object.keys(previewRoutes))assert.equal(isMarketingPlaceholderPath(path),!isAuthPreviewPath(path)&&!isImplementedPublicPath(path),path);

@@ -6,11 +6,14 @@ for(const width of [320,375,390,768,1024,1440]){
   for(const [path,title] of [['/login','Sign in'],['/signup','Get started'],['/forgot-password','Reset password']] as const){
    const response=await page.goto(path);expect(response?.status()).toBe(200);
    await expect(page.getByRole('heading',{level:1})).toHaveText(title);
-   await expect(page.getByRole('heading',{name:'Interface in development'})).toBeVisible();
+   await expect(page.getByRole('heading',{name:'Interface in development'})).toHaveCount(0);
+   await expect(page.getByRole('heading',{name:'Try an illustrative account state.'})).toBeVisible();
+   await expect(page.getByLabel('Sample email')).toHaveAttribute('readonly','');
+   await expect(page.locator('#account-preview input:not([readonly])')).toHaveCount(0);
    await expect(page.locator('form,input[type=password],input[type=email],input[type=file]')).toHaveCount(0);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-   if((width===390||width===1440)&&path==='/login'){
-    await page.screenshot({path:info.outputPath('auth-preview.png'),fullPage:true});
+   if(width===390||width===1440){
+    await page.screenshot({path:info.outputPath(path.slice(1)+'-preview.png'),fullPage:true});
     expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
    }
   }
