@@ -19,7 +19,7 @@ export function keyAction(rows:readonly KeyRow[],id:string,action:'rotate'|'revo
 export const endpoints=freezeFixture(['https://finance.example.invalid/events','https://operations.example.invalid/events']);
 export const webhookEvents=freezeFixture(['document.received','sample.extraction.finished','sample.review.required']);
 export type Hook={id:string;endpoint:string;events:string[];enabled:boolean};
-export type Delivery={id:string;hookId:string;event:string;attempt:number;status:'Simulated success'|'Simulated failure';code:number};
+export type Delivery={id:string;chainId:string;hookId:string;event:string;attempt:number;status:'Simulated success'|'Simulated failure';code:number};
 export function initialHooks(w:DemoWorkspace):Hook[]{return [{id:prefix(w)+'-HOOK-001',endpoint:endpoints[w==='demo-finance'?0:1],events:[webhookEvents[0]],enabled:true}]}
 export function saveHook(w:DemoWorkspace,hooks:readonly Hook[],endpoint:string,events:readonly string[],confirmed:boolean){
  if(!confirmed||!endpoints.includes(endpoint)||!events.length||new Set(events).size!==events.length||events.some(e=>!webhookEvents.includes(e))||hooks.some(h=>h.endpoint===endpoint))return hooks;
@@ -29,9 +29,10 @@ export function simulateDelivery(hooks:readonly Hook[],history:readonly Delivery
  const hook=hooks.find(h=>h.id===hookId&&h.enabled);
  if(!hook?.events.includes(event))return history;
  const prior=retryId?history.find(d=>d.id===retryId):undefined;
- if(retryId&&(!prior||prior.hookId!==hookId||prior.event!==event||prior.status!=='Simulated failure'||history.some(d=>d.hookId===hookId&&d.event===event&&d.attempt>prior.attempt)))return history;
+ if(retryId&&(!prior||prior.hookId!==hookId||prior.event!==event||prior.status!=='Simulated failure'||history.some(d=>d.chainId===prior.chainId&&d.attempt>prior.attempt)))return history;
  const attempt=retryId?prior!.attempt+1:1;
- return [...history,{id:'DEL-'+String(history.length+1).padStart(3,'0'),hookId,event,attempt,status:fail?'Simulated failure':'Simulated success',code:fail?503:200}];
+ const id='DEL-'+String(history.length+1).padStart(3,'0');
+ return [...history,{id,chainId:prior?.chainId??id,hookId,event,attempt,status:fail?'Simulated failure':'Simulated success',code:fail?503:200}];
 }
 export const jobStages=['Queued','Read source','Extract','Validate','Await review'] as const;
 export type Job={id:string;documentId:string;status:DemoStatus|'cancelled';step:number;attempt:number;events:{attempt:number;message:string;sampleMs:number}[]};
@@ -39,7 +40,7 @@ export function initialJobs(w:DemoWorkspace):Job[]{
  const docs=dashboardFixtures[w];return (['queued','processing','failed','review','completed'] as const).flatMap(status=>{
  const doc=docs.find(d=>d.status===status);if(!doc)return [];
  const step=status==='queued'?0:status==='processing'||status==='failed'?2:4;
- return [{id:'JOB-'+doc.id,documentId:doc.id,status,step,attempt:1,events:Array.from({length:step+1},(_,i)=>({attempt:1,message:jobStages[i],sampleMs:i*250})).concat(status==='failed'?[{attempt:1,message:'Illustrative stage failure',sampleMs:600}]:[])}];
+ return [{id:'JOB-'+doc.id,documentId:doc.id,status,step,attempt:1,events:Array.from({length:step+1},(_,i)=>({attempt:1,message:status==='completed'&&i===4?'Finalized sample':jobStages[i],sampleMs:i*250})).concat(status==='failed'?[{attempt:1,message:'Illustrative stage failure',sampleMs:600}]:[])}];
  });
 }
 export function jobAction(jobs:readonly Job[],id:string,action:'retry'|'cancel'|'advance',confirmed:boolean):readonly Job[]{
