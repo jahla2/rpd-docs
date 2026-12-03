@@ -1,4 +1,4 @@
-# Next delivery plan — U2.03 product pages and open acceptance gates
+# Next delivery plan — U2.04 solutions and developer hub, open acceptance gates
 
 Date: 2026-12-03. This is an ordered execution guide for existing tasks, not duplicate progress checkboxes. [Authoritative checklist](implementation-plan.md) and [verification](u0-u1-implementation-status.md).
 
@@ -8,13 +8,13 @@ Date: 2026-12-03. This is an ordered execution guide for existing tasks, not dup
 3. **U0.04/U1.17 visual acceptance:** updated desktop/mobile section contact sheets inspected; automated six-width and keyboard checks passed. Still verify actual 200% zoom, manual keyboard and assistive technology; confirm no unintended overlap or page overflow. Review typography, section rhythm, hero and demo with owner. Capture baseline evidence and record explicit owner acceptance. Noindex remains during private preview; production canonical/SEO and verified claims later. Update checklist only after completion.
 
 ## U2 — Public website pages
-Owner requested continuation after receiving landing screenshots; proceed with U2.01 and U2.02 preview implementation; U2.03 after regression verification. Navigation regression checks passed (57 browser tests, run 47035685932). Pricing, About and Contact source/automated checks complete; owner confirmed local checkout synchronized to 3b73c79 (0 ahead/0 behind). Local browser rendering after restart remains unconfirmed. U2.03 in progress per owner continuation; Extraction, Classification, Split & Merge, Visual Review and Workflows verified; ERP Reconciliation source implemented. Local review remains outstanding. Final owner visual approval and manual accessibility acceptance remain open and must be recorded before wider rollout. No actual paid pricing or production approval inferred.
+Owner requested continuation after receiving landing screenshots; proceed with U2.01 and U2.02 preview implementation; U2.03 after regression verification. Navigation regression checks passed (57 browser tests, run 47035685932). Pricing, About and Contact source/automated checks complete; owner confirmed local checkout synchronized to 3b73c79 (0 ahead/0 behind). Local browser rendering after restart remains unconfirmed. U2.03 complete at source/automated verification level; all six product pages passed final regression run 47078347815 (115 browser / 37 unit). U2.04 is next. Local review remains outstanding. Final owner visual approval and manual accessibility acceptance remain open and must be recorded before wider rollout. No actual paid pricing or production approval inferred.
 | Order | Existing task | Deliverable |
 |---|---|---|
 | 1 | U2.01 — complete | /pricing: four plan concept cards, comparison, usage estimator and FAQs; paid amounts TBD, no checkout |
 | 2 | U2.02 — complete | /about, /contact: mission, product story, verified details, form validation preview; no actual data submission |
-| 3 | U2.03 — in progress | Product extraction, classification, splitting, review, workflows and reconciliation pages; capabilities clearly labeled |
-| 4 | U2.04 | Solutions pages (finance/AP, procurement, logistics, contracts) and developer docs hub, API examples only after contract verification |
+| 3 | U2.03 — complete | Product extraction, classification, splitting, review, workflows and reconciliation pages; capabilities clearly labeled |
+| 4 | U2.04 — next | Solutions pages (finance/AP, procurement, logistics, contracts) and developer docs hub, API examples only after contract verification |
 | 5 | U2.05 | Benchmarks, trust/security, blog, changelog, status; no invented metrics, incidents or claims |
 | 6 | U2.06 | /terms and /privacy draft interfaces, legal facts and approval pending; no final legal publication |
 | 7 | U2.07 | /login, /signup, /forgot-password, 404; UI-only, never collect real credentials |
@@ -35,6 +35,15 @@ These are ordered deliverables inside the existing U2.03 task, not additional ro
 | 3 | /product/splitting — verified (87 browser / 21 unit, run 47071868473) | Synthetic multi-page split/merge preview, page ranges and lineage |
 | 4 | /product/review — verified (96 browser / 26 unit, run 47076905387) | Source-linked field/table review and exception states |
 | 5 | /product/workflows — verified (105 browser / 31 unit, run 47077517495) | Preview routing diagram, validation gates and workflow versioning concepts |
-| 6 | /product/reconciliation — source implemented, CI pending | ERP import, matching, exceptions and export preview with synthetic financial data |
+| 6 | /product/reconciliation — verified (115 browser / 37 unit, run 47078347815) | ERP import, matching, exceptions and export preview with synthetic financial data |
 
-Reuse PublicPage, PublicHero, Section, Card, shared tokens and typed fixture models. Build each destination before removing it from the placeholder registry; update destination headings and status labels. Preserve the verified navigation tests, and add actual link-click, direct URL/reload, six-width responsive, keyboard and axe checks; capture 390px and 1440px screenshots for each page. Verify example data and evidence consistency, distinguish backend foundation from roadmap, and never imply a live OCR upload or completed integration. Complete U2.03 only after all six pages and regression evidence pass. U2.04 is next afterward. Keep manual accessibility/owner sign-off open until verified; no dashboard or backend changes.
+Reuse PublicPage, PublicHero, Section, Card, shared tokens and typed fixture models. Build each destination before removing it from the placeholder registry; update destination headings and status labels. Preserve the verified navigation tests, and add actual link-click, direct URL/reload, six-width responsive, keyboard and axe checks; capture 390px and 1440px screenshots for each page. Verify example data and evidence consistency, distinguish backend foundation from roadmap, and never imply a live OCR upload or completed integration. All six pages and final regression passed; U2.03 is closed at source/automated level. U2.04 is next. Keep manual accessibility/owner sign-off open until verified; no dashboard or backend changes.
+
+## U2.04 next implementation sequence
+1. Finance & AP (`/solutions/finance`).
+2. Procurement (`/solutions/procurement`).
+3. Logistics (`/solutions/logistics`).
+4. Contracts (`/solutions/contracts`).
+5. Developer documentation hub (`/docs`): verify existing API contracts before examples; distinguish actual endpoints from future plans.
+
+Reuse shared layouts and synthetic fixtures, label capability boundaries, test routes and interactions at six widths, retain axe checks and screenshots. U2.04 is a single checklist item; check it only after all five destinations pass. No backend or deployment changes; manual acceptance gates remain open.
