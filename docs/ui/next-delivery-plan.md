@@ -32,7 +32,7 @@ These are ordered deliverables inside the existing U2.03 task, not additional ro
 |---|---|---|
 | 1 | /product/extraction — verified (67 browser / 12 unit, run 47040101848) | Schema-driven field/table extraction, synthetic invoice and structured output, source evidence, current vs planned capability labels |
 | 2 | /product/classification — verified (76 browser / 16 unit, run 47060593856) | Known/custom/unknown classification preview, supported formats and review routing |
-| 3 | /product/splitting — source implemented, CI pending | Synthetic multi-page split/merge preview, page ranges and lineage |
+| 3 | /product/splitting — accessibility fix pushed; rerun pending (prior run 47062487938: 83/85 browser, 21/21 unit) | Synthetic multi-page split/merge preview, page ranges and lineage |
 | 4 | /product/review — next after Split & Merge verification | Source-linked field/table review and exception states |
 | 5 | /product/workflows | Preview routing diagram, validation gates and workflow versioning concepts |
 | 6 | /product/reconciliation | ERP import, matching, exceptions and export preview with synthetic financial data |
