@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {samples} from '../src/demo/fixtures.ts';
 import {classificationSamples} from '../src/demo/classification.ts';
 import {invoiceItems,invoiceOutput,invoiceSchema} from '../src/demo/extraction.ts';
+import {logisticsCases,packingLine} from '../src/demo/logistics.ts';
 import {procurementCases} from '../src/demo/procurement.ts';
 import {sampleSources,sampleErp,initialRecon,loadErp} from '../src/demo/reconciliation.ts';
 import {reviewFields,initialReview} from '../src/demo/review.ts';
@@ -11,7 +12,7 @@ import {scenarios,initialVersions} from '../src/demo/workflows.ts';
 import {authPreviewPaths,isMarketingPlaceholderPath,isAuthPreviewPath,isPreviewPath} from '../src/features/marketing/navigation.ts';
 describe('foundation isolation',()=>{
  it('protects shared fixtures including nested records',()=>{
-  for(const value of [samples,samples[0].fields,samples[0].fields[0],classificationSamples[0].lines[0],invoiceItems[0],invoiceOutput.line_items[0],invoiceSchema.properties.line_items.items.properties,procurementCases[0].po,sampleSources[0],sampleErp[0],reviewFields[0],sourcePages[0].lines,scenarios[0],splitPreview([2])[0].pages[0]])assert.ok(Object.isFrozen(value));
+  for(const value of [samples,samples[0].fields,samples[0].fields[0],classificationSamples[0].lines[0],invoiceItems[0],invoiceOutput.line_items[0],invoiceSchema.properties.line_items.items.properties,procurementCases[0].po,packingLine,logisticsCases[0],sampleSources[0],sampleErp[0],reviewFields[0],sourcePages[0].lines,scenarios[0],splitPreview([2])[0].pages[0]])assert.ok(Object.isFrozen(value));
   assert.throws(()=>{samples[0].fields[0].value='changed'},TypeError);
   assert.notEqual(samples[0].fields[0].value,'changed');
  });

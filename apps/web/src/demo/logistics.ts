@@ -1,3 +1,4 @@
+import {freezeFixture} from './freeze-fixture.ts';
 // Fictional single-line packing list / delivery receipt comparison.
 export type ShipmentLine={shipment:string;order:string;sku:string;unit:string;quantity:number};
 export type DeliveryLine=ShipmentLine&{damaged:number};
@@ -26,3 +27,5 @@ export function compareDelivery(expected:ShipmentLine,receipt:DeliveryLine|null)
  }
  return {issues,difference:valid&&identityMatches?receipt.quantity-expected.quantity:null,usable:valid&&identityMatches?receipt.quantity-receipt.damaged:null,aligned:issues.length===0};
 }
+freezeFixture(packingLine);
+freezeFixture(logisticsCases);
