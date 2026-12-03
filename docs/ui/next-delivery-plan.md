@@ -3,9 +3,9 @@
 Date: 2026-12-03. This is an ordered execution guide for existing tasks, not duplicate progress checkboxes. [Authoritative checklist](implementation-plan.md) and [verification](u0-u1-implementation-status.md).
 
 ## Immediate — U0/U1 closure (before U2)
-1. **U0.01 reproducibility:** genuine lockfile from artifact 15677869296 imported, hash verified and tracked; installation and CI now use npm ci. Rerun CI to verify reproducibility. Check supported ESLint version compatibility; do not change unrelated dependencies. Rerun build, lint, typecheck, unit and browser CI.
-2. **U0.02/U0.03 accessibility and states:** reproduce mobile skip-link overlap; hide until keyboard focus without removing accessibility; test first Tab, activation and blur, mobile/desktop and screenshots. Complete missing foundation component/form and error/404 boundary coverage appropriate to U0, keep fixtures isolated.
-3. **U0.04/U1.17 visual acceptance:** inspect full 390px and 1440px screenshots, verify tablet layout, actual 200% zoom/manual keyboard and focus, reduced motion, menu, sample switch, copy, FAQ, links and accessible names; no unintended overlay or horizontal page scroll. Review typography, section rhythm, hero and demo with owner. Capture baseline evidence and record explicit owner acceptance. Noindex remains during private preview; production canonical/SEO and verified claims later. Update checklist only after completion.
+1. **U0.01 reproducibility — complete:** genuine lockfile tracked, npm ci and all frontend CI passed on 8d2d646 (run 47029890435). ESLint deprecation/compatibility remains non-blocking dependency maintenance.
+2. **U0.02/U0.03 accessibility and states — partially complete:** skip-link clipping/focus, mobile drawer resize, 404 recovery and clipboard error tests passed; updated screenshots show no overlay. Finish broader component/form/error-boundary coverage as appropriate, keep fixtures isolated.
+3. **U0.04/U1.17 visual acceptance:** updated desktop/mobile section contact sheets inspected; automated six-width and keyboard checks passed. Still verify actual 200% zoom, manual keyboard and assistive technology; confirm no unintended overlap or page overflow. Review typography, section rhythm, hero and demo with owner. Capture baseline evidence and record explicit owner acceptance. Noindex remains during private preview; production canonical/SEO and verified claims later. Update checklist only after completion.
 
 ## U2 — Public website pages (start only after U0/U1 accepted)
 | Order | Existing task | Deliverable |

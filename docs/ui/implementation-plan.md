@@ -1,14 +1,14 @@
 # UI-first implementation plan — authoritative checklist
 
-Decision 2026-12-03: React only, UI before functionality. Complete each phase in order, with implementation proof and review before next. Prior F0–F5 is superseded by U0–U6. Existing M0–M6 remain mandatory but new backend work begins U5 after UI acceptance. Existing backend tests and urgent approved maintenance may continue. U0/U1 implementation and automated testing verified on 2026-12-03. Individual L01–L16 section tasks are complete at source/automated-responsive-test level; final landing acceptance is still pending. U0 foundation tasks remain open where lockfile, component/focus coverage, error-state testing or owner brand approval are incomplete. U2–U6 remain pending. See [verification record](u0-u1-implementation-status.md) and [next delivery plan](next-delivery-plan.md). See [landing sections](landing-page.md), [public pages](public-pages.md), [workspace](workspace.md), [design system](design-system.md), [architecture](react-architecture.md), [QA](integration-and-qa.md).
+Decision 2026-12-03: React only, UI before functionality. Complete each phase in order, with implementation proof and review before next. Prior F0–F5 is superseded by U0–U6. Existing M0–M6 remain mandatory but new backend work begins U5 after UI acceptance. Existing backend tests and urgent approved maintenance may continue. U0/U1 implementation and automated testing verified on 2026-12-03. Individual L01–L16 section tasks are complete at source/automated-responsive-test level; final landing acceptance is still pending. U0 foundation tasks remain open where component/error-state coverage or owner brand approval is incomplete; reproducibility and skip-link fixes are verified. U2–U6 remain pending. See [verification record](u0-u1-implementation-status.md) and [next delivery plan](next-delivery-plan.md). See [landing sections](landing-page.md), [public pages](public-pages.md), [workspace](workspace.md), [design system](design-system.md), [architecture](react-architecture.md), [QA](integration-and-qa.md).
 
 ## U0 — React foundation (implemented; closure pending)
-- [ ] U0.01 Create React/TypeScript workspace and choose supported versions; initialize lockfile, scripts, CI lint/typecheck/test/build.
+- [x] U0.01 Create React/TypeScript workspace and choose supported versions; initialize lockfile, scripts, CI lint/typecheck/test/build.
 - [ ] U0.02 Implement shared design tokens, layout primitives, navigation, focus, responsive grid, buttons/forms and states.
 - [ ] U0.03 Create synthetic fixtures, preview indicator, isolated demo adapter, route groups and base error/not-found pages.
 - [ ] U0.04 Review working brand and design system; capture responsive baseline.
 
-Evidence: Node 24 dependency install, token parity, lint, typecheck, 3 unit tests, Next.js production build and browser tests pass. Generated lockfile and 32 section screenshots plus 2 full-page screenshots are in CI artifact 15677869296. Lockfile not yet tracked in Git; component/error-state coverage and skip-link focus behavior need follow-up, owner visual approval outstanding.
+Evidence: tracked original package-lock.json (hash verified), npm ci, token parity, lint, strict typecheck, 3 unit tests, Next.js build and 17 Chromium tests passed on 8d2d646. Skip-link focus/hidden state and drawer resizing verified, 404 and clipboard failure covered. Broader component/error-boundary coverage and owner approval remain open. See run 47029890435.
 
 ## U1 — Complete landing page
 - [x] U1.01 L01 — Marketing header/navigation; implement and verify section on mobile/tablet/desktop.
@@ -29,7 +29,7 @@ Evidence: Node 24 dependency install, token parity, lint, typecheck, 3 unit test
 - [x] U1.16 L16 — Footer; implement and verify section on mobile/tablet/desktop.
 - [ ] U1.17 Assemble full landing page, SEO, original assets, accessibility and responsive visual review; accept before U2.
 
-**Acceptance gate:** L01–L16 passed Chromium layout/visibility at 320, 375, 390, 768, 1024, 1440 px; interaction tests and axe checks passed. Reviewed generated 390/1440 section contact sheets: mobile skip-to-content link appears over content in some screenshots; investigate and fix, test focus/hidden state, regenerate screenshots. Confirm owner visual approval, no unintended overlaps, production claims/SEO preview labeling and tracked dependency lockfile before U2. Keep U1.17 open. These checks do not certify actual OCR or production readiness.
+**Acceptance gate:** L01–L16 passed Chromium layout/visibility at 320, 375, 390, 768, 1024, 1440 px; interaction tests and axe checks passed. The regenerated 390/1440 contact sheets show the skip-to-content overlap resolved; keyboard focus transfer and default clipping pass, tracked lockfile verified. Confirm outstanding component/error-boundary coverage, manual zoom/screen-reader review, and owner visual approval before U2. Keep U1.17 open. These checks do not certify actual OCR or production readiness.
 
 ## U2 — Public website pages
 - [ ] U2.01 Pricing cards/comparison/estimator; no unapproved paid amounts.
