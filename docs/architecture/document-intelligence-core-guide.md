@@ -687,3 +687,15 @@ Track p50/p95 latency, pages/sec, OCR accuracy, table-cell accuracy, mapping acc
 ## 20. Security
 
 Use TLS externally, tenant scoping, hashed API keys, MIME/size validation, safe storage IDs, RBAC, audit events, secret management, log redaction and encrypted storage where available. Never execute arbitrary mapping scripts.
+
+## 21. Adaptive Document Intelligence V2 — approved planning direction, implementation pending
+
+The next initiative extends the current reliable MVP with independently designed, schema-driven adaptive extraction inspired by public DocuPipe V3 behavior. It does not replace the existing development order or waive outstanding production checks.
+
+- [Master implementation plan (M0–M6)](../plans/adaptive-document-intelligence-roadmap.md)
+- [Public research and verified RPD gaps](../research/docupipe-functional-analysis.md)
+- [Architecture and seven algorithm modules](adaptive-document-intelligence-v2.md)
+- [Dynamic schema, API and product contracts](../api/adaptive-extraction-api.md)
+- [Benchmark protocol, speed estimates and quality gates](../benchmarks/adaptive-extraction-evaluation.md)
+
+Development priorities: baseline and agent evidence hardening; UDR; dynamic schemas; adaptive cursor-based LangGraph; cross-page transactions; review/workflows/feedback; production readiness. Keep the deterministic fast path and Go financial acceptance authority. All new tasks are pending unless verified by code and tests; benchmark targets are not measured results.
