@@ -18,7 +18,7 @@ for(const width of [320,375,390,768,1024,1440]){
     expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
    }
   }
-  for(const path of [...workspaceDestinations.filter(item=>item.path.startsWith('/app')).map(item=>item.path),'/app/unknown','/app/documents/FIN-001']){
+  for(const path of [...workspaceDestinations.filter(item=>item.path.startsWith('/app')).map(item=>item.path),'/app/unknown','/app/documents/FIN-001','/app/documents/OPS-001','/app/documents/unknown']){
    const response=await page.goto(path);expect(response?.status()).toBe(404);
    await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();
   }
