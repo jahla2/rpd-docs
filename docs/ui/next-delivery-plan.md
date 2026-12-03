@@ -7,7 +7,8 @@ Date: 2026-12-03. This is an ordered execution guide for existing tasks, not dup
 2. **U0.02/U0.03 accessibility and states — partially complete:** skip-link clipping/focus, mobile drawer resize, 404 recovery and clipboard error tests passed; updated screenshots show no overlay. Finish broader component/form/error-boundary coverage as appropriate, keep fixtures isolated.
 3. **U0.04/U1.17 visual acceptance:** updated desktop/mobile section contact sheets inspected; automated six-width and keyboard checks passed. Still verify actual 200% zoom, manual keyboard and assistive technology; confirm no unintended overlap or page overflow. Review typography, section rhythm, hero and demo with owner. Capture baseline evidence and record explicit owner acceptance. Noindex remains during private preview; production canonical/SEO and verified claims later. Update checklist only after completion.
 
-## U2 — Public website pages (start only after U0/U1 accepted)
+## U2 — Public website pages
+Owner requested continuation after receiving landing screenshots; proceed with U2.01 preview implementation only. Final owner visual approval and manual accessibility acceptance remain open and must be recorded before wider rollout. No actual paid pricing or production approval inferred.
 | Order | Existing task | Deliverable |
 |---|---|---|
 | 1 | U2.01 | /pricing: four plan concept cards, comparison, usage estimator and FAQs; paid amounts TBD, no checkout |
