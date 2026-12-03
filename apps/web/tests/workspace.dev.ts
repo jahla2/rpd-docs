@@ -18,6 +18,8 @@ for(const width of [320,375,390,768,1024,1440]){
 test('desktop collapse, workspace selection and all module links',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/app');
  await page.getByRole('button',{name:'Collapse sidebar'}).click();await expect(page.locator('.workspace-sidebar')).toHaveCSS('width','64px');
+ await expect(page.getByRole('navigation',{name:'Workspace navigation'}).getByRole('link',{name:'Documents',exact:true})).toHaveAccessibleName('Documents');
+ expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
  await page.getByRole('button',{name:'Expand sidebar'}).click();await expect(page.locator('.workspace-sidebar')).toHaveCSS('width','240px');
  await page.getByLabel('Workspace',{exact:true}).selectOption('demo-operations');
  const nav=page.getByRole('navigation',{name:'Workspace navigation'});

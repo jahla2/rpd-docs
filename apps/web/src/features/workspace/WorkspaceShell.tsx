@@ -10,7 +10,7 @@ import type {DemoWorkspace} from '@/demo/dashboard';
 import {findWorkspaceDestination,searchWorkspace,workspaceGroups} from './navigation';
 
 function WorkspaceNav({path,onNavigate}:{path:string;onNavigate?:()=>void}){
- return <nav className="workspace-nav" aria-label="Workspace navigation">{workspaceGroups.map(group=><div key={group.label} className="workspace-nav-group"><p className="workspace-group-label">{group.label}</p>{group.items.map(item=><Link key={item.path} href={item.path} aria-label={item.label} aria-current={path===item.path?'page':undefined} title={item.label} onClick={onNavigate}><span className="workspace-nav-mark" aria-hidden="true">{item.mark}</span><span className="workspace-nav-label">{item.label}</span></Link>)}</div>)}</nav>
+ return <nav className="workspace-nav" aria-label="Workspace navigation">{workspaceGroups.map(group=><div key={group.label} className="workspace-nav-group"><p className="workspace-group-label">{group.label}</p>{group.items.map(item=><Link key={item.path} href={item.path} aria-label={item.label} aria-current={path===item.path?'page':undefined} title={item.label} onClick={onNavigate}><span className="workspace-nav-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d={item.path==='/app'?'M8 12h8M12 8v8':item.path==='/docs'?'M8 8h8M8 12h8M8 16h5':'M8 9h8M8 14h6'} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></span><span className="workspace-nav-label">{item.label}</span></Link>)}</div>)}</nav>
 }
 export function WorkspaceShell({children}:{children:ReactNode}){
  const path=usePathname();const current=findWorkspaceDestination(path);
@@ -32,7 +32,7 @@ export function WorkspaceShell({children}:{children:ReactNode}){
   if(previousPath.current!==path){previousPath.current=path;drawer.current?.close();document.getElementById('workspace-title')?.focus()}
  },[path]);
  return <div className={'workspace-shell'+(collapsed?' workspace-collapsed':'')}>
-  <aside className="workspace-sidebar"><div className="workspace-brand"><Brand/></div><div className="workspace-sidebar-control"><Button variant="secondary" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}><span aria-hidden="true">{collapsed?'»':'«'}</span><span className="workspace-nav-label">Collapse</span></Button></div><WorkspaceNav path={path}/></aside>
+  <aside className="workspace-sidebar"><div className="workspace-brand"><Brand/></div><div className="workspace-sidebar-control"><Button variant="secondary" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24"><path d={collapsed?'m9 6 6 6-6 6':'m15 6-6 6 6 6'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span className="workspace-nav-label">Collapse</span></Button></div><WorkspaceNav path={path}/></aside>
   <div className="workspace-body">
    <header className="workspace-header"><div className="workspace-header-top">
     <button ref={drawerTrigger} type="button" className="button button-secondary workspace-mobile-toggle" aria-haspopup="dialog" onClick={()=>{drawer.current?.showModal();closeDrawerButton.current?.focus()}}>Menu</button>
