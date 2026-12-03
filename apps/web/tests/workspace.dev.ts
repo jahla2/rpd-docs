@@ -39,7 +39,7 @@ test('mobile drawer focus, keyboard navigation and resize',async({page},info)=>{
  await page.screenshot({path:info.outputPath('workspace-drawer.png')});
  await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();await expect(menu).toBeFocused();
  await menu.click();await dialog.getByRole('link',{name:'Documents',exact:true}).click();await expect(dialog).not.toBeVisible();await expect(page).toHaveURL('/app/documents');
- await expect(page.getByRole('heading',{level:1})).toHaveText('Documents');await expect(page.getByRole('heading',{name:'Module UI planned'})).toBeVisible();
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Documents');await expect(page.getByRole('heading',{name:'Document library'})).toBeVisible();
  await menu.click();await page.setViewportSize({width:1440,height:900});await expect(dialog).not.toBeVisible();await expect(page.getByRole('navigation',{name:'Workspace navigation'})).toBeVisible();
 });
 test('local search, notifications, upload and account never write to API',async({page})=>{
@@ -47,7 +47,7 @@ test('local search, notifications, upload and account never write to API',async(
  await page.goto('/app');await page.getByRole('button',{name:'Search',exact:true}).click();
  const search=page.getByRole('dialog',{name:'Search workspace pages'});await search.getByLabel('Find a module').fill('schema studio');await search.getByRole('link',{name:'Schema Studio'}).click();
  await expect(search).not.toBeVisible();await expect(page).toHaveURL('/app/schemas');
- for(const [trigger,title,content] of [['Notifications','Notifications preview','No sample notifications'],['Upload','Upload unavailable','No file can be selected'],['Account','Demo account','No account or session exists']]){
+ for(const [trigger,title,content] of [['Notifications','Notifications preview','No sample notifications'],['Upload','Upload preview','No file can be selected'],['Account','Demo account','No account or session exists']]){
   await page.getByRole('button',{name:trigger,exact:true}).click();const dialog=page.getByRole('dialog',{name:title});await expect(dialog).toContainText(content);await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();
  }
  await expect(page.locator('input[type=file],input[type=password],input[type=email]')).toHaveCount(0);expect(writes).toEqual([]);
