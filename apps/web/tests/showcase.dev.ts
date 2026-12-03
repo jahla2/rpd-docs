@@ -67,17 +67,20 @@ test('dialog keyboard recovery, tab navigation and pagination',async({page})=>{
  await expect(page.getByRole('tab',{name:'Fields'})).toHaveAttribute('aria-selected','true');
 });
 
-test('route render failure hides internal error and recovers on reload',async({page})=>{
+test('route render failure hides internal error in application and recovers on reload',async({page},info)=>{
  await page.goto('/dev/recovery');
  await expect(page.getByRole('heading',{name:'Development recovery probe'})).toBeVisible();
  await page.getByRole('button',{name:'Trigger sample render error'}).click();
- const heading=page.getByRole('heading',{name:'Something went wrong.'});
+ const main=page.locator('main#main');
+ const heading=main.getByRole('heading',{name:'Something went wrong.'});
  await expect(heading).toBeVisible();
  await expect(heading).toBeFocused();
  // Next development diagnostics may display the deliberate exception outside the application main.
- await expect(page.locator('main#main')).not.toContainText('Fictional development recovery probe');
- await expect(page.getByRole('button',{name:'Try again'})).toBeVisible();
- await page.getByRole('link',{name:'Return to home',exact:true}).click();await expect(page).toHaveURL('/');
+ await expect(main).not.toContainText('Fictional development recovery probe');
+ await expect(main).toContainText('The preview could not load. No data was submitted.');
+ await expect(main.getByRole('button',{name:'Try again'})).toBeVisible();
+ await main.screenshot({path:info.outputPath('safe-route-recovery.png')});
+ await main.getByRole('link',{name:'Return to home',exact:true}).click();await expect(page).toHaveURL('/');
  await page.goto('/dev/recovery');await page.reload();await expect(page.getByRole('heading',{name:'Development recovery probe'})).toBeVisible();
 });
 
