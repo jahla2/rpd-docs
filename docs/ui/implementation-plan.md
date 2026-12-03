@@ -4,7 +4,7 @@ Decision 2026-12-03: React only, UI before functionality. Complete each phase in
 
 ## Progress checkpoint — 2026-12-03
 
-29/50 tasks checked (58% of the roadmap checklist, not overall product completion). Completed: U0.01–U0.03, U1.01–U1.16, U2.01–U2.07, U3.01–U3.02, U4.01. Navigation fixes verified by [CI run 47035685932](https://github.com/jahla2/rpd-docs/actions/runs/47035685932): 57 browser and 9 unit tests passed. See [U2 verification](u2-public-pages-status.md) for the completed work and local sync evidence. Remaining 21 tasks include U0.04, U1.17, U2.08, U3.03, U4.02–U4.10 and all U5–U6. U2.03.01 Extraction is verified at source/automated level; U2.03.02 Classification verified; U2.03.03 Split & Merge verified. U2.03.04 Visual Review verified. U2.03.05 Workflows verified. U2.03.06 ERP Reconciliation verified by [CI 47078347815](https://github.com/jahla2/rpd-docs/actions/runs/47078347815) with 115 browser and 37 unit tests. U2.03 checked; next U2.04; outstanding manual accessibility and owner visual approval are not waived.
+31/50 tasks checked (62% of the roadmap checklist, not overall product completion). Completed: U0.01–U0.03, U1.01–U1.16, U2.01–U2.07, U3.01–U3.02, U4.01–U4.03. Navigation fixes verified by [CI run 47035685932](https://github.com/jahla2/rpd-docs/actions/runs/47035685932): 57 browser and 9 unit tests passed. See [U2 verification](u2-public-pages-status.md) for the completed work and local sync evidence. Remaining 19 tasks include U0.04, U1.17, U2.08, U3.03, U4.04–U4.10 and all U5–U6. U2.03.01 Extraction is verified at source/automated level; U2.03.02 Classification verified; U2.03.03 Split & Merge verified. U2.03.04 Visual Review verified. U2.03.05 Workflows verified. U2.03.06 ERP Reconciliation verified by [CI 47078347815](https://github.com/jahla2/rpd-docs/actions/runs/47078347815) with 115 browser and 37 unit tests. U2.03 checked; next U2.04; outstanding manual accessibility and owner visual approval are not waived.
 
 ## U0 — React foundation (implemented; closure pending)
 - [x] U0.01 Create React/TypeScript workspace and choose supported versions; initialize lockfile, scripts, CI lint/typecheck/test/build.
@@ -52,8 +52,8 @@ Evidence: tracked original package-lock.json (hash verified), npm ci, token pari
 
 ## U4 — Module UI screens
 - [x] U4.01 Documents list and upload dialog with sample states.
-- [ ] U4.02 Document Studio: PDF viewer, fields/tables/JSON/parsed/OCR/validation/trace/versions, evidence highlight, review UI.
-- [ ] U4.03 Extraction Runs and effort selector.
+- [x] U4.02 Document Studio: PDF viewer, fields/tables/JSON/parsed/OCR/validation/trace/versions, evidence highlight, review UI.
+- [x] U4.03 Extraction Runs and effort selector.
 - [ ] U4.04 Schema Studio nested editor, sample results and draft/test/diff/publish UI.
 - [ ] U4.05 Classifications and Split & Merge.
 - [ ] U4.06 Workflows and Review Inbox.
@@ -159,3 +159,6 @@ Owner requested Extraction Runs. U4.02 source 0ba912a [CI 47208311155](https://g
 
 ## U4.04 Schema Studio source — 2026-12-04
 Owner requested Schema Studio. Prior source 44846ab [CI 47209135745](https://github.com/jahla2/rpd-docs/actions/runs/47209135745) cleared dependency/token/lint/typecheck/unit/build; browser regression was running when inspected. Add /app/schemas nested field tree, manual and fixed sample template drafts, explicitly illustrative optional AI suggestion, field types, requiredness, source mappings, instructions/examples, deterministic two-sample projection, null/required/type and tree validation, draft JSON, version diff, explicit confirmation and current passing test requirement for immutable local publication, reset and preview recovery states. Metadata instructions/examples do not run models or supply missing source values; local published versions do not activate real schemas or change Extraction Runs fixed templates. Workspace switch/reload resets session. Three unit and eight development browser tests, updated dashboard navigation assertion. No dependency/backend/deployment changes. U4.02–04 remain unchecked until complete CI evidence; 29/50 (58%) verified. U0.04/U1.17/U2.08/U3.03 manual gates remain open. Next U4.05 Classification and Split/Merge after regression verification.
+
+## U4.02 and U4.03 automated verification recorded — 2026-12-04
+Source 44846ab [Web CI 47209135745](https://github.com/jahla2/rpd-docs/actions/runs/47209135745) passed all steps: 69 unit tests, 236 production browser tests and 60 development browser tests (365 total). Document Studio lint correction and both Studio and Extraction Runs regressions passed; close U4.02 and U4.03 at source/automated implementation level. Actual owner/manual acceptance remains outstanding; no claim of live PDF/OCR or financial approval. Schema Studio source 51a0f76 [CI 47209884107](https://github.com/jahla2/rpd-docs/actions/runs/47209884107) in progress, U4.04 stays unchecked. Authoritative 31/50 (62%); U4 3/10 verified. U0.04/U1.17/U2.08/U3.03 remain open. No backend, dependencies, or deployment changes.
