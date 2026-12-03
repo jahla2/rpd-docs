@@ -31,5 +31,5 @@ test('dashboard preview states, recovery and quick action without API writes',as
   await select.selectOption(state);await expect(page.getByText(text,{exact:true})).toBeVisible();await expect(page.locator('.dashboard-kpis')).toHaveCount(0);
   await page.getByRole('button',{name:'Restore sample activity'}).click();await expect(page.locator('.dashboard-kpis')).toBeVisible();
  }
- await page.getByRole('link',{name:'Create schema preview'}).click();await expect(page).toHaveURL('/app/schemas');await expect(page.getByRole('heading',{name:'Module UI planned'})).toBeVisible();expect(writes).toEqual([]);
+ await page.getByRole('link',{name:'Create schema preview'}).click();await expect(page).toHaveURL('/app/schemas');await expect(page.getByRole('heading',{name:'Schema tree'})).toBeVisible();expect(writes).toEqual([]);
 });
