@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useState} from 'react';
 import {Button,Input,Select,Textarea} from '@/components/ui/controls';
 import {FormField} from '@/components/ui/FormField';
-import {Tag,Card} from '@/components/ui/primitives';
+import {Tag} from '@/components/ui/primitives';
 import {Tabs} from '@/components/ui/Tabs';
 import {DataTable} from '@/components/ui/DataTable';
 import {StatePanel,StatusBadge} from '@/components/ui/states';
