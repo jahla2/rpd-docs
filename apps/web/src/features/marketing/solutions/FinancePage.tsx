@@ -1,5 +1,5 @@
 import {PublicHero} from '@/components/layout/PublicPage';
-import {CTA,Card,Section,Tag} from '@/components/ui/primitives';
+import {CTA,Card,Section} from '@/components/ui/primitives';
 import {ReconciliationDemo} from '@/features/marketing/products/ReconciliationDemo';
 
 const useCases=[
@@ -17,8 +17,8 @@ export function FinancePage(){return <>
  <PublicHero label="Solutions · Finance & AP" title="Finance & Accounts Payable" description="Move from invoices and supplier statements to traceable financial records. Explore how extraction, validation and reconciliation can support accounts payable teams with a fictional example.">
   <CTA href="#finance-demo">Try AP reconciliation preview</CTA><CTA href="/product/extraction" secondary>Explore extraction</CTA>
  </PublicHero>
- <Section id="FA01" anchor="finance-use-cases" kicker="Finance use cases" title="Bring document evidence into the AP workflow." description="Focus on reviewable records rather than an unsupported promise of straight-through processing.">
-  <div className="grid three">{useCases.map(item=><Card key={item.title} title={item.title} tag={<Tag>Illustrative use case</Tag>}><p>{item.description}</p><CTA href={item.href} secondary>{item.link}</CTA></Card>)}</div>
+ <Section id="FA01" anchor="finance-use-cases" title="Illustrative accounts payable use cases" description="Focus on reviewable records rather than an unsupported promise of straight-through processing.">
+  <div className="grid three">{useCases.map(item=><Card key={item.title} title={item.title} appearance="plain"><p>{item.description}</p><CTA href={item.href} secondary>{item.link}</CTA></Card>)}</div>
  </Section>
  <Section id="FA02" anchor="finance-process" kicker="Intended AP workflow" title="From source document to reviewed output." alt>
   <ol className="steps">{stages.map(([title,description],index)=><li key={title}><span className="step-number">{index+1}</span><h3>{title}</h3><p>{description}</p></li>)}</ol>
@@ -27,11 +27,11 @@ export function FinancePage(){return <>
  <Section id="FA03" anchor="finance-demo" kicker="Interactive AP preview" title="Investigate a fictional reconciliation batch." description="Load the fixed sample ledger, inspect invoice and statement evidence, resolve discrepancies and missing records, then approve a local CSV preview. No actual documents, ERP connection or payments.">
   <ReconciliationDemo/>
  </Section>
- <Section id="FA04" anchor="finance-controls" kicker="Capability boundaries" title="Know what the preview demonstrates." alt>
+ <Section id="FA04" anchor="finance-controls" kicker="Capability boundaries" title="What the preview demonstrates and what remains pending" alt>
   <div className="grid three">
-   <Card title="Evidence and validation" tag={<Tag>UI preview</Tag>}><p>Inspect sample source files and page references. Corrections use fixed evidence; the preview compares amounts using integer cents.</p></Card>
-   <Card title="Financial exception handling" tag={<Tag>UI preview</Tag>}><p>Missing source records, missing ERP records and discrepancies block local approval. Ambiguous identifiers are not automatically accepted.</p></Card>
-   <Card title="Live AP operations" tag={<Tag tone="planned">Integration pending</Tag>}><p>Actual document uploads, tenant authorization, persistent reviews and live ERP connections require verified integration. Purchase order and goods-receipt three-way matching is planned, not demonstrated here.</p></Card>
+   <Card title="Evidence and validation" appearance="plain"><p>Inspect sample source files and page references. Corrections use fixed evidence; the preview compares amounts using integer cents.</p></Card>
+   <Card title="Financial exception handling" appearance="plain"><p>Missing source records, missing ERP records and discrepancies block local approval. Ambiguous identifiers are not automatically accepted.</p></Card>
+   <Card title="Live AP operations" appearance="plain" tag={<p className="capability-context">Integration pending</p>}><p>Actual document uploads, tenant authorization, persistent reviews and live ERP connections require verified integration. Purchase order and goods-receipt three-way matching is planned, not demonstrated here.</p></Card>
   </div>
  </Section>
  <Section id="FA05" anchor="finance-faq" kicker="Finance FAQ" title="Understand the limits before integrating.">

@@ -75,3 +75,19 @@ for(const width of [320,390,768,1440]){
   const origin=new URL(page.url()).origin;expect(requests.filter(url=>{const u=new URL(url);return /^https?:$/.test(u.protocol)&&(u.origin!==origin||u.pathname.startsWith('/api/'))})).toEqual([]);
  });
 }
+
+for(const width of [390,1440]){
+ test('D3 simplified marketing groups preserve capability boundaries at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:900});await page.goto('/');
+  const coverage=page.locator('#document-types');await expect(coverage.getByRole('heading',{name:'Financial documents supported by the backend MVP'})).toBeVisible();await expect(coverage.locator('.tag')).toHaveCount(0);await expect(coverage.locator('.card-plain')).toHaveCount(3);
+  const features=page.locator('#features');await expect(features.locator('.tag')).toHaveCount(0);await expect(features.locator('.capability-context')).toHaveCount(6);await expect(features.getByText('MVP foundation',{exact:true})).toHaveCount(2);await expect(features.getByText('Planned',{exact:true})).toHaveCount(3);await expect(features.getByText('Planned UI',{exact:true})).toBeVisible();
+  for(const anchor of ['adaptive','benchmarks','pricing-preview','integrations'])await expect(page.locator('#'+anchor+' .tag')).toHaveCount(0);
+  await expect(page.locator('#pricing-preview')).toContainText('All tiers are concepts');await expect(page.locator('#benchmarks')).toContainText('Engineering targets, not measured results');await expect(page.locator('#finance')).toContainText('No transaction has been approved.');await expect(page.locator('.preview-notice')).toContainText('No live uploads or payments');
+  await expect(features.locator('.card-plain').first()).toHaveCSS('box-shadow','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await features.screenshot({path:info.outputPath('d3-features-'+width+'.png')});await page.locator('#pricing-preview').screenshot({path:info.outputPath('d3-pricing-'+width+'.png')});
+  await features.getByRole('link',{name:'Explore extraction',exact:true}).click();await expect(page).toHaveURL('/product/extraction');await expect(page.locator('#extraction-capabilities .capability-context')).toHaveCount(6);await expect(page.locator('#extraction-types .tag')).toHaveCount(0);
+  await page.goto('/pricing');await expect(page.locator('.pricing-grid article')).toHaveCount(4);await expect(page.locator('.pricing-grid .capability-context')).toHaveCount(4);await expect(page.locator('.pricing-hero')).toContainText('No paid pricing or subscriptions are available yet.');
+  await page.goto('/solutions/finance');await expect(page.locator('#finance-use-cases .tag')).toHaveCount(0);await expect(page.locator('#finance-controls')).toContainText('Integration pending');await expect(page.locator('#finance-demo')).toContainText('No actual documents, ERP connection or payments.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+}
