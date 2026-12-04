@@ -105,11 +105,11 @@
 .public-hero .public-context,.pricing-hero .public-context{font-size:13px;font-weight:600;color:var(--muted);margin:0 auto;line-height:1.5}
 @media(max-width:639px){.card.card-plain{padding-block:var(--space-3)}.card.card-plain+.card.card-plain{border-top:1px solid var(--border)}}
 
-/* Finite hero evidence walkthrough. All values remain visible and selectable. */
-.hero-demo-controls{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;min-width:0}
-.hero-demo-control.button{font-size:13px;padding:8px 12px;min-height:var(--target-min);border-color:var(--muted)}
+/* Looping hero evidence walkthrough. All values remain visible and selectable. */
+.hero-demo-controls{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.hero-demo-control.button{flex:none;width:var(--target-min);min-height:var(--target-min);padding:8px;border-color:var(--muted)}
 .hero-scan-line{opacity:0;pointer-events:none}
-.hero-demo-progress{display:grid;gap:var(--space-2);min-width:0}
+.hero-demo-progress{display:grid;flex:1;gap:var(--space-2);min-width:0}
 .hero-demo-progress-label{display:flex;justify-content:space-between;gap:var(--space-2);color:var(--muted);font-size:12px;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}
 .hero-demo-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1)}
 .hero-demo-steps span{height:4px;border-radius:3px;background:var(--border);transition:background-color var(--motion-normal) ease}

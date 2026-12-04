@@ -102,24 +102,25 @@ test('D5 clipboard pending prevents duplicate writes and stale feedback',async({
  await copy.click();await expect(pending).toBeDisabled();expect(await count()).toBe(2);await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(playground.locator('[role=status]')).toHaveText('Sample JSON copied.');await expect(copy).toBeEnabled();
 });
 
-test('hero animation walkthrough, pause, replay and manual selection',async({page},info)=>{
+test('hero animation loops, pauses, resumes and supports manual selection',async({page},info)=>{
  await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const preview=page.getByRole('region',{name:'Interactive invoice preview'});
  await preview.scrollIntoViewIfNeeded();
  await expect(preview).toHaveAttribute('data-demo-mode','playing');
  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible();
  await expect(preview.locator('.hero-scan-line')).toHaveCount(1);
- await preview.getByRole('button',{name:'Pause demo',exact:true}).click();
+ await expect(preview.getByText('Page 1 of 1',{exact:true})).toHaveCount(0);await expect(preview.getByText('Replay demo',{exact:true})).toHaveCount(0);
+ await preview.getByRole('button',{name:'Pause animation',exact:true}).click();
  await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);
- await preview.getByRole('button',{name:'Replay demo',exact:true}).click();
+ await preview.getByRole('button',{name:'Resume animation',exact:true}).click();
  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Currency'})).toBeVisible({timeout:6000});
  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible({timeout:6000});
- await expect(preview).toHaveAttribute('data-demo-mode','finished',{timeout:6000});
- await expect(preview.getByText('Walkthrough complete',{exact:true})).toBeVisible();
- await preview.screenshot({path:info.outputPath('hero-walkthrough-complete.png')});
+ await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible({timeout:6000});
+ await expect(preview).toHaveAttribute('data-demo-mode','playing');
+ await preview.screenshot({path:info.outputPath('hero-walkthrough-loop.png')});
  await preview.getByRole('button',{name:/Invoice number.*INV-001/}).click();
  await expect(preview).toHaveAttribute('data-demo-mode','manual');await expect(preview.getByRole('status')).toContainText('Invoice number');
- await expect(preview.getByRole('button',{name:'Replay demo',exact:true})).toBeVisible();
+ await expect(preview.getByRole('button',{name:'Resume animation',exact:true})).toBeVisible();
 });
 test('hero animation reduced motion and mobile manual interaction',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');

@@ -4,9 +4,9 @@ import {useEffect,useRef,useState} from 'react';
 
 const fieldOrder=[1,3,4] as const;
 const stepMs=2100;
-type Mode='ready'|'playing'|'paused'|'finished'|'manual';
+type Mode='ready'|'playing'|'paused'|'manual';
 
-// Finite, local fixture walkthrough. Never models the timing of an actual OCR job.
+// Looping, local fixture walkthrough. Never models the timing of an actual OCR job.
 export function useHeroAnimation(){
  const root=useRef<HTMLElement>(null);
  const interacted=useRef(false);
@@ -38,8 +38,7 @@ export function useHeroAnimation(){
   if(mode!=='playing'||!visible||!tabVisible)return;
   const index=fieldOrder.findIndex(field=>field===selected);
   const timer=window.setTimeout(()=>{
-   if(index<fieldOrder.length-1)setSelected(fieldOrder[index+1]);
-   else setMode('finished');
+   setSelected(fieldOrder[(index+1)%fieldOrder.length]);
   },stepMs);
   return ()=>window.clearTimeout(timer);
  },[mode,selected,visible,tabVisible]);
@@ -66,7 +65,7 @@ export function useHeroAnimation(){
 
  function select(index:number){interacted.current=true;setMode('manual');setSelected(index)}
  function pause(){interacted.current=true;setMode('paused')}
- function replay(){interacted.current=true;setSelected(fieldOrder[0]);setMode('playing')}
+ function resume(){interacted.current=true;setMode('playing')}
  const step=fieldOrder.findIndex(field=>field===selected)+1;
- return {root,selected,mode,step,playing:mode==='playing',select,pause,replay};
+ return {root,selected,mode,step,playing:mode==='playing',select,pause,resume};
 }
