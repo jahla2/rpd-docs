@@ -108,6 +108,8 @@ export function CloudShader({speed=1.2,count=4,cloudColor='#ffffff',skyTopColor=
   let gl:WebGLRenderingContext|null;
   try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,failIfMajorPerformanceCaveat:true,powerPreference:'low-power'})}catch{return}
   if(!gl)return;
+  const debug=gl.getExtension('WEBGL_debug_renderer_info');
+  if(debug&&/swiftshader|llvmpipe|software|softpipe/i.test(String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))))return;
   const vert=compile(gl,gl.VERTEX_SHADER,VERT);
   // High precision avoids degraded hash noise on devices that support it.
   const high=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
@@ -122,21 +124,26 @@ export function CloudShader({speed=1.2,count=4,cloudColor='#ffffff',skyTopColor=
   const loc={res:gl.getUniformLocation(program,'u_res'),time:gl.getUniformLocation(program,'u_time'),count:gl.getUniformLocation(program,'u_count'),cloud:gl.getUniformLocation(program,'u_cloud'),top:gl.getUniformLocation(program,'u_skyTop'),bottom:gl.getUniformLocation(program,'u_skyBottom')};
   gl.uniform1f(loc.count,Math.max(1,Math.min(6,count)));
   gl.uniform3f(loc.cloud,...rgb(cloudColor));gl.uniform3f(loc.top,...rgb(skyTopColor));gl.uniform3f(loc.bottom,...rgb(skyBottomColor));
-  let frame=0,elapsed=0,last=0,visible=false,userPaused=false,lost=false,disposed=false;
-  const interval=1000/24;
+  let frame=0,elapsed=0,last=0,slowFrames=0,visible=false,userPaused=false,lost=false,disposed=false;
+  const interval=1000/15;
   function canRun(){return !disposed&&!lost&&visible&&!userPaused&&!media.matches&&!document.hidden}
   function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0}
   function paint(){if(!gl||lost||disposed)return;gl.uniform1f(loc.time,elapsed*speed);gl.drawArrays(gl.TRIANGLES,0,3);canvas!.dataset.cloudState='ready'}
   function tick(now:number){
    frame=0;if(!canRun()){last=0;return}
-   if(!last||now-last>=interval){elapsed+=last?Math.min(now-last,100)/1000:0;last=now;paint()}
+   if(!last||now-last>=interval){
+    const delta=last?now-last:0;
+    slowFrames=delta>180?slowFrames+1:0;
+    if(slowFrames>=4){lost=true;stop();canvas!.dataset.cloudState='fallback';return}
+    elapsed+=Math.min(delta,100)/1000;last=now;paint()
+   }
    frame=requestAnimationFrame(tick);
   }
   function sync(){if(canRun()){if(!frame)frame=requestAnimationFrame(tick)}else stop()}
   function resize(){
    if(!gl||lost||disposed)return;
    const w=Math.max(1,canvas!.clientWidth),h=Math.max(1,canvas!.clientHeight);
-   const scale=Math.min(1,Math.sqrt(420000/(w*h)));
+   const scale=Math.min(1,Math.sqrt(180000/(w*h)));
    const width=Math.max(1,Math.floor(w*scale)),height=Math.max(1,Math.floor(h*scale));
    if(canvas!.width!==width||canvas!.height!==height){canvas!.width=width;canvas!.height=height}
    gl.viewport(0,0,width,height);gl.uniform2f(loc.res,width,height);

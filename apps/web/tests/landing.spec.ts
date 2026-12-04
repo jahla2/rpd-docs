@@ -155,3 +155,19 @@ test('hero cloud respects reduced motion and retains foreground controls',async(
  const field=hero.getByRole('button',{name:/Currency.*USD/});await field.click();await expect(field).toHaveAttribute('aria-pressed','true');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+for(const width of [320,375,390,768,1024,1440,1920]){
+ test('split hero responsive composition at '+width+'px',async({page},info)=>{
+  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+  const hero=page.locator('[data-section="L02"]'),copy=hero.locator('.hero-copy'),preview=hero.getByRole('region',{name:'Interactive invoice preview'});
+  await expect(copy.getByRole('heading',{level:1})).toBeVisible();await expect(preview).toBeVisible();
+  const left=await copy.boundingBox(),right=await preview.boundingBox();expect(left&&right).toBeTruthy();
+  if(width>=1024){expect(right!.x).toBeGreaterThanOrEqual(left!.x+left!.width);expect(Math.abs((left!.y+left!.height/2)-(right!.y+right!.height/2))).toBeLessThan(3);await expect(copy).toHaveCSS('text-align','left');expect(right!.width).toBeGreaterThan(left!.width)}
+  else{expect(right!.y).toBeGreaterThanOrEqual(left!.y+left!.height);await expect(copy).toHaveCSS('text-align','center')}
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(hero.locator('.hero-cloud-layer')).toHaveCount(1);
+  await expect(preview.getByText('Fictional sample · No live processing',{exact:true})).toBeVisible();
+  const currency=preview.getByRole('button',{name:/Currency.*USD/});await currency.focus();await page.keyboard.press('Enter');await expect(currency).toHaveAttribute('aria-pressed','true');
+  if([390,1024,1440,1920].includes(width))await hero.screenshot({path:info.outputPath('split-hero-'+width+'.png')});
+ });
+}
