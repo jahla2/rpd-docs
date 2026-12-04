@@ -1,5 +1,8 @@
 # Design system
 
+## Frontend refinement — 2026-12-04
+Owner requested a task list adapting 20 design principles to the existing application. See [source audit](frontend-refinement-audit.md) and [DF-01–DF-20 checklist](frontend-refinement-checklist.md). Prioritize shared system consistency, product-first hero, clear copy/CTA, restrained visuals, aligned data and meaningful accessible feedback. Separate tracker 0/20 verified; no change to official 37/50 or security 0/18. Map work to U0.04/U1.17/U2.08/U3.03/U4.10; manual approval still required. No visual code changes, dependencies, backend integration or deployment in this documentation commit.
+
 Working identity RPD-Docs / rpd.docs. Premium, minimalist, original enterprise SaaS; use consistent tokens on marketing and app. Preserve palette agreed in previous UI discussion; owner may refine branding later.
 
 | Role | Hex | Use |
