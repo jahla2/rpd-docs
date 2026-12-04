@@ -1,5 +1,8 @@
 # Frontend product roadmap — UI-first (supersedes F0–F5)
 
+## Security, privacy and compliance track — 2026-12-04
+Owner authorized creation of the internal [security program](../security/README.md) and separate [SEC-01–18 checklist](../security/implementation-checklist.md). Current baseline 0/18 fully verified; partial protections retained. This does not alter U0–U6 (37/50) or M0–M6 status. UI-first and all manual gates remain. SEC-02–05 block live integration at U5.01/M0; subsequent SEC controls gate affected features and [production release](../security/production-security-gates.md). No security control implemented or legal agreement approved by this documentation-only change. No deployment authorization.
+
 Decision 2026-12-03: React, not Angular. The authoritative checklist is [docs/ui/implementation-plan.md](../ui/implementation-plan.md). Do not maintain duplicate checkboxes here.
 
 - U0 — React foundation

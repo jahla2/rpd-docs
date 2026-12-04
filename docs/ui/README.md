@@ -1,5 +1,8 @@
 # RPD-Docs UI-first implementation
 
+## Security, privacy and compliance track — 2026-12-04
+Owner authorized creation of the internal [security program](../security/README.md) and separate [SEC-01–18 checklist](../security/implementation-checklist.md). Current baseline 0/18 fully verified; partial protections retained. This does not alter U0–U6 (37/50) or M0–M6 status. UI-first and all manual gates remain. SEC-02–05 block live integration at U5.01/M0; subsequent SEC controls gate affected features and [production release](../security/production-security-gates.md). No security control implemented or legal agreement approved by this documentation-only change. No deployment authorization.
+
 Decision 2026-12-03: **React is mandatory, not Angular. UI before new backend functionality.** This supersedes earlier parallel M0/F0 scheduling. Existing Go/C++/Python backend and all M0–M6 quality requirements remain intact.
 
 Start here in order:

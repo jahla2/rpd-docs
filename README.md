@@ -1,5 +1,8 @@
 # RPD Docs — Document Intelligence Core
 
+## Security, privacy and compliance track — 2026-12-04
+Owner authorized creation of the internal [security program](docs/security/README.md) and separate [SEC-01–18 checklist](docs/security/implementation-checklist.md). Current baseline 0/18 fully verified; partial protections retained. This does not alter U0–U6 (37/50) or M0–M6 status. UI-first and all manual gates remain. SEC-02–05 block live integration at U5.01/M0; subsequent SEC controls gate affected features and [production release](docs/security/production-security-gates.md). No security control implemented or legal agreement approved by this documentation-only change. No deployment authorization.
+
 A modular document intelligence and reconciliation platform built with **Go + C++ + Python + PostgreSQL**.
 
 ## Next development priority — React UI first

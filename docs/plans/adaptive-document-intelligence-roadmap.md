@@ -1,5 +1,8 @@
 # Master implementation plan — Adaptive Document Intelligence V2
 
+## Security, privacy and compliance track — 2026-12-04
+Owner authorized creation of the internal [security program](../security/README.md) and separate [SEC-01–18 checklist](../security/implementation-checklist.md). Current baseline 0/18 fully verified; partial protections retained. This does not alter U0–U6 (37/50) or M0–M6 status. UI-first and all manual gates remain. SEC-02–05 block live integration at U5.01/M0; subsequent SEC controls gate affected features and [production release](../security/production-security-gates.md). No security control implemented or legal agreement approved by this documentation-only change. No deployment authorization.
+
 Date: 2026-12-03 | Proposed, pending engineering implementation
 Baseline: feat/mvp-foundation @ 855ad88029672e6ba53cb943b06b1604bba0b1e5; PR #1 draft; prior CI 7/7 passed. Existing [core guide](../architecture/document-intelligence-core-guide.md) remains authoritative for implemented MVP and its outstanding production hardening. This plan extends it rather than replacing completed work. See [research](../research/docupipe-functional-analysis.md), [architecture](../architecture/adaptive-document-intelligence-v2.md), [API](../api/adaptive-extraction-api.md), [benchmark](../benchmarks/adaptive-extraction-evaluation.md).
 

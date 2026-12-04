@@ -1,5 +1,8 @@
 # Next delivery plan — U3 workspace shell and outstanding acceptance
 
+## Security, privacy and compliance track — 2026-12-04
+Owner authorized creation of the internal [security program](../security/README.md) and separate [SEC-01–18 checklist](../security/implementation-checklist.md). Current baseline 0/18 fully verified; partial protections retained. This does not alter U0–U6 (37/50) or M0–M6 status. UI-first and all manual gates remain. SEC-02–05 block live integration at U5.01/M0; subsequent SEC controls gate affected features and [production release](../security/production-security-gates.md). No security control implemented or legal agreement approved by this documentation-only change. No deployment authorization.
+
 Date: 2026-12-03. This is an ordered execution guide for existing tasks, not duplicate progress checkboxes. [Authoritative checklist](implementation-plan.md) and [verification](u0-u1-implementation-status.md).
 
 ## Remaining U0/U1 acceptance requirements
