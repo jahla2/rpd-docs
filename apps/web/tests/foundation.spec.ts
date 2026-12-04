@@ -27,7 +27,7 @@ for(const width of [320,375,390,768,1024,1440]){
  test('sample error recovery at '+width+'px',async({page},info)=>{
   await page.setViewportSize({width,height:900});
   await page.goto('/');
-  const sample=page.getByLabel('Sample document');
+  const sample=page.locator('#playground').getByRole('combobox',{name:/Sample document/});
   // Wait for the interactive client before injecting a fixture-specific fault.
   await page.getByRole('button',{name:'JSON',exact:true}).click();
   await expect(page.locator('#playground pre')).toContainText('INV-001');
@@ -53,11 +53,11 @@ for(const width of [320,375,390,768,1024,1440]){
   const retry=page.getByRole('button',{name:'Restart sample preview'});
   await retry.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Sample document')).toHaveValue('invoice');
+  await expect(page.locator('#playground').getByRole('combobox',{name:/Sample document/})).toHaveValue('invoice');
   await expect(fallback).toHaveCount(0);
-  await page.getByLabel('Sample document').selectOption('statement');
+  await page.locator('#playground').getByRole('combobox',{name:/Sample document/}).selectOption('statement');
   await expect(page.getByRole('img',{name:/Synthetic Supplier statement/})).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('Sample document')).toHaveValue('invoice');
+  await expect(page.locator('#playground').getByRole('combobox',{name:/Sample document/})).toHaveValue('invoice');
  });
 }

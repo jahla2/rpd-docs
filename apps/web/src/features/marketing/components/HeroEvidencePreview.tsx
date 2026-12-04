@@ -18,7 +18,7 @@ export function HeroEvidencePreview(){
      <div className="hero-fields">
        <p className="panel-label">EXTRACTED FIELDS</p>
        <p className="hero-field-hint">Select a field to trace its source.</p>
-       <SampleFields sample={sample} selected={selected} onSelect={setSelected} indices={[1,3,4]} preview/>
+       <SampleFields sample={sample} selected={selected} onSelect={setSelected} indices={[1,3,4]}/>
        <p className="hero-evidence-status" role="status"><Icon name="review"/><span>Source highlight: <strong>{field.label}</strong> · Page 1</span></p>
        <p className="hero-field-hint">The full playground includes all fields, more document types and JSON.</p>
      </div>
