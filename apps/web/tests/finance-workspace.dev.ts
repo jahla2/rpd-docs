@@ -22,3 +22,10 @@ test('export gate, format preview, confirmation, history and recovery',async({pa
  for(const state of ['loading','empty','error','permission','offline']){await page.getByLabel('Finance preview state').selectOption(state);await page.getByRole('button',{name:'Restore finance preview'}).click();await expect(record).toBeVisible()}
  await page.reload();await expect(page.getByRole('table',{name:'Local export history'})).toHaveCount(0);expect(writes).toEqual([]);
 });
+
+test('D4 financial table alignment preserves sample currency and amount values',async({page},info)=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/app/reconciliation');await page.getByRole('button',{name:'Run sample reconciliation'}).click();
+ const table=page.getByRole('table',{name:'Sample reconciliation results'});await expect(table.getByRole('columnheader',{name:'Source amount'})).toHaveCSS('text-align','right');await expect(table.getByRole('columnheader',{name:'Difference'})).toHaveCSS('text-align','right');await expect(table.getByRole('columnheader',{name:'Source reference'})).toHaveCSS('text-align','left');
+ const amounts=table.locator('tbody tr td:nth-child(3)');await expect(amounts.first()).toHaveText(/^[A-Z]{3} -?\d+[\d,]*\.\d{2}$/);expect(await amounts.first().evaluate(el=>getComputedStyle(el).fontVariantNumeric)).toContain('tabular-nums');
+ const before=await amounts.allTextContents();await table.screenshot({path:info.outputPath('d4-finance-numeric.png')});await page.setViewportSize({width:390,height:844});expect(await amounts.allTextContents()).toEqual(before);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

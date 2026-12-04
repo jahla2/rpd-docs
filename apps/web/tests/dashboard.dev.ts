@@ -33,3 +33,17 @@ test('dashboard preview states, recovery and quick action without API writes',as
  }
  await page.getByRole('link',{name:'Create schema preview'}).click();await expect(page).toHaveURL('/app/schemas');await expect(page.getByRole('heading',{name:'Schema tree'})).toBeVisible();expect(writes).toEqual([]);
 });
+
+for(const width of [390,1440]){
+ test('D4 dashboard metric hierarchy and numeric count alignment '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:900});await page.goto('/app');const metrics=page.getByRole('region',{name:'Sample document metrics'});
+  await expect(metrics.locator('[data-metric]')).toHaveCount(4);await expect(metrics.getByText('Synthetic documents in selected period')).toHaveCount(0);
+  const expected=summarizeDashboard('demo-finance',7);await expect(metrics.locator('[data-metric="Documents"]')).toHaveText(String(expected.total));
+  expect(await metrics.locator('[data-metric="Documents"]').evaluate(el=>getComputedStyle(el).fontVariantNumeric)).toContain('tabular-nums');
+  await expect(page.getByText('Illustrative data only',{exact:true})).toBeVisible();await expect(page.locator('.workspace-preview-notice')).toContainText('No authentication, uploads, payments or server operations.');
+  await metrics.screenshot({path:info.outputPath('d4-kpis-'+width+'.png')});
+  await page.locator('.dashboard-chart-data summary').click();const counts=page.getByRole('table',{name:'Daily sample document counts'});
+  await expect(counts.getByRole('columnheader',{name:'Documents'})).toHaveCSS('text-align','right');await expect(counts.locator('tbody td.ui-table-numeric').first()).toHaveCSS('text-align','right');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+}

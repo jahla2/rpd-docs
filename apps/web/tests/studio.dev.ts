@@ -42,3 +42,15 @@ test('selected workspace and unavailable results are explicit',async({page})=>{
  const pending=dashboardFixtures['demo-finance'].find(d=>d.status==='queued')!;await page.goto('/app/documents/'+pending.id);await expect(page.getByRole('heading',{name:'Sample results unavailable'})).toBeVisible();
  const response=await page.goto('/app/documents/unknown');expect(response?.status()).toBe(404);
 });
+
+test('D4 studio desktop viewer width and page navigation preserve evidence access',async({page},info)=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto(path);
+ const viewer=page.locator('.studio-viewer'),results=page.locator('.studio-results'),pages=page.locator('.studio-pages');
+ const v=await viewer.boundingBox(),r=await results.boundingBox(),p=await pages.boundingBox();expect(v&&r&&p).toBeTruthy();expect(Math.abs(v!.y-r!.y)).toBeLessThan(2);expect(p!.y+p!.height).toBeLessThanOrEqual(v!.y);
+ await page.getByLabel('Viewer width (desktop)').selectOption('60');await expect.poll(async()=> (await viewer.boundingBox())!.width).toBeGreaterThan(v!.width);
+ await page.getByRole('button',{name:'Fit page',exact:true}).click();await expect(page.getByRole('img',{name:'Synthetic '+doc.kind+' page 1'})).toBeVisible();
+ await page.getByRole('tab',{name:'Tables',exact:true}).click();const table=page.getByRole('table',{name:'Synthetic line items'});await expect(table.locator('th.ui-table-numeric')).toHaveCSS('text-align','right');
+ await table.getByRole('button',{name:/Show .* evidence for/}).first().click();await expect(page.locator('[data-evidence="line-1-value"]')).toHaveAttribute('data-selected','true');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.locator('.studio-layout').screenshot({path:info.outputPath('d4-studio-wide.png')});
+ await page.setViewportSize({width:390,height:844});await expect(page.getByLabel('Viewer width (desktop)')).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

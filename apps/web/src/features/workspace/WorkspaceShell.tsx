@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {Brand,Tag} from '@/components/ui/primitives';
+import {Brand} from '@/components/ui/primitives';
 import {Button,Input,Select} from '@/components/ui/controls';
 import {Icon,type IconName} from '@/components/ui/Icon';
 import {Dialog} from '@/components/ui/Dialog';
@@ -55,7 +55,7 @@ export function WorkspaceShell({children}:{children:ReactNode}){
   if(previousPath.current!==path){previousPath.current=path;drawer.current?.close();document.getElementById('workspace-title')?.focus()}
  },[path]);
  return <div className={'workspace-shell'+(collapsed?' workspace-collapsed':'')}>
-  <aside className="workspace-sidebar"><div className="workspace-brand"><Brand/></div><div className="workspace-sidebar-control"><Button variant="secondary" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}><Icon name={collapsed?'chevronRight':'chevronLeft'}/><span className="workspace-nav-label">Collapse</span></Button></div><WorkspaceNav path={navPath}/></aside>
+  <aside className="workspace-sidebar"><div className="workspace-brand"><Brand/></div><div className="workspace-sidebar-control"><Button variant="secondary" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}><Icon name={collapsed?'chevronRight':'chevronLeft'}/><span className="workspace-nav-label">{collapsed?'Expand':'Collapse'}</span></Button></div><WorkspaceNav path={navPath}/></aside>
   <div className="workspace-body">
    <header className="workspace-header"><div className="workspace-header-top">
     <button ref={drawerTrigger} type="button" className="button button-secondary workspace-mobile-toggle" aria-haspopup="dialog" onClick={()=>{drawerNavigating.current=false;drawer.current?.showModal();closeDrawerButton.current?.focus()}}><Icon name="menu"/>Menu</button>
@@ -66,7 +66,7 @@ export function WorkspaceShell({children}:{children:ReactNode}){
      <Dialog triggerLabel="Upload" title="Upload preview"><p>Open the Documents library to try the synthetic batch. No file can be selected or transferred in this preview.</p><div className="actions"><Link href="/app/documents" onClick={e=>e.currentTarget.closest('dialog')?.close()}>Go to Documents preview</Link></div></Dialog>
      <Dialog triggerLabel="Account" title="Demo account"><p>Fictional workspace visitor. No account or session exists.</p><div className="actions"><Link href="/" onClick={e=>e.currentTarget.closest('dialog')?.close()}>Return to website</Link></div></Dialog>
     </div>
-   </div><div className="workspace-context"><div className="workspace-selector"><label htmlFor="workspace-choice">Workspace</label><Select id="workspace-choice" value={workspace} onChange={e=>setWorkspace(e.target.value==='demo-operations'?'demo-operations':'demo-finance')}><option value="demo-finance">Demo Finance</option><option value="demo-operations">Demo Operations</option></Select></div><Tag>Local preview</Tag><p role="status">Synthetic workspace · No live data</p></div></header>
+   </div><div className="workspace-context"><div className="workspace-selector"><label htmlFor="workspace-choice">Workspace</label><Select id="workspace-choice" value={workspace} onChange={e=>setWorkspace(e.target.value==='demo-operations'?'demo-operations':'demo-finance')}><option value="demo-finance">Demo Finance</option><option value="demo-operations">Demo Operations</option></Select></div><p className="workspace-context-label" role="status">Synthetic workspace · No live data</p></div></header>
    <main id="main" tabIndex={-1} className="workspace-main"><div className="workspace-preview-notice"><strong>Development preview</strong><p>Synthetic activity and navigation only. No authentication, uploads, payments or server operations.</p></div><WorkspaceContext.Provider value={workspace}>{children}</WorkspaceContext.Provider></main>
   </div>
   <dialog ref={drawer} className="workspace-drawer" aria-labelledby="workspace-drawer-title" onClose={()=>{const focused=document.activeElement;if(!drawerNavigating.current&&!matchMedia('(min-width:1024px)').matches&&(!focused||focused===document.body||drawer.current?.contains(focused)))drawerTrigger.current?.focus();drawerNavigating.current=false}}><div className="workspace-drawer-top"><h2 id="workspace-drawer-title">Workspace menu</h2><button ref={closeDrawerButton} type="button" className="button button-secondary" onClick={closeDrawer}>Close menu</button></div><WorkspaceNav path={navPath} onNavigate={navigateDrawer}/></dialog>

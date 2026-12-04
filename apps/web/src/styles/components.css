@@ -30,3 +30,7 @@
 .ui-accent-example{color:var(--accent);font-weight:650}
 .ui-radius-example{padding:var(--space-1);border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--background);width:100%}
 .ui-radius-example>div{padding:var(--space-3);border:1px solid var(--border);border-radius:max(0px,calc(var(--radius-panel) - var(--space-1) - 1px));background:var(--surface)}
+
+/* D4: opt-in alignment for comparable numeric data, never infer from strings or IDs. */
+.ui-table th.ui-table-numeric,.ui-table td.ui-table-numeric{text-align:right;font-variant-numeric:tabular-nums}
+.ui-table td.ui-table-numeric>.button{font-variant-numeric:tabular-nums}
