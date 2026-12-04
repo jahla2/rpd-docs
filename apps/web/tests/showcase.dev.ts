@@ -134,3 +134,20 @@ test('D1 shared icons, typography and semantic tokens',async({page},info)=>{
  await page.setViewportSize({width:1440,height:900});
  await card.screenshot({path:info.outputPath('d1-design-primitives-desktop.png')});
 });
+
+for(const motion of ['no-preference','reduce'] as const){
+ test('D5 busy feedback, skeleton and native dialog motion '+motion,async({page},info)=>{
+  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:motion});await page.goto('/dev/components');
+  const start=page.getByRole('button',{name:'Start sample operation'});const original=await start.boundingBox();await start.click();
+  const busy=page.getByRole('button',{name:'Working…',exact:true});await expect(busy).toBeDisabled();await expect(busy).toHaveAttribute('aria-busy','true');
+  const spinner=busy.locator('.ui-spinner');await expect(spinner).toHaveAttribute('aria-hidden','true');expect(await spinner.evaluate(el=>getComputedStyle(el).animationName)).toBe(motion==='reduce'?'none':'ui-spin');
+  expect((await busy.boundingBox())!.width).toBeGreaterThanOrEqual(original!.width-1);
+  await page.getByRole('button',{name:'Reset operation'}).click();await expect(start).toBeEnabled();
+  await expect(page.getByText('Loading sample documents',{exact:true})).toBeVisible();await expect(page.getByRole('alert').filter({hasText:'Sample connection unavailable'})).toBeVisible();
+  const trigger=page.getByRole('button',{name:'Open sample dialog'});await trigger.focus();await page.keyboard.press('Enter');const modal=page.getByRole('dialog',{name:'Sample dialog'});
+  await expect(modal).toBeVisible();await expect(modal.getByRole('button',{name:'Close dialog'})).toBeFocused();await expect(modal).toHaveCSS('opacity','1');
+  expect(await modal.evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration)>0)).toBe(motion==='no-preference');
+  await modal.screenshot({path:info.outputPath('d5-dialog-'+motion+'.png')});await page.keyboard.press('Escape');await expect(modal).not.toBeVisible();await expect(trigger).toBeFocused();
+  await page.getByRole('button',{name:'Primary action'}).click();await expect(page.locator('.ui-toast [role=status]')).toHaveText('Sample action completed.');await page.getByRole('button',{name:'Dismiss notification'}).click();await expect(page.locator('.ui-toast-idle [role=status]')).toHaveText('');
+ });
+}

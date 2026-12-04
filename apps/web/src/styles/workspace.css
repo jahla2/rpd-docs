@@ -115,3 +115,7 @@
  .studio-canvas{height:clamp(580px,72vh,760px)}
 }
 @media(max-width:1023px){.workspace-context{gap:var(--space-2)}.workspace-preview-notice{margin-bottom:var(--space-4)}.dashboard-toolbar{align-items:stretch}.dashboard-kpi{padding:var(--space-3)}}
+
+/* D5: sample-only dashboard changes and Studio evidence transitions. */
+.dashboard-fill{transition:width var(--motion-normal) ease}.dashboard-chart-bar{transition:height var(--motion-normal) ease}
+.dashboard-overview .ui-state-loading{width:100%}

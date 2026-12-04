@@ -34,3 +34,33 @@
 /* D4: opt-in alignment for comparable numeric data, never infer from strings or IDs. */
 .ui-table th.ui-table-numeric,.ui-table td.ui-table-numeric{text-align:right;font-variant-numeric:tabular-nums}
 .ui-table td.ui-table-numeric>.button{font-variant-numeric:tabular-nums}
+
+/* D5: state feedback without fabricated progress, timers or motion-dependent controls. */
+.ui-action-button .ui-button-content{display:inline-grid;min-width:0;max-width:100%;align-items:center}
+.ui-button-label,.ui-button-busy{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-width:0;overflow-wrap:anywhere}
+.ui-action-button[aria-busy=true] .ui-button-label{visibility:hidden}
+.ui-action-button[aria-busy=true]{opacity:1;cursor:progress}
+.ui-spinner{display:inline-block;flex:none;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ui-spin .8s linear infinite}
+@keyframes ui-spin{to{transform:rotate(360deg)}}
+.button,.ui-tablist button,.field-button,.switcher button{transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,color var(--motion-fast) ease,filter var(--motion-fast) ease}
+.ui-state-heading,.ui-loading-label{display:flex;align-items:center;gap:var(--space-2)}
+.ui-state-heading>.ui-icon{color:var(--muted)}
+.ui-state-error .ui-state-heading>.ui-icon,.ui-state-offline .ui-state-heading>.ui-icon{color:var(--danger)}
+.ui-state-permission .ui-state-heading>.ui-icon{color:var(--warning)}
+.ui-state-offline{border-color:var(--danger)}
+.ui-state-offline h3{color:var(--danger)}
+.ui-skeleton-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);width:100%}
+.ui-skeleton-metric{min-height:92px;padding:var(--space-3);align-content:center;border:1px solid var(--border);border-radius:var(--radius-control)}
+.ui-skeleton-metric span:last-child{height:28px;width:60%}
+@media(min-width:1280px){.ui-skeleton-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ui-toast{animation:ui-feedback-in var(--motion-fast) ease-out}
+@keyframes ui-feedback-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.ui-toast-idle{height:0;min-height:0}
+.ui-dialog{opacity:0;transform:translateY(6px);transition:opacity var(--motion-normal) ease,transform var(--motion-normal) ease;transition:opacity var(--motion-normal) ease,transform var(--motion-normal) ease,display var(--motion-normal) allow-discrete,overlay var(--motion-normal) allow-discrete}
+.ui-dialog[open]{opacity:1;transform:translateY(0)}
+.ui-dialog:not([open]){pointer-events:none}
+.ui-dialog::backdrop{opacity:0;transition:opacity var(--motion-normal) ease;transition:opacity var(--motion-normal) ease,display var(--motion-normal) allow-discrete,overlay var(--motion-normal) allow-discrete}
+.ui-dialog[open]::backdrop{opacity:1}
+@starting-style{.ui-dialog[open]{opacity:0;transform:translateY(6px)}.ui-dialog[open]::backdrop{opacity:0}}
+.ui-evidence-highlight{transition:fill var(--motion-fast) ease,stroke var(--motion-fast) ease}
+@media(prefers-reduced-motion:reduce){.ui-dialog::backdrop{transition:none!important}.ui-spinner{animation:none!important}}

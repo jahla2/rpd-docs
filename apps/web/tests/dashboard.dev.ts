@@ -47,3 +47,9 @@ for(const width of [390,1440]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }
+
+test('D5 metric skeleton and offline recovery remain local and accessible',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/app');const select=page.getByLabel('Preview state');await select.selectOption('loading');
+ const loading=page.getByRole('status').filter({hasText:'Loading sample dashboard'});await expect(loading).toBeVisible();await expect(loading.locator('.ui-skeleton-metric')).toHaveCount(4);await expect(loading.locator('.ui-skeleton-metrics')).toHaveAttribute('aria-hidden','true');await expect(page.locator('[data-metric]')).toHaveCount(0);
+ await loading.screenshot({path:info.outputPath('d5-dashboard-loading.png')});await select.selectOption('offline');await expect(page.getByRole('alert')).toContainText('Sample offline state');await page.getByRole('button',{name:'Restore sample activity'}).click();await expect(page.locator('[data-metric]')).toHaveCount(4);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

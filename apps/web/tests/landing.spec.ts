@@ -91,3 +91,12 @@ for(const width of [390,1440]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }
+
+test('D5 clipboard pending prevents duplicate writes and stale feedback',async({page})=>{
+ await page.addInitScript(()=>{let calls=0;let finish:(()=>void)|undefined;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>{calls++;return new Promise<void>(resolve=>{finish=resolve})}}});Object.defineProperty(window,'__copyProbe',{value:{count:()=>calls,resolve:()=>finish?.()}})});
+ await page.goto('/');const playground=page.locator('#playground');const copy=playground.getByRole('button',{name:'Copy JSON',exact:true});await copy.click();const pending=playground.getByRole('button',{name:'Copying…',exact:true});await expect(pending).toBeDisabled();await expect(pending).toHaveAttribute('aria-busy','true');
+ await pending.evaluate(el=>(el as HTMLButtonElement).click());
+ const count=()=>page.evaluate(()=> (window as unknown as {__copyProbe:{count:()=>number}}).__copyProbe.count());expect(await count()).toBe(1);
+ await playground.getByLabel('Sample document').selectOption('statement');await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(copy).toBeEnabled();await expect(playground.locator('[role=status]')).toHaveText('');
+ await copy.click();await expect(pending).toBeDisabled();expect(await count()).toBe(2);await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(playground.locator('[role=status]')).toHaveText('Sample JSON copied.');await expect(copy).toBeEnabled();
+});
