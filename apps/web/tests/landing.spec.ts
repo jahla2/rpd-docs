@@ -55,6 +55,7 @@ for(const reducedMotion of ['no-preference','reduce'] as const){
 
 for(const width of [320,390,768,1440]){
  test('D2 interactive product-first hero at '+width+'px',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width,height:900});const requests:string[]=[];page.on('request',r=>requests.push(r.url()));await page.goto('/');
   const hero=page.locator('[data-section="L02"]');const preview=hero.getByRole('region',{name:'Interactive invoice preview'});
   await expect(hero.getByRole('heading',{level:1})).toHaveText('Extract, validate and reconcile financial documents.');
@@ -99,4 +100,33 @@ test('D5 clipboard pending prevents duplicate writes and stale feedback',async({
  const count=()=>page.evaluate(()=> (window as unknown as {__copyProbe:{count:()=>number}}).__copyProbe.count());expect(await count()).toBe(1);
  await playground.getByLabel('Sample document').selectOption('statement');await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(copy).toBeEnabled();await expect(playground.locator('[role=status]')).toHaveText('');
  await copy.click();await expect(pending).toBeDisabled();expect(await count()).toBe(2);await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(playground.locator('[role=status]')).toHaveText('Sample JSON copied.');await expect(copy).toBeEnabled();
+});
+
+test('hero animation walkthrough, pause, replay and manual selection',async({page},info)=>{
+ await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ const preview=page.getByRole('region',{name:'Interactive invoice preview'});
+ await preview.scrollIntoViewIfNeeded();
+ await expect(preview).toHaveAttribute('data-demo-mode','playing');
+ await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible();
+ await expect(preview.locator('.hero-scan-line')).toHaveCount(1);
+ await preview.getByRole('button',{name:'Pause demo',exact:true}).click();
+ await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);
+ await preview.getByRole('button',{name:'Replay demo',exact:true}).click();
+ await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Currency'})).toBeVisible({timeout:6000});
+ await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible({timeout:6000});
+ await expect(preview).toHaveAttribute('data-demo-mode','finished',{timeout:6000});
+ await expect(preview.getByText('Walkthrough complete',{exact:true})).toBeVisible();
+ await preview.screenshot({path:info.outputPath('hero-walkthrough-complete.png')});
+ await preview.getByRole('button',{name:/Invoice number.*INV-001/}).click();
+ await expect(preview).toHaveAttribute('data-demo-mode','manual');await expect(preview.getByRole('status')).toContainText('Invoice number');
+ await expect(preview.getByRole('button',{name:'Replay demo',exact:true})).toBeVisible();
+});
+test('hero animation reduced motion and mobile manual interaction',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const preview=page.getByRole('region',{name:'Interactive invoice preview'});await preview.scrollIntoViewIfNeeded();
+ await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);
+ await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible();
+ const currency=preview.getByRole('button',{name:/Currency.*USD/});await currency.focus();await page.keyboard.press('Enter');
+ await expect(currency).toHaveAttribute('aria-pressed','true');await expect(currency).toBeFocused();await expect(preview.getByRole('status')).toContainText('Currency');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

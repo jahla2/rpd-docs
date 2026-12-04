@@ -26,6 +26,8 @@ const paths = {
   "menu": "M4 6h16M4 12h16M4 18h16",
   "arrowRight": "M4 12h16m-6-6 6 6-6 6",
   "arrowUpRight": "M7 17 17 7M7 7h10v10",
+  "play": "M8 5l12 7-12 7z",
+  "pause": "M9 5v14M15 5v14",
   "plus": "M12 5v14M5 12h14",
   "document": "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6",
   "classification": "M4 4h6l10 10-6 6L4 10zM7 7h.01",
