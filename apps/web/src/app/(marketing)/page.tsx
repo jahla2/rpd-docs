@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { MarketingHeader } from '@/features/marketing/sections/MarketingHeader';
 import { Hero } from '@/features/marketing/sections/Hero';
 import { ExtractionPlayground } from '@/features/marketing/sections/ExtractionPlayground';
@@ -14,4 +15,8 @@ import { PricingPreview } from '@/features/marketing/sections/PricingPreview';
 import { FAQ } from '@/features/marketing/sections/FAQ';
 import { FinalCTA } from '@/features/marketing/sections/FinalCTA';
 import { MarketingFooter } from '@/features/marketing/sections/MarketingFooter';
+export const metadata: Metadata = {
+ description: 'Explore RPD Docs, an evidence-first document intelligence platform for structured data extraction, classification, validation and planned workflow automation.',
+ openGraph: {title:'RPD Docs | Document intelligence',description:'Turn complex documents into reliable data. Explore evidence-first document intelligence in the product preview.',type:'website'},
+};
 export default function Home(){return <><MarketingHeader/><main id="main" tabIndex={-1}><Hero/><ExtractionPlayground/><SupportedDocuments/><HowItWorks/><ProductFeatures/><FinanceSection/><AdaptiveIntelligence/><BenchmarkSection/><DevelopersSection/><IntegrationsDeployment/><TrustSection/><PricingPreview/><FAQ/><FinalCTA/></main><MarketingFooter/></>}

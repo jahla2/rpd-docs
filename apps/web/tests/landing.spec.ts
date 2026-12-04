@@ -17,7 +17,7 @@ for(const width of [390,1440]){
  test('skip link is hidden until keyboard focus and transfers focus at '+width,async({page})=>{await page.setViewportSize({width,height:844});await page.goto('/');const skip=page.locator('.skip-link');expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).not.toBe('none');await page.keyboard.press('Tab');await expect(skip).toBeFocused();expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).toBe('none');await page.keyboard.press('Enter');await expect(page.locator('#main')).toBeFocused();expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).not.toBe('none');await expect(page).toHaveURL(/#main$/);});
 }
 test('mobile dialog closes when resizing to desktop',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByRole('button',{name:/Menu/}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.setViewportSize({width:1440,height:900});await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible()});
-test('not found route gives recoverable navigation',async({page})=>{const response=await page.goto('/unknown-preview-route');expect(response?.status()).toBe(404);await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();await page.getByRole('link',{name:'Return to home'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('Extract, validate and reconcile financial documents.');});
+test('not found route gives recoverable navigation',async({page})=>{const response=await page.goto('/unknown-preview-route');expect(response?.status()).toBe(404);await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();await page.getByRole('link',{name:'Return to home'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');});
 test('clipboard failure remains local and recoverable',async({page})=>{await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Denied'))}})});await page.goto('/');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toContainText('Copy unavailable');await expect(page.locator('#playground pre')).toContainText('INV-001');});
 
 
@@ -58,7 +58,7 @@ for(const width of [320,390,768,1440]){
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width,height:900});const requests:string[]=[];page.on('request',r=>requests.push(r.url()));await page.goto('/');
   const hero=page.locator('[data-section="L02"]');const preview=hero.getByRole('region',{name:'Interactive invoice preview'});
-  await expect(hero.getByRole('heading',{level:1})).toHaveText('Extract, validate and reconcile financial documents.');
+  await expect(hero.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');
   await expect(preview).toBeVisible();await expect(preview).toContainText('Fictional sample · No live processing');
   await expect(hero.locator('.fake-lines')).toHaveCount(0);await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible();
   const invoice=preview.getByRole('button',{name:/Invoice number\s*INV-001\s*Page 1/});
@@ -80,7 +80,7 @@ for(const width of [320,390,768,1440]){
 for(const width of [390,1440]){
  test('D3 simplified marketing groups preserve capability boundaries at '+width,async({page},info)=>{
   await page.setViewportSize({width,height:900});await page.goto('/');
-  const coverage=page.locator('#document-types');await expect(coverage.getByRole('heading',{name:'Financial documents supported by the backend MVP'})).toBeVisible();await expect(coverage.locator('.tag')).toHaveCount(0);await expect(coverage.locator('.card-plain')).toHaveCount(3);
+  const coverage=page.locator('#document-types');await expect(coverage.getByRole('heading',{name:'Document coverage: current and planned'})).toBeVisible();await expect(coverage.locator('.tag')).toHaveCount(0);await expect(coverage.locator('.card-plain')).toHaveCount(3);
   const features=page.locator('#features');await expect(features.locator('.tag')).toHaveCount(0);await expect(features.locator('.capability-context')).toHaveCount(6);await expect(features.getByText('MVP foundation',{exact:true})).toHaveCount(2);await expect(features.getByText('Planned',{exact:true})).toHaveCount(3);await expect(features.getByText('Planned UI',{exact:true})).toBeVisible();
   for(const anchor of ['adaptive','benchmarks','pricing-preview','integrations'])await expect(page.locator('#'+anchor+' .tag')).toHaveCount(0);
   await expect(page.locator('#pricing-preview')).toContainText('All tiers are concepts');await expect(page.locator('#benchmarks')).toContainText('Engineering targets, not measured results');await expect(page.locator('#finance')).toContainText('No transaction has been approved.');await expect(page.locator('.preview-notice')).toContainText('No live uploads or payments');
@@ -171,3 +171,16 @@ for(const width of [320,375,390,768,1024,1440,1920]){
   if([390,1024,1440,1920].includes(width))await hero.screenshot({path:info.outputPath('split-hero-'+width+'.png')});
  });
 }
+
+test('landing positions document intelligence broadly without expanding supported coverage',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const hero=page.locator('[data-section="L02"]');
+ await expect(hero.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');
+ await expect(hero.locator('.hero-copy>p')).toContainText('planned workflow automation');
+ await expect(hero.getByRole('region',{name:'Interactive invoice preview'})).toContainText('Fictional sample · No live processing');
+ const coverage=page.locator('#document-types');await expect(coverage).toContainText('The current backend MVP covers invoices, supplier statements and bank statements.');await expect(coverage).toContainText('Additional document types are planned.');await expect(coverage).toContainText('Planned expansion');
+ await expect(page.locator('#features').getByRole('heading',{name:'Document intelligence capabilities'})).toBeVisible();
+ await expect(page.locator('#finance')).toContainText('Industry solution · Finance');
+ await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',/evidence-first document intelligence platform/);
+ await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
+});

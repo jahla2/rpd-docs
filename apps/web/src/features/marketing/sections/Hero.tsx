@@ -9,8 +9,8 @@ export function Hero(){
   <CloudShader/>
   <div className="container hero-product-layout">
    <div className="hero-copy">
-    <h1 id="hero-heading">Extract, validate and reconcile <span>financial documents.</span></h1>
-    <p>Turn invoices and statements into structured data with source evidence, review and reconciliation. Explore the local product preview.</p>
+    <h1 id="hero-heading">Turn complex documents into <span>reliable data.</span></h1>
+    <p>Transform unstructured documents into structured data. Extract meaningful information, validate results against source evidence, and explore planned workflow automation.</p>
     <div className="actions hero-actions">
      <CTA href="#playground">Try a sample <Icon name="arrowRight"/></CTA>
      <a className="hero-secondary" href="#developers">Explore the API <Icon name="arrowUpRight" size="small"/></a>
