@@ -36,3 +36,19 @@ test('landing acceptance: preview metadata and keyboard reflow',async({page},inf
  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
  await page.screenshot({path:info.outputPath('landing-720-reflow.png'),fullPage:true});
 });
+
+for(const reducedMotion of ['no-preference','reduce'] as const){
+ test('landing shared disclosure icon and CTA at '+reducedMotion,async({page},info)=>{
+  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion});await page.goto('/');
+  const details=page.locator('#faq details').first();const summary=details.locator('summary');const icon=summary.locator('svg[data-icon="plus"]');
+  await expect(icon).toHaveAttribute('aria-hidden','true');await expect(icon).toHaveCSS('width','16px');
+  expect(await icon.evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration)>0)).toBe(reducedMotion==='no-preference');
+  await summary.focus();await page.keyboard.press('Enter');await expect(details).toHaveAttribute('open','');
+  await expect.poll(()=>icon.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a*100))).toBe(71);
+  await details.screenshot({path:info.outputPath('faq-open-'+reducedMotion+'.png')});
+  await page.keyboard.press('Enter');await expect(details).not.toHaveAttribute('open','');
+  await expect.poll(()=>icon.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a*100))).toBe(100);
+  const final=page.locator('[data-section="L15"]').getByRole('link',{name:'Try a sample',exact:true});
+  await expect(final.locator('svg[data-icon="arrowRight"]')).toHaveAttribute('aria-hidden','true');await final.click();await expect(page).toHaveURL(/#playground$/);
+ });
+}

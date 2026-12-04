@@ -9,3 +9,6 @@ Owner authorized rollout. Baseline 3ad19524b9adb5fce63c2098ac4a4df9ddd96aba; pre
 - Review actual baseline and new screenshots at six widths; check icon alignment and actual contrast.
 - Review remaining page-specific glyphs, numeric/prose fonts and nested surfaces; do not force a global radius formula.
 - Complete actual browser zoom, keyboard, screen-reader and owner design review. Record evidence before closing applicable DF tasks.
+
+## D1 landing icon consistency follow-up — 2026-12-04
+Baseline caf4cd3 [push Web CI 47242510228](https://github.com/jahla2/rpd-docs/actions/runs/47242510228) and [PR Web CI 47242526566](https://github.com/jahla2/rpd-docs/actions/runs/47242526566) were still running at inspection; no successful result or new screenshot review inferred. Owner requested continuation. Complete scoped D1 source pass for landing FAQ (native details, rotating shared plus, reduced motion), final CTA, developer CTA, integrations arrow and hero transformation arrow. Preserve link destinations, descriptive labels, sample disclosure and existing public FAQ behavior. Add two browser regressions for keyboard expansion/closure, reduced motion, icon accessibility and CTA navigation; no dependencies or backend changes. D1 remains open, DF 0/20 verified; D2 product-first hero deferred until foundation verification. No gate waived or deployment authorized.
