@@ -115,3 +115,15 @@
 .hero-demo-steps span{height:4px;border-radius:3px;background:var(--border);transition:background-color var(--motion-normal) ease}
 .hero-demo-steps span[data-active=true]{background:var(--primary)}
 @media(prefers-reduced-motion:reduce){.hero-scan-line{display:none}}
+
+/* Hero-only owner-supplied cloud effect; foreground surfaces and text remain solid. */
+.hero-product-first{position:relative;isolation:isolate;background:linear-gradient(145deg,#e4eefb 0%,var(--background) 70%)}
+.hero-product-first>.hero-product-layout{position:relative;z-index:1}
+.hero-cloud-layer{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.hero-cloud-canvas,.hero-cloud-scrim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-cloud-canvas{opacity:.8}
+.hero-cloud-canvas[data-cloud-state=fallback]{visibility:hidden}
+.hero-cloud-scrim{background:linear-gradient(180deg,rgb(246 248 252 / 52%) 0%,rgb(246 248 252 / 15%) 46%,var(--background) 100%)}
+.hero-cloud-control.button{position:absolute;right:16px;bottom:2px;pointer-events:auto;min-width:var(--target-min);min-height:var(--target-min);padding:8px;border-color:var(--muted)}
+.hero-cloud-canvas[data-cloud-state=fallback]~.hero-cloud-control{display:none}
+@media(prefers-reduced-motion:reduce){.hero-cloud-canvas,.hero-cloud-control.button{display:none}}

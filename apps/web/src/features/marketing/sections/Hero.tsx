@@ -1,3 +1,4 @@
+import {CloudShader} from '@/components/ui/cloud-shader';
 import {CTA} from '@/components/ui/primitives';
 import {Icon} from '@/components/ui/Icon';
 import {PreviewBoundary} from '@/components/ui/PreviewBoundary';
@@ -5,6 +6,7 @@ import {HeroEvidencePreview} from '../components/HeroEvidencePreview';
 
 export function Hero(){
  return <section data-section="L02" className="hero hero-product-first" aria-labelledby="hero-heading">
+  <CloudShader/>
   <div className="container hero-product-layout">
    <div className="hero-copy">
     <h1 id="hero-heading">Extract, validate and reconcile <span>financial documents.</span></h1>

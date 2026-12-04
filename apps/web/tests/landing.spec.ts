@@ -131,3 +131,27 @@ test('hero animation reduced motion and mobile manual interaction',async({page})
  await expect(currency).toHaveAttribute('aria-pressed','true');await expect(currency).toBeFocused();await expect(preview.getByRole('status')).toContainText('Currency');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('hero cloud background is isolated and has a WebGL fallback',async({page},info)=>{
+ await page.addInitScript(()=>{
+  const original=HTMLCanvasElement.prototype.getContext;
+  Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{configurable:true,value:function(this:HTMLCanvasElement,type:string,...args:unknown[]){return type==='webgl'?null:Reflect.apply(original,this,[type,...args])}});
+ });
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const hero=page.locator('[data-section="L02"]'),cloud=hero.locator('.hero-cloud-canvas');
+ await expect(cloud).toHaveCount(1);await expect(page.locator('.hero-cloud-canvas')).toHaveCount(1);
+ await expect(cloud).toHaveAttribute('aria-hidden','true');await expect(cloud).toHaveAttribute('data-cloud-state','fallback');
+ await expect(hero.getByRole('button',{name:'Pause cloud background'})).toHaveCount(0);
+ await expect(hero.getByRole('heading',{level:1})).toBeVisible();await expect(hero.getByRole('region',{name:'Interactive invoice preview'})).toBeVisible();
+ expect(await hero.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
+ await hero.screenshot({path:info.outputPath('hero-cloud-fallback.png')});
+ await hero.getByRole('link',{name:'Try a sample',exact:true}).click();await expect(page).toHaveURL(/#playground$/);
+ await page.goto('/pricing');await expect(page.locator('.hero-cloud-layer')).toHaveCount(0);
+});
+test('hero cloud respects reduced motion and retains foreground controls',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');
+ const hero=page.locator('[data-section="L02"]');await expect(hero.locator('.hero-cloud-canvas')).toBeHidden();await expect(hero.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');
+ await expect(hero.getByRole('button',{name:'Pause cloud background'})).toHaveCount(0);
+ const field=hero.getByRole('button',{name:/Currency.*USD/});await field.click();await expect(field).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
