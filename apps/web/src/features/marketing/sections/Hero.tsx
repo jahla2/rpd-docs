@@ -1,3 +1,20 @@
-import { CTA, Tag } from '@/components/ui/primitives';
+import {CTA} from '@/components/ui/primitives';
 import {Icon} from '@/components/ui/Icon';
-export function Hero(){return <section data-section="L02" className="hero" aria-labelledby="hero-heading"><div className="container hero-grid"><div className="hero-copy"><Tag>Document intelligence · Product preview</Tag><h1 id="hero-heading">Turn documents into <span>data you can trust.</span></h1><p>Extract, validate and reconcile business documents in one intelligent platform.</p><div className="actions"><CTA href="#playground">Try a sample <Icon name="arrowRight"/></CTA><CTA href="#developers" secondary>Explore the API</CTA></div><div className="hero-meta">Evidence-first · Schema-driven roadmap · Local deployment foundation</div></div><div className="hero-visual" role="img" aria-label="Illustrative document to structured data transformation"><div className="visual-top"><span>DOCUMENT → DATA</span><Tag>Sample</Tag></div><div className="transform-grid"><div className="mini-doc"><div className="mini-doc-icon" aria-hidden="true"><Icon name="document" size="feature"/></div><strong>INVOICE</strong><small>Sample Trading Ltd.</small><div className="fake-lines" aria-hidden="true"><i/><i/><i/></div><div className="mini-total">Total <b>1,250.00</b></div></div><div className="transform-arrow" aria-hidden="true"><Icon name="arrowRight" size="feature"/></div><div className="mini-output"><small>STRUCTURED DATA</small><code>{'{'}<br/>&nbsp; &quot;invoice&quot;: &quot;INV-001&quot;,<br/>&nbsp; &quot;total&quot;: &quot;1250.00&quot;<br/>{'}'}</code><span>Source-linked example</span></div></div><div className="visual-bottom"><span>Read</span><span>Extract</span><span>Verify</span></div></div></div></section>}
+import {PreviewBoundary} from '@/components/ui/PreviewBoundary';
+import {HeroEvidencePreview} from '../components/HeroEvidencePreview';
+
+export function Hero(){
+ return <section data-section="L02" className="hero hero-product-first" aria-labelledby="hero-heading">
+  <div className="container hero-product-layout">
+   <div className="hero-copy">
+    <h1 id="hero-heading">Extract, validate and reconcile <span>financial documents.</span></h1>
+    <p>Turn invoices and statements into structured data with source evidence, review and reconciliation. Explore the local product preview.</p>
+    <div className="actions hero-actions">
+     <CTA href="#playground">Try a sample <Icon name="arrowRight"/></CTA>
+     <a className="hero-secondary" href="#developers">Explore the API <Icon name="arrowUpRight" size="small"/></a>
+    </div>
+   </div>
+   <PreviewBoundary><HeroEvidencePreview/></PreviewBoundary>
+  </div>
+ </section>;
+}

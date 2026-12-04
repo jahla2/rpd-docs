@@ -17,7 +17,7 @@ for(const width of [390,1440]){
  test('skip link is hidden until keyboard focus and transfers focus at '+width,async({page})=>{await page.setViewportSize({width,height:844});await page.goto('/');const skip=page.locator('.skip-link');expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).not.toBe('none');await page.keyboard.press('Tab');await expect(skip).toBeFocused();expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).toBe('none');await page.keyboard.press('Enter');await expect(page.locator('#main')).toBeFocused();expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).not.toBe('none');await expect(page).toHaveURL(/#main$/);});
 }
 test('mobile dialog closes when resizing to desktop',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByRole('button',{name:/Menu/}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.setViewportSize({width:1440,height:900});await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible()});
-test('not found route gives recoverable navigation',async({page})=>{const response=await page.goto('/unknown-preview-route');expect(response?.status()).toBe(404);await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();await page.getByRole('link',{name:'Return to home'}).click();await expect(page.getByRole('heading',{level:1})).toContainText('Turn documents into');});
+test('not found route gives recoverable navigation',async({page})=>{const response=await page.goto('/unknown-preview-route');expect(response?.status()).toBe(404);await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();await page.getByRole('link',{name:'Return to home'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('Extract, validate and reconcile financial documents.');});
 test('clipboard failure remains local and recoverable',async({page})=>{await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Denied'))}})});await page.goto('/');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toContainText('Copy unavailable');await expect(page.locator('#playground pre')).toContainText('INV-001');});
 
 
@@ -50,5 +50,28 @@ for(const reducedMotion of ['no-preference','reduce'] as const){
   await expect.poll(()=>icon.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a*100))).toBe(100);
   const final=page.locator('[data-section="L15"]').getByRole('link',{name:'Try a sample',exact:true});
   await expect(final.locator('svg[data-icon="arrowRight"]')).toHaveAttribute('aria-hidden','true');await final.click();await expect(page).toHaveURL(/#playground$/);
+ });
+}
+
+for(const width of [320,390,768,1440]){
+ test('D2 interactive product-first hero at '+width+'px',async({page},info)=>{
+  await page.setViewportSize({width,height:900});const requests:string[]=[];page.on('request',r=>requests.push(r.url()));await page.goto('/');
+  const hero=page.locator('[data-section="L02"]');const preview=hero.getByRole('region',{name:'Interactive invoice preview'});
+  await expect(hero.getByRole('heading',{level:1})).toHaveText('Extract, validate and reconcile financial documents.');
+  await expect(preview).toBeVisible();await expect(preview).toContainText('Fictional sample · No live processing');
+  await expect(hero.locator('.fake-lines')).toHaveCount(0);await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible();
+  const invoice=preview.getByRole('button',{name:'Preview Invoice number: INV-001',exact:true});
+  await invoice.focus();await page.keyboard.press('Enter');await expect(invoice).toHaveAttribute('aria-pressed','true');await expect(invoice).toBeFocused();
+  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible();await expect(preview.getByRole('status')).toContainText('Invoice number');
+  const sample=page.locator('#playground');await expect(sample.getByRole('img',{name:'Synthetic Invoice with highlighted Supplier'})).toBeVisible();
+  const primary=hero.getByRole('link',{name:'Try a sample',exact:true});const secondary=hero.getByRole('link',{name:'Explore the API',exact:true});
+  await expect(primary).toHaveClass(/button-primary/);await expect(secondary).not.toHaveClass(/button-primary/);await expect(secondary).toHaveAttribute('href','#developers');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const grid=preview.locator('.hero-product-grid');expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(width>=768?2:1);
+  if(width===390||width===1440){await hero.screenshot({path:info.outputPath('d2-hero-'+width+'.png')});await preview.screenshot({path:info.outputPath('d2-product-preview-'+width+'.png')});}
+  await primary.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/#playground$/);await expect(sample.getByLabel('Sample document')).toBeVisible();
+  await sample.getByLabel('Sample document').selectOption('statement');await sample.getByRole('button',{name:/Closing balance/}).click();
+  await expect(sample.getByRole('img',{name:/highlighted Closing balance/})).toBeVisible();await expect(invoice).toHaveAttribute('aria-pressed','true');
+  const origin=new URL(page.url()).origin;expect(requests.filter(url=>{const u=new URL(url);return /^https?:$/.test(u.protocol)&&(u.origin!==origin||u.pathname.startsWith('/api/'))})).toEqual([]);
  });
 }
