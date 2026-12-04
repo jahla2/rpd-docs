@@ -54,3 +54,39 @@ test('direct header and footer navigation with shared preview shell',async({page
  await page.locator('.nav-actions').getByRole('link',{name:'Get started'}).click();await expect(page).toHaveURL('/#playground');
  for(const url of Object.keys(previewRoutes))expect(isPreviewPath(url)).toBe(true);
 });
+
+for(const width of [1024,1440]){
+ test('desktop dropdown toggles rotate chevrons at '+width+'px',async({page},info)=>{
+  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+  const nav=page.getByRole('navigation',{name:'Main navigation'});
+  for(const group of navGroups){
+   const trigger=nav.getByRole('button',{name:group.label,exact:true});
+   const chevron=trigger.locator('.nav-chevron');
+   const panel=page.locator('#'+await trigger.getAttribute('aria-controls'));
+   const rotation=()=>chevron.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a));
+   await expect(trigger).toHaveAttribute('aria-expanded','false');await expect(panel).toBeHidden();await expect.poll(rotation).toBe(1);
+   expect(await chevron.evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration))).toBeGreaterThan(0);
+   await trigger.click();await expect(trigger).toHaveAttribute('aria-expanded','true');await expect(panel).toBeVisible();await expect(panel).not.toHaveAttribute('inert','');await expect.poll(rotation).toBe(-1);
+   if(group.label==='Product')await nav.screenshot({path:info.outputPath('dropdown-open-'+width+'.png')});
+   await trigger.click();await expect(trigger).toHaveAttribute('aria-expanded','false');await expect(panel).toHaveAttribute('inert','');await expect(panel).toBeHidden();await expect.poll(rotation).toBe(1);
+  }
+  const product=nav.getByRole('button',{name:'Product',exact:true});
+  const solutions=nav.getByRole('button',{name:'Solutions',exact:true});
+  await product.click();await solutions.click();await expect(product).toHaveAttribute('aria-expanded','false');await expect(solutions).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');await expect(solutions).toBeFocused();await expect(solutions).toHaveAttribute('aria-expanded','false');
+ });
+}
+test('dropdown chevrons respect reduced motion and mobile disclosure state',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const product=page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Product',exact:true});
+ await product.click();const icon=product.locator('.nav-chevron');
+ expect(await icon.evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration))).toBe(0);
+ expect(await icon.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a))).toBe(-1);
+ await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:/Menu/}).click();
+ const details=page.getByRole('dialog',{name:'Mobile navigation'}).locator('details').first();
+ const summary=details.locator('summary');const mobileIcon=summary.locator('.nav-chevron');
+ await summary.click();await expect(details).toHaveAttribute('open','');
+ expect(await mobileIcon.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a))).toBe(-1);
+ await summary.click();await expect(details).not.toHaveAttribute('open','');
+ expect(await mobileIcon.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a))).toBe(1);
+});

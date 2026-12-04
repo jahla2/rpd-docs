@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Brand, CTA, PreviewNotice } from '@/components/ui/primitives';
 import { navGroups, navigationStatus } from '../navigation';
 
+function NavChevron(){
+ return <svg className="nav-chevron" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>;
+}
+
 export function MarketingHeader(){
  const pathname=usePathname();
  const [open,setOpen]=useState(false);
@@ -42,8 +46,8 @@ export function MarketingHeader(){
         const panelId='desktop-nav-panel-'+index;
         return <div className="nav-group" key={group.label}>
           <button type="button" className="nav-trigger" aria-expanded={active===group.label} aria-controls={panelId}
-            onClick={()=>setActive(previous=>previous===group.label?null:group.label)}>{group.label}<span aria-hidden="true">⌄</span></button>
-          <div className="nav-panel" id={panelId} hidden={active!==group.label}>
+            onClick={()=>setActive(previous=>previous===group.label?null:group.label)}>{group.label}<NavChevron/></button>
+          <div className="nav-panel" id={panelId} hidden={active!==group.label} inert={active!==group.label} aria-hidden={active!==group.label}>
             {group.links.map(([name,url])=><Link key={url} href={url} aria-label={name} aria-current={pathname===url?'page':undefined} onNavigate={closeDesktop}>
               {name}<small aria-hidden="true">{navigationStatus(url)}</small>
             </Link>)}
@@ -57,7 +61,7 @@ export function MarketingHeader(){
     <dialog ref={dialog} id="mobile-menu" className="mobile-drawer" aria-label="Mobile navigation" onCancel={event=>{event.preventDefault();closeMobile()}} onClose={()=>setOpen(false)}>
       <div className="drawer-top"><Link className="brand" href="/" aria-label="RPD Docs home" onNavigate={()=>closeMobile(false)}>rpd.docs</Link><button type="button" className="button button-secondary" onClick={()=>closeMobile()}>Close</button></div>
       <nav aria-label="Mobile menu">
-       {navGroups.map(group=><details key={group.label}><summary>{group.label}</summary>{group.links.map(([name,url])=><Link key={url} href={url} aria-current={pathname===url?'page':undefined} onNavigate={()=>closeMobile(false)}>{name}</Link>)}</details>)}
+       {navGroups.map(group=><details key={group.label}><summary>{group.label}<NavChevron/></summary>{group.links.map(([name,url])=><Link key={url} href={url} aria-current={pathname===url?'page':undefined} onNavigate={()=>closeMobile(false)}>{name}</Link>)}</details>)}
        <Link href="/pricing" aria-current={pathname==='/pricing'?'page':undefined} onNavigate={()=>closeMobile(false)}>Pricing</Link>
        <Link href="/login" onNavigate={()=>closeMobile(false)}>Sign in</Link>
        <Link className="button button-primary" href="/#playground" onNavigate={()=>closeMobile(false)}>Get started</Link>
