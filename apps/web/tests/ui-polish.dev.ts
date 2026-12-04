@@ -1,0 +1,40 @@
+import {test,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import {dashboardFixtures} from '../src/demo/dashboard';
+const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
+const doc=dashboardFixtures['demo-finance'].find(d=>d.pages>1&&d.status==='completed')!;
+for(const width of [390,1440])test('polished shell and Studio '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900});await page.goto('/app/documents/'+doc.id);
+ const header=page.locator('.workspace-header');
+ if(width===390)expect((await header.boundingBox())!.height).toBeLessThan(220);
+ await page.getByRole('button',{name:'Fit page',exact:true}).click();
+ const canvas=page.locator('.studio-canvas');const paper=page.locator('.studio-paper-frame');
+ expect(await paper.evaluate(el=>{const parent=el.parentElement!;return el.getBoundingClientRect().width<=parent.clientWidth+1&&el.getBoundingClientRect().height<=parent.clientHeight+1})).toBe(true);
+ await page.getByRole('button',{name:'Next page',exact:true}).click();await expect(page.getByRole('button',{name:'Page 2',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Previous page',exact:true}).click();
+ await page.getByRole('button',{name:'Jump to results'}).click();await expect(page.getByRole('heading',{name:'Review results'})).toBeFocused();
+ await page.getByRole('button',{name:'Show Document reference evidence'}).click();await expect(page.locator('[data-evidence="reference"]')).toHaveAttribute('data-selected','true');
+ if(width===390)await expect(page.getByRole('heading',{name:'Source preview'})).toBeFocused();
+ await page.getByRole('button',{name:'Rotate',exact:true}).click();await page.getByRole('button',{name:'Fit page'}).click();
+ expect(await canvas.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)).toBe(true);
+ await page.getByRole('button',{name:'Return to results'}).click();await expect(page.getByRole('heading',{name:'Review results'})).toBeFocused();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect((await new AxeBuilder({page}).withTags(tags).analyze()).violations).toEqual([]);
+ await page.screenshot({path:info.outputPath('studio-polished.png'),fullPage:true});
+});
+for(const width of [390,1440])test('populated reconciliation and table containment '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900});await page.goto('/app/reconciliation');
+ await page.getByLabel('Amount tolerance (cents)').selectOption('2');await page.getByRole('button',{name:'Run sample reconciliation'}).click();
+ await page.getByRole('button',{name:'FIN-AP-03',exact:true}).click();await page.getByLabel('Local decision reason').fill('Duplicate sample evidence');await expect(page.getByRole('button',{name:'Accept sample match'})).toBeDisabled();
+ const table=page.getByRole('region',{name:'Sample reconciliation results'});await expect(table).toHaveAccessibleDescription(/Scroll horizontally/);expect(await table.evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1)).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect((await new AxeBuilder({page}).withTags(tags).analyze()).violations).toEqual([]);
+ await page.screenshot({path:info.outputPath('reconciliation-populated.png'),fullPage:true});
+});
+test('empty and error previews remain recoverable at mobile width',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/app/documents');
+ await page.getByLabel('Library state').selectOption('empty');await expect(page.getByRole('heading',{name:'Sample library: empty'})).toBeVisible();await page.screenshot({path:info.outputPath('documents-empty.png'),fullPage:true});
+ await page.getByLabel('Library state').selectOption('error');await expect(page.getByRole('heading',{name:'Sample library: error'})).toBeVisible();await page.screenshot({path:info.outputPath('documents-error.png'),fullPage:true});
+ await page.getByRole('button',{name:'Restore sample library'}).click();await expect(page.getByRole('table',{name:'Synthetic document library'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect((await new AxeBuilder({page}).withTags(tags).analyze()).violations).toEqual([]);
+});

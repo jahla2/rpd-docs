@@ -1,0 +1,30 @@
+# Authoritative security implementation checklist
+
+Date: 2026-12-04 | Status: proposed internal engineering requirements; not production approval.
+
+0/18 SEC tasks fully verified. P0 controls block the relevant live integration; P1 controls must precede the affected feature or production release, whichever is earlier. All gates remain open. This is a separate denominator, not an addition to the 50-task UI checklist.
+
+- [ ] **SEC-01 — Threat model and data inventory** (P0; U5.01/M0). Acceptance: Complete flow/inventory, trust boundaries, named owners and risk review; approved permitted inputs.
+- [ ] **SEC-02 — Fail-closed production configuration** (P0; U5.01/M0). Acceptance: Startup matrix rejects disabled/missing auth, weak/missing secrets, unsafe development settings; no network listener on invalid production config.
+- [ ] **SEC-03 — Secrets and credential protection** (P0; U5.01). Acceptance: Secret/history/bundle scans; rotation drill; scoped secrets never exposed to browser or logs.
+- [ ] **SEC-04 — OIDC, session, MFA and RBAC** (P0; U5.01). Acceptance: Auth/session/CSRF tests; explicit permission for every protected route; invalid issuer/audience/expired token rejected.
+- [ ] **SEC-05 — RLS and tenant isolation** (P0; U5.01). Acceptance: Non-bypass runtime roles; two-tenant read/write/delete/queue/storage/connection-reuse negative tests.
+- [ ] **SEC-06 — Secure ingestion and artifact access** (P0; U5.02). Acceptance: Bound bytes/pages/decompression, malicious fixtures, sandbox and signed-URL/object authorization tests.
+- [ ] **SEC-07 — Distributed rate limits** (P0; U5.01–02). Acceptance: Multi-replica and pre-auth abuse tests; 429/retry behavior; resource-store outage fails safely.
+- [ ] **SEC-08 — Quotas and hard spending caps** (P0; U5.02–05). Acceptance: Concurrent atomic reservation, retry idempotency, actual cost settlement, over-budget rejection.
+- [ ] **SEC-09 — AI safety and prompt injection** (P0; U5.02–04). Acceptance: Adversarial document fixtures; tool isolation; unsupported values rejected; no automatic financial approval.
+- [ ] **SEC-10 — Privacy notices and contracts** (P0; U5 before real data; U6 final). Acceptance: Approved entity/jurisdictions, actual processing inventory, approved notices and agreements.
+- [ ] **SEC-11 — Consent and privacy requests** (P1; U5 before affected features). Acceptance: Versioned acceptance, optional consent withdrawal, verified rights-request lifecycle tests.
+- [ ] **SEC-12 — Retention and secure deletion** (P1; U5 before real data). Acceptance: Approved schedules and hold rules; deletion across artifacts, cache, queue and backup expiry; restore suppression.
+- [ ] **SEC-13 — Audit and security monitoring** (P1; U5–06). Acceptance: Redacted, tenant-scoped append-only audit; access controls, alert and incident tabletop evidence.
+- [ ] **SEC-14 — DevSecOps CI gates** (P1; U5–06). Acceptance: Secret/SAST/SCA/container/SBOM scans, locked dependencies, least-privilege CI, reviewed exceptions.
+- [ ] **SEC-15 — Backup and recovery** (P1; U6). Acceptance: Encrypted backups; isolated restore drill with tenant/deletion checks and measured RTO/RPO.
+- [ ] **SEC-16 — Fonts, assets and dependency licenses** (P1; U6). Acceptance: License inventory, attribution, no unintended third-party browser requests, approved redistribution.
+- [ ] **SEC-17 — Independent penetration testing** (Gate; U6). Acceptance: Authorized staging test, findings triaged, blockers remediated and retested.
+- [ ] **SEC-18 — Independent legal and privacy review** (Gate; U6). Acceptance: Counsel/owner approval, jurisdiction/roles/transfers/rights assessed; no unapproved public claims.
+
+## Execution rules
+Start each task with current HEAD, source and tests. Implement one bounded slice; use synthetic fixtures. Add negative tests as well as success cases; CI must pass without bypassing failing checks. Document evidence and remaining risk. Keep rollback plan and owner approvals. Proposed numeric limits are configurable defaults pending measurement. Never mark production-ready based on a local preview.
+
+## Recommended toolchain (not installed by this commit)
+Gitleaks, Semgrep or equivalent SAST, govulncheck, pip-audit, npm audit, Trivy, SBOM/license reporting, OWASP ZAP in authorized staging, PostgreSQL integration tests/pgTAP, k6 load tests, Playwright. Pin approved actions and versions, restrict workflow permissions, redact reports and review false positives. Do not allow untrusted PRs access to secrets.

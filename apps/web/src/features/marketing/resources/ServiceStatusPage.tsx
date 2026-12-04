@@ -1,0 +1,8 @@
+import {PublicHero} from '@/components/layout/PublicPage';
+import {Card,CTA,Section,Tag} from '@/components/ui/primitives';
+export function ServiceStatusPage(){return <>
+ <PublicHero label="Resources · Status preview" title="Service status" description="Live service monitoring is not connected. Current availability, uptime and incident history cannot be established from this preview."/>
+ <Section id="ST01" anchor="service-overview" kicker="Availability unknown" title="Monitoring data unavailable."><div className="grid three">{['Web application','Document API','Processing workers','Artifact storage','Job messaging','Database'].map(title=><Card key={title} title={title} tag={<Tag tone="planned">Not monitored</Tag>}><p>No verified service-health feed is connected to this page.</p></Card>)}</div><div className="callout"><strong>No live operational claims.</strong><p>Source code and a successful build are not evidence of current service availability. An operational monitoring feed and an approved incident workflow are required.</p></div></Section>
+ <Section id="ST02" anchor="incident-history" kicker="Incident history" title="Incident data unavailable." alt><div className="callout"><p>No incident feed is configured. This does not mean there have been zero incidents.</p></div><div className="actions"><CTA href="/docs">API readiness guidance</CTA><CTA href="/security" secondary>Trust center</CTA></div></Section>
+ <Section id="ST03" anchor="status-help" kicker="Support" title="Reporting channels are pending."><p>The contact page is a local interface preview, not a live support or incident reporting channel.</p><div className="actions"><CTA href="/contact" secondary>Contact preview</CTA></div></Section></>
+}

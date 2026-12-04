@@ -1,0 +1,17 @@
+# Tenant isolation and PostgreSQL RLS
+
+Date: 2026-12-04 | Status: proposed internal engineering requirements; not production approval.
+
+Current: selected Go store queries filter tenant_id; migrations 0001–0018 do not define RLS. Do not treat application filtering alone as isolation proof.
+
+## Design
+1. Inventory tenant-owned tables and foreign keys, views, functions, object keys, queue payloads, SSE, exports, caches and administrative flows. Add tenant-consistent composite references where needed; check orphan/cross-tenant rows before migration.
+2. Separate migration owner from runtime roles (NO SUPERUSER, NO BYPASSRLS, no ownership or DDL grants). Enable and force RLS on tenant-owned tables; use matching USING and WITH CHECK policies. Audit SECURITY DEFINER functions, privileges and public schema grants.
+3. Derive tenant from verified identity and membership, not header/body or document metadata. Use transaction-local set_config with verified tenant on the same pgx transaction; rollback on errors; never set pooled session context globally. Missing/invalid tenant fails closed.
+4. API-key lookup before tenant resolution needs narrow bootstrap access to key metadata, not unrestricted document access. Use audited, minimal privilege design. Workers/outbox cross-tenant scheduling requires explicitly constrained dispatch/claim boundary and tenant-local execution; do not give all workers BYPASSRLS. Validate job/tenant/object IDs against authoritative records.
+5. Keep application-level filters, private storage ACLs, tenant-scoped signed URLs and cache/queue segregation as defense in depth.
+
+Illustrative policy predicate: tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid. Apply only after roles and transaction boundaries are migrated. See https://www.postgresql.org/docs/current/ddl-rowsecurity.html.
+
+## Acceptance
+Test with two real test tenants under runtime role: reads/lists, inserts, updates, deletes, joins, jobs/events, review, exports, artifact URLs, cache, queue forgery, missing context, pool reuse, worker retry, role bypass and backup/restore. Test clean/upgrade migrations and staged rollback without opening cross-tenant access. No production until evidence recorded.

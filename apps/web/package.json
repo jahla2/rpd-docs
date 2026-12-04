@@ -1,0 +1,34 @@
+{
+  "name": "rpd-docs-web",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/fixtures.unit.test.ts tests/pricing.unit.test.ts tests/contact.unit.test.ts tests/extraction.unit.test.ts tests/classification.unit.test.ts tests/splitting.unit.test.ts tests/review.unit.test.ts tests/workflows.unit.test.ts tests/reconciliation.unit.test.ts tests/preview-adapter.unit.test.ts tests/procurement.unit.test.ts tests/logistics.unit.test.ts tests/foundation-isolation.unit.test.ts tests/design-contrast.unit.test.ts tests/contracts.unit.test.ts tests/api-reference.unit.test.ts tests/benchmark-evidence.unit.test.ts tests/public-resources.unit.test.ts tests/workspace-navigation.unit.test.ts tests/dashboard.unit.test.ts tests/documents.unit.test.ts tests/studio.unit.test.ts tests/runs.unit.test.ts tests/schema-studio.unit.test.ts tests/organization.unit.test.ts tests/workspace-automation.unit.test.ts tests/finance-workspace.unit.test.ts tests/developer-tools.unit.test.ts tests/workspace-management.unit.test.ts",
+    "test:e2e": "playwright test && playwright test --config=playwright.showcase.config.ts",
+    "test:showcase": "playwright test --config=playwright.showcase.config.ts",
+    "check:tokens": "node scripts/check-tokens.mjs"
+  },
+  "dependencies": {
+    "next": "~16.4.6",
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "~5.9.3",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "~16.4.6",
+    "@playwright/test": "^1.56.0",
+    "@axe-core/playwright": "^4.10.0"
+  }
+}

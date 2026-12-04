@@ -1,0 +1,7 @@
+'use client';
+import {Button} from '@/components/ui/controls';
+import {useClipboardAction} from '@/components/ui/useClipboardAction';
+import { CTA,Section,Tag } from '@/components/ui/primitives';
+import {Icon} from '@/components/ui/Icon';
+import { sampleJson,samples } from '@/demo/fixtures';
+export function DevelopersSection(){const clipboard=useClipboardAction();const json=sampleJson(samples[0]);function copy(){void clipboard.copy(json,'Sample copied.','Select the example text to copy manually.')}return <Section id="L10" anchor="developers" kicker="For developers" title="Structured data, ready for integration." description="The Go API is the integration boundary. Exact endpoints and client contracts will be audited before live integration." alt><div className="developer-grid"><div><h3>Build with predictable contracts.</h3><p>Versioned schemas, job status, source evidence and export formats are the foundation. The example is a local fixture, not a response from a live endpoint.</p><CTA href="/docs">Developer documentation <Icon name="arrowRight"/></CTA></div><div className="code-card"><div className="code-toolbar"><Tag>Sample JSON</Tag><Button variant="secondary" className="compact" busy={clipboard.busy} busyLabel="Copying…" onClick={copy}>Copy example</Button></div><pre className="code-block" tabIndex={0}>{json}</pre><p role="status" className="copy-feedback">{clipboard.message}</p></div></div></Section>}
