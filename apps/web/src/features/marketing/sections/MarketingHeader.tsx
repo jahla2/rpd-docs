@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Brand, CTA, PreviewNotice } from '@/components/ui/primitives';
+import { Icon } from '@/components/ui/Icon';
 import { navGroups, navigationStatus } from '../navigation';
 
 function NavChevron(){
- return <svg className="nav-chevron" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>;
+ return <Icon name="chevronDown" size="small" className="nav-chevron"/>;
 }
 
 export function MarketingHeader(){
@@ -57,7 +58,7 @@ export function MarketingHeader(){
       <Link href="/pricing" aria-current={pathname==='/pricing'?'page':undefined} onNavigate={closeDesktop}>Pricing</Link>
     </nav>
     <div className="nav-actions"><Link href="/login" aria-current={pathname==='/login'?'page':undefined}>Sign in</Link><CTA href="/#playground">Get started</CTA></div>
-    <button type="button" ref={mobileTrigger} className="mobile-toggle button button-secondary" aria-expanded={open} aria-controls="mobile-menu" onClick={()=>{dialog.current?.showModal();setOpen(true)}}>Menu <span aria-hidden="true">☰</span></button>
+    <button type="button" ref={mobileTrigger} className="mobile-toggle button button-secondary" aria-expanded={open} aria-controls="mobile-menu" onClick={()=>{dialog.current?.showModal();setOpen(true)}}>Menu <Icon name="menu"/></button>
     <dialog ref={dialog} id="mobile-menu" className="mobile-drawer" aria-label="Mobile navigation" onCancel={event=>{event.preventDefault();closeMobile()}} onClose={()=>setOpen(false)}>
       <div className="drawer-top"><Link className="brand" href="/" aria-label="RPD Docs home" onNavigate={()=>closeMobile(false)}>rpd.docs</Link><button type="button" className="button button-secondary" onClick={()=>closeMobile()}>Close</button></div>
       <nav aria-label="Mobile menu">

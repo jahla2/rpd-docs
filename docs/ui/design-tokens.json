@@ -60,5 +60,24 @@
     "sidebarCollapsedPx": 64,
     "topbarPx": 64,
     "touchTargetPx": 44
+  },
+  "semantic": {
+    "fontMono": "ui-monospace, SFMono-Regular, Consolas, monospace",
+    "space1": "4px",
+    "space2": "8px",
+    "space3": "12px",
+    "space4": "16px",
+    "space6": "24px",
+    "radiusControl": "8px",
+    "radiusPanel": "12px",
+    "targetMin": "44px",
+    "focusWidth": "3px",
+    "focusOffset": "3px",
+    "iconSmall": "14px",
+    "iconDefault": "16px",
+    "iconFeature": "24px",
+    "iconStroke": "1.75",
+    "motionFast": "160ms",
+    "motionNormal": "180ms"
   }
 }

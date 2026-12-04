@@ -28,3 +28,6 @@ Components: logo, header/footer, container/section, buttons/links, menus, inputs
 
 
 Interactive form-field borders use the existing muted token for normal boundaries and danger token for invalid boundaries, rather than the decorative separator color. Verify non-text contrast against the adjacent surfaces; keep explicit text error feedback and focus-visible outlines. The showcase is the responsive reference, not an assertion of full accessibility certification.
+
+## D1 semantic conventions
+Shared Icon uses original 24-unit viewBox glyphs with currentColor, decorative aria-hidden and focusable=false; icon-only controls own accessible names. Use 14/16/24px sizes and 1.75 stroke via CSS tokens. Semantic tokens extend the existing palette: 4/8/12/16/24px spacing, 8px control/12px panel radii, 44px minimum target, 3px focus outline/offset, 160/180ms interaction motion and a code-only monospace stack. For closely nested surfaces account for actual inset and border; never clip focus. Existing global reduced-motion override stays. No new brand or library; wider adoption follows checklist and review.

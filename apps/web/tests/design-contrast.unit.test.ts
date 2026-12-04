@@ -7,7 +7,7 @@ function luminance(hex:string){const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2
 function contrast(a:string,b:string){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
 describe('design token contrast',()=>{
  it('meets 4.5:1 for normal text in shared components',()=>{
-  for(const [fg,bg] of [['text','surface'],['muted','surface'],['muted','background'],['surface','primary'],['primary','selected'],['success','success-tint'],['warning','warning-tint'],['danger','surface'],['accent','surface']]){
+  for(const [fg,bg] of [['text','surface'],['muted','surface'],['muted','background'],['surface','primary'],['primary','selected'],['success','success-tint'],['warning','warning-tint'],['danger','surface'],['accent','surface'],['accent','background'],['text','background'],['primary','surface'],['muted','selected'],['surface','code-surface']]){
    const ratio=contrast(color(fg),color(bg));assert.ok(ratio>=4.5,fg+' on '+bg+': '+ratio.toFixed(2));
   }
  });

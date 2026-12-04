@@ -17,4 +17,21 @@
   --font: Inter, system-ui, sans-serif;
   --container: 1200px;
   --radius: 12px;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --target-min: 44px;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --icon-small: 14px;
+  --icon-default: 16px;
+  --icon-feature: 24px;
+  --icon-stroke: 1.75;
+  --motion-fast: 160ms;
+  --motion-normal: 180ms;
 }

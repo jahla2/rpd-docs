@@ -115,3 +115,22 @@ test('foundation landscape, reduced motion, visible keyboard focus and control b
  await page.getByRole('button',{name:'Toggle validation'}).click();await expect(field).toHaveCSS('border-top-color','rgb(83, 98, 122)');
  await page.screenshot({path:info.outputPath('showcase-landscape.png'),fullPage:true});
 });
+
+test('D1 shared icons, typography and semantic tokens',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/dev/components');
+ const notify=page.getByRole('button',{name:'Show sample notification',exact:true});
+ const icon=notify.locator('svg[data-icon="plus"]');
+ await expect(icon).toHaveAttribute('aria-hidden','true');await expect(icon).toHaveAttribute('focusable','false');
+ await expect(icon).toHaveCSS('width','16px');await expect(notify).toHaveCSS('min-width','44px');
+ await notify.click();await expect(page.getByText('Sample notification.')).toBeVisible();
+ const card=page.locator('article').filter({has:page.getByRole('heading',{name:'Design primitives',exact:true})});
+ await expect(card.locator('svg[data-icon="document"]')).toHaveCSS('width','24px');
+ await expect(card.locator('.ui-accent-example')).toHaveCSS('color','rgb(15, 118, 110)');
+ expect(await card.locator('code').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('monospace');
+ expect(await card.locator('p').first().evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Inter');
+ await expect(card.locator('.ui-radius-example')).toHaveCSS('border-top-left-radius','12px');
+ await expect(card.locator('.ui-radius-example>div')).toHaveCSS('border-top-left-radius','7px');
+ await card.screenshot({path:info.outputPath('d1-design-primitives-mobile.png')});
+ await page.setViewportSize({width:1440,height:900});
+ await card.screenshot({path:info.outputPath('d1-design-primitives-desktop.png')});
+});
