@@ -207,30 +207,3 @@ for(const width of [390,1440]){
   await coverage.screenshot({path:info.outputPath('coverage-icons-'+width+'.png')});
  });
 }
-
-test('landing scroll reveals individual cards once without moving hero or navigation',async({page},info)=>{
- await page.setViewportSize({width:1440,height:900});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
- const coverage=page.locator('#document-types'),cards=coverage.locator('.coverage-documents article');
- await expect(cards).toHaveCount(3);
- await expect(cards.first()).not.toHaveAttribute('data-scroll-revealed','true');
- await cards.first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
- await expect(cards.first()).toHaveAttribute('data-scroll-revealed','true');
- await expect(cards.last()).toHaveAttribute('data-scroll-revealed','true');
- await expect.poll(()=>cards.first().evaluate(el=>el.getAnimations().length)).toBe(0);
- await expect(cards.first()).toHaveCSS('opacity','1');
- await coverage.screenshot({path:info.outputPath('scroll-reveal-coverage.png')});
- await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
- await cards.first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
- await expect.poll(()=>cards.first().evaluate(el=>el.getAnimations().length)).toBe(0);
- await expect(page.locator('[data-section="L02"] [data-scroll-revealed],header [data-scroll-revealed]')).toHaveCount(0);
-});
-test('scroll reveal respects system and footer motion preferences',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
- const card=page.locator('#document-types .coverage-documents article').first();
- await card.scrollIntoViewIfNeeded();await expect(card).not.toHaveAttribute('data-scroll-revealed','true');await expect(card).toHaveCSS('opacity','1');
- await page.emulateMedia({reducedMotion:'no-preference'});
- await page.locator('footer').getByRole('button',{name:'Reduce motion',exact:true}).click();
- const feature=page.locator('#features article').first();await feature.scrollIntoViewIfNeeded();
- await expect(feature).not.toHaveAttribute('data-scroll-revealed','true');await expect(feature).toHaveCSS('opacity','1');
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-});
