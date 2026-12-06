@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useEffect,useId,useRef,type CSSProperties} from 'react';
 import {useHeroMotionDisabled} from '@/components/ui/HeroMotionPreference';
 import {previewAdapter} from '@/demo/preview-adapter';
@@ -139,6 +140,6 @@ export function HeroIntelligenceEngine(){
   </div>
   <div className="engine-timeline" aria-hidden="true">{stages.map((stage,i)=><div key={stage.title} className="engine-stage" style={{'--stage-delay':phaseDelay(i)} as CSSProperties}><span className="engine-stage-track"/><span className="engine-stage-label"><span className="engine-stage-number">0{i+1}</span>{stage.title}</span></div>)}</div>
   <figcaption id={id+'-caption'} className="engine-caption"><strong>From document to structured data.</strong> A fictional sample illustrates field detection, OCR, table analysis, source validation and structured output. No live processing or measured runtime.</figcaption>
-  <a className="engine-try-link" href="/playground">Explore the extraction sample <span aria-hidden="true">→</span></a>
+  <Link className="engine-try-link" href="/playground">Explore the extraction sample <span aria-hidden="true">→</span></Link>
  </figure>
 }
