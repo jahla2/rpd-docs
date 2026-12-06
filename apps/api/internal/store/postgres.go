@@ -114,9 +114,18 @@ func (s *Store) CreateDocumentAndJob(ctx context.Context, p CreateDocumentParams
     return tx.Commit(ctx)
 }
 
+type documentRowQuerier interface { QueryRow(context.Context,string,...any) pgx.Row }
+
 func (s *Store) GetDocument(ctx context.Context, tenantID,id string) (Document,error) {
+    return getDocumentRow(ctx,s.pool,tenantID,id)
+}
+func (s *Store) GetJob(ctx context.Context, tenantID,id string) (Job,error) {
+    return getJobRow(ctx,s.pool,tenantID,id)
+}
+
+func getDocumentRow(ctx context.Context, q documentRowQuerier, tenantID,id string) (Document,error) {
     var d Document
-    err := s.pool.QueryRow(ctx,`
+    err := q.QueryRow(ctx,`
       SELECT id::text,tenant_id::text,original_filename,mime_type,sha256,
              document_type,status,storage_uri,created_at
       FROM documents WHERE tenant_id=$1 AND id=$2
@@ -125,9 +134,9 @@ func (s *Store) GetDocument(ctx context.Context, tenantID,id string) (Document,e
     return d,err
 }
 
-func (s *Store) GetJob(ctx context.Context, tenantID,id string) (Job,error) {
+func getJobRow(ctx context.Context, q documentRowQuerier, tenantID,id string) (Job,error) {
     var j Job
-    err := s.pool.QueryRow(ctx,`
+    err := q.QueryRow(ctx,`
       SELECT id::text,tenant_id::text,document_id::text,run_id::text,status,
              created_at,started_at,completed_at
       FROM processing_jobs WHERE tenant_id=$1 AND id=$2

@@ -212,6 +212,13 @@ jobs:
           export RPD_RLS_TEST_DATABASE_URL="postgres://rpd_rls_runtime:$RPD_RLS_RUNTIME_PASSWORD@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable&pool_max_conns=1"
           export RPD_RLS_TEST_OWNER_URL="postgres://rpd:rpd@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable"
           go test -v ./apps/api/internal/store -run '^(TestRLSSandbox|TestTenantUUID)$' -count=1
+          RPD_RLS_LOOKUP_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          export RPD_RLS_LOOKUP_PASSWORD
+          echo "::add-mask::$RPD_RLS_LOOKUP_PASSWORD"
+          psql -h 127.0.0.1 -U rpd -d rpd_rls_sandbox -v ON_ERROR_STOP=1 -f database/security/rls/runtime_read_sandbox.sql
+          export RPD_RLS_TEST_LOOKUP_URL="postgres://rpd_rls_lookup:$RPD_RLS_LOOKUP_PASSWORD@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable"
+          go test -v ./apps/api/internal/httpapi -run '^TestRLSReadHTTP$' -count=1
+          go test -v ./apps/orchestrator/internal/pipeline -run '^TestPreprocessDeliveryAuthorization$' -count=1
 
   quality:
     runs-on: ubuntu-latest

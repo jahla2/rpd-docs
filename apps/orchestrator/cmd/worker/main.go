@@ -3,6 +3,7 @@ package main
 import (
     "context"
     "encoding/json"
+    "errors"
     "log/slog"
     "os"
     "os/signal"
@@ -48,6 +49,16 @@ func main() {
         }
         ctx,cancel:=context.WithCancel(context.Background())
         defer cancel()
+
+        // Reject unauthorised messages before any pipeline status mutation or retry marking.
+        if err:=worker.AuthorizePreprocessDelivery(ctx,m.Subject,job,m.Data); err!=nil {
+            if errors.Is(err,pipeline.ErrUnauthorizedDelivery) {
+                logger.Warn("preprocess_delivery_rejected"); _=m.Term()
+            } else {
+                logger.Warn("preprocess_authorization_unavailable"); _=m.NakWithDelay(5*time.Second)
+            }
+            return
+        }
 
         heartbeatDone:=make(chan struct{})
         go func(){

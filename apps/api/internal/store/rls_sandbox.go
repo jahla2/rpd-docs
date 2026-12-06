@@ -64,16 +64,18 @@ func(s *RLSSandbox) withTenant(ctx context.Context, tenant string, fn func(pgx.T
 	return tx.Commit(ctx)
 }
 
-// Retain application-level filtering as defense in depth.
+// Retain application-level filtering using the same queries as the legacy API.
 func(s *RLSSandbox) GetDocument(ctx context.Context,tenant,id string)(Document,error){
-	var d Document
-	err:=s.withTenant(ctx,tenant,func(tx pgx.Tx)error{
-		return tx.QueryRow(ctx,`
-			SELECT id::text,tenant_id::text,original_filename,mime_type,sha256,
-				document_type,status,storage_uri,created_at
-			FROM public.documents WHERE tenant_id=$1 AND id=$2
-		`,tenant,id).Scan(&d.ID,&d.TenantID,&d.OriginalFilename,&d.MimeType,&d.SHA256,
-			&d.DocumentType,&d.Status,&d.StorageURI,&d.CreatedAt)
-	})
-	return d,err
+    var d Document
+    err:=s.withTenant(ctx,tenant,func(tx pgx.Tx)error{
+        var err error;d,err=getDocumentRow(ctx,tx,tenant,id);return err
+    })
+    return d,err
+}
+func(s *RLSSandbox) GetJob(ctx context.Context,tenant,id string)(Job,error){
+    var j Job
+    err:=s.withTenant(ctx,tenant,func(tx pgx.Tx)error{
+        var err error;j,err=getJobRow(ctx,tx,tenant,id);return err
+    })
+    return j,err
 }
