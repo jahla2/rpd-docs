@@ -8,6 +8,7 @@ This track extends, not replaces, [U0–U6](../ui/implementation-plan.md) and [M
 - [Source audit](security-audit.md)
 - [Authoritative SEC-01–18 implementation checklist](implementation-checklist.md)
 - [Threat model](threat-model.md)
+- [Source-grounded data inventory and risk register](data-inventory.md)
 - [Tenant isolation](tenant-isolation.md)
 - [Authentication](authentication.md)
 - [Secrets management](secrets-management.md)

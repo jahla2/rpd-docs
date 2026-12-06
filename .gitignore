@@ -1,5 +1,11 @@
 .env
+.env.*
+!.env.example
 .venv/
+.venv-test/
+# Private local fixtures and smoke harness (never add customer documents).
+/real-pdf-fixtures/
+/smoke_test_new_pdfs.py
 __pycache__/
 .pytest_cache/
 *.pyc

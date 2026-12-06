@@ -16,3 +16,6 @@ Browser → Next.js server/BFF → Go API → PostgreSQL, private object storage
 | Future webhooks/import URLs | SSRF, redirects, private-network access | allowlist/safe DNS and egress, signed events, size/time caps before activation |
 
 Inventory to complete: account/contact, original documents, page images, OCR/table/layout JSON, canonical fields, ERP datasets, reviews, exports, logs, audit, usage and backups. For each record source, owner, purpose, legal basis, sensitivity, tenancy, storage region, access, recipients, retention, deletion path. Distinguish verified flows from proposed features. Review abuse cases and risks after every new integration.
+
+## 2026-12-06 continuation
+See [source-grounded inventory and risk register](data-inventory.md) for the inspected runtime boundaries, asset classes, proposed owners and outstanding approvals. SEC-01 remains open; actual deployment and permitted data scope are not verified.
