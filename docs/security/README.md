@@ -9,6 +9,10 @@ Date: 2026-12-04 | Status: proposed internal engineering requirements; not produ
 This track extends, not replaces, [U0–U6](../ui/implementation-plan.md) and [M0–M6](../plans/adaptive-document-intelligence-roadmap.md). Baseline source reviewed: c4eb7e92d986ea9cd6ba4107c89533554b0517ce. No live customer data or production exposure is authorized by this document.
 
 ## Navigation
+- [ADR-001 — Identity and access management](adr-001-identity-and-access-management.md)
+- [IAM technical architecture](iam-architecture.md)
+- [IAM RBAC and tenant policy](iam-rbac-policy.md)
+- [IAM-01–07 implementation plan](iam-implementation-plan.md)
 - [Source audit](security-audit.md)
 - [Authoritative SEC-01–18 implementation checklist](implementation-checklist.md)
 - [Threat model](threat-model.md)
@@ -33,3 +37,6 @@ The separate [admin portal](../ui/admin-portal.md) is a development-only synthet
 
 ## 2026-12-06 SEC-03 source scanning gate
 Added digest-pinned Gitleaks source and reachable-history scan, explicit RPD key rule, ephemeral positive/negative probes, read-only isolated container, private tracked path guard and .dockerignore for local data. Scanner output is not published. First run pending; no allowlist or baseline bypass. SEC-03 remains open pending findings review, browser/runtime secret checks, rotation and branch enforcement. SEC-01–05 remain unchecked; official 37/50, UI 37/42, security 0/18. No live data or production deployment.
+
+## 2026-12-06 identity architecture decision
+Owner accepted the hybrid identity direction: self-hosted Keycloak OIDC/JWT, Next.js BFF, Go-owned authorization and PostgreSQL tenant isolation. See [ADR-001](adr-001-identity-and-access-management.md), [technical architecture](iam-architecture.md), [RBAC policy](iam-rbac-policy.md) and [IAM-01–07 checklist](iam-implementation-plan.md). IAM 0/28 accepted; SEC 0/18 fully verified; U0–U6 37/50 unchanged. Detailed policy and infrastructure review pending. Documentation only; no live identity, migration, deployment or gate closure.

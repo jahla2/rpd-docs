@@ -15,3 +15,6 @@ Illustrative policy predicate: tenant_id = NULLIF(current_setting('app.tenant_id
 
 ## Acceptance
 Test with two real test tenants under runtime role: reads/lists, inserts, updates, deletes, joins, jobs/events, review, exports, artifact URLs, cache, queue forgery, missing context, pool reuse, worker retry, role bypass and backup/restore. Test clean/upgrade migrations and staged rollback without opening cross-tenant access. No production until evidence recorded.
+
+## 2026-12-06 identity architecture decision
+Owner accepted the hybrid identity direction: self-hosted Keycloak OIDC/JWT, Next.js BFF, Go-owned authorization and PostgreSQL tenant isolation. See [ADR-001](adr-001-identity-and-access-management.md), [technical architecture](iam-architecture.md), [RBAC policy](iam-rbac-policy.md) and [IAM-01–07 checklist](iam-implementation-plan.md). IAM 0/28 accepted; SEC 0/18 fully verified; U0–U6 37/50 unchanged. Detailed policy and infrastructure review pending. Documentation only; no live identity, migration, deployment or gate closure.

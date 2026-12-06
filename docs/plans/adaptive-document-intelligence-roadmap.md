@@ -87,3 +87,6 @@ Act as principal document intelligence architect and senior AI engineer. Inspect
 
 ## UI-first product/frontend track U0–U6
 The [UI plan](../ui/README.md) is authoritative. React is mandatory. U0 foundation → U1 complete landing page → U2 all public pages → U3 dashboard shell → U4 modules → U5 backend functionality and integration → U6 release. See [PRD](../product/product-requirements.md), [frontend architecture](../architecture/frontend-architecture.md), [UI roadmap](frontend-product-roadmap.md). All implementation tasks pending; no fake production capabilities.
+
+## IAM architecture direction — 2026-12-06
+Follow [ADR-001](../security/adr-001-identity-and-access-management.md), [IAM technical architecture](../security/iam-architecture.md), [RBAC policy](../security/iam-rbac-policy.md) and [IAM delivery checklist](../security/iam-implementation-plan.md) for the SEC-02–05/U5.01/M0 integration prerequisite. Keycloak selected as self-hosted IdP; Go owns app authorization and tenancy. IAM 0/28 accepted; no checklist or manual acceptance changed, no live integration or deployment authorized. Next: IAM-01 design review and remaining security evidence.

@@ -29,3 +29,11 @@ Research date: 2026-12-03. The existing MVP remains the baseline; proposed compo
 - [UI/UX specification and wireframes](product/ui-ux-design-spec.md)
 - [Frontend architecture](architecture/frontend-architecture.md)
 - [Frontend delivery roadmap U0–U6](plans/frontend-product-roadmap.md)
+
+## Security and identity architecture
+- [Security program](security/README.md)
+- [ADR-001 — Keycloak and application-owned authorization](security/adr-001-identity-and-access-management.md)
+- [IAM technical architecture](security/iam-architecture.md)
+- [RBAC and tenant policy](security/iam-rbac-policy.md)
+- [IAM-01–07 delivery checklist (28 tasks)](security/iam-implementation-plan.md)
+- [Authoritative SEC-01–18 checklist](security/implementation-checklist.md)

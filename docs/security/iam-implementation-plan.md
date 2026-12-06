@@ -1,0 +1,82 @@
+# IAM implementation plan — Enterprise Security Foundation
+
+Date: 2026-12-06 | Architecture direction accepted; execution plan only.
+Baseline: c40fea86. Official U0–U6 37/50; UI 37/42; SEC-01–18 0/18 fully verified at baseline. Separate IAM subtracker: 0/28 accepted. This does not increase official denominators.
+
+Read [ADR-001](adr-001-identity-and-access-management.md), [architecture](iam-architecture.md), [RBAC policy](iam-rbac-policy.md) and [SEC checklist](implementation-checklist.md) together. Do not infer implementation from documentation.
+
+## IAM-01 — Architecture and threat review (SEC-01/02/04/05)
+
+- [ ] Record reviewed Keycloak decision and named technical/operational/security owners; confirm version/license and alternatives.
+- [ ] Review customer/workforce realms, clients, issuers, audiences and boundaries against source-grounded inventory.
+- [ ] Approve role/permission matrix, legacy API-key compatibility, resource ownership and separation of duties.
+- [ ] Finalize token/session/credential policies, permitted inputs and acceptance/rollback criteria.
+
+Exit: signed-off design decisions and owners, route/schema inventory and remaining risks recorded; no production exposure. ADR direction is accepted; all four tasks remain open pending their full evidence.
+
+## IAM-02 — Identity infrastructure (SEC-02/03/04)
+
+- [ ] Add reproducible local-only Keycloak Docker profile pinned to reviewed supported version/digest; no changes to existing default stack without tests.
+- [ ] Provision separate identity database and least-privilege role; test startup, health and clean/upgrade provisioning.
+- [ ] Configure customer/workforce realms, confidential clients, exact callbacks, audience mapping, MFA and synthetic accounts; no committed secrets.
+- [ ] Configure TLS/proxy, administrative restrictions, secret injection, rotation and encrypted backup/restore plan; verify startup rejects invalid settings.
+
+Exit: isolated synthetic local IdP, positive/negative configuration tests, reproducible configuration and rollback. No public IdP exposure or production provisioning.
+
+## IAM-03 — Go authentication engine (SEC-02/03/04)
+
+- [ ] Implement trusted OIDC discovery and bounded JWKS cache/rotation with established Go libraries.
+- [ ] Validate signature, algorithm, issuer, audience, expiry, access-token profile and identity claims; reject cross-realm and ID-token substitution.
+- [ ] Preserve machine API-key authentication and hashing; explicit credential dispatch, ambiguity and downgrade tests.
+- [ ] Extend startup configuration only for supported auth modes; fail closed on missing/invalid configuration, no local bypass in staging/production.
+
+Exit: signed synthetic access-token integration tests against local IdP, invalid-token matrix, key rotation/outage behavior, existing API-key regressions green.
+
+## IAM-04 — RBAC and authorization (SEC-04/05)
+
+- [ ] Inventory all registered method/route pairs and explicit permissions, public exceptions, safe HEAD/OPTIONS behavior and policy parity.
+- [ ] Add reviewed tenant membership and role-assignment schema/migrations preserving existing keys/roles and platform separation.
+- [ ] Implement default-deny route authorization, verified tenant resolution, scoped resource checks and auditable delegation.
+- [ ] Add role escalation, revoked membership/key, unauthorized export, cross-realm, support grant and self-approval negative tests.
+
+Exit: all endpoints explicitly authorized, protected operations denied by default and policy tests green. Exact endpoint permission hardening may be delivered as a separate bounded maintenance slice earlier, without enabling live login.
+
+## IAM-05 — Next.js account integration (SEC-03/04)
+
+- [ ] Implement BFF authorization-code flow with PKCE, state/nonce, protected server sessions, cookie and CSRF controls; no browser token exposure.
+- [ ] Integrate approved login/invitation/email verification/password recovery with Keycloak-managed credentials; synthetic environment only.
+- [ ] Implement session rotation, refresh concurrency, logout/revocation and MFA step-up; test IdP failure and expiry.
+- [ ] Protect workspace and separate platform routes server-side; preserve demo mode isolation, accessibility and responsive regressions.
+
+Exit: end-to-end synthetic browser login, revocation, CSRF and negative route tests; bundle sentinel and no credential leakage evidence. No live workspace until SEC-02–05 and applicable U5 prerequisites verified.
+
+## IAM-06 — Tenant isolation (SEC-05/06)
+
+- [ ] Inventory tenant-owned tables, relationships, runtime identities, views/functions and storage/queue paths.
+- [ ] Implement staged migration to non-bypass roles, tenant-local transactions and RLS; test clean and upgrade migrations.
+- [ ] Authorize private storage objects, queue messages, SSE/exports and background worker execution by verified tenant context.
+- [ ] Run two-tenant read/write/delete/join/queue/storage/connection-reuse tests, role bypass and restore/recovery checks.
+
+Exit: cross-tenant access denied at API, DB and resource boundaries; no unrestricted worker bypass; rollback does not reopen data exposure.
+
+## IAM-07 — Security acceptance (SEC-01–05 and applicable release gates)
+
+- [ ] Complete expired/forged/malformed/wrong-issuer/audience token and missing-auth startup matrix.
+- [ ] Complete tenant isolation, authorization policy parity, escalation, privileged action and resource-level negative tests.
+- [ ] Verify MFA/recovery, revocation, secret/session/signing-key rotation, outage behavior, bundle and log redaction.
+- [ ] Run full backend/frontend/security CI, dependency and container checks, authorized staging review; record evidence, residual risks and reviewer/owner acceptance.
+
+Exit: IAM gates evidenced; official SEC tasks checked only when entire authoritative criteria pass. Independent security/legal review and U6/M6 release gates remain separate.
+
+## Delivery rules
+
+- Before coding, fetch current branch HEAD and inspect source, relevant docs and CI. Complete one bounded change with regression tests. Preserve original financial/OCR behavior, evidence and no automatic AI approval.
+- Preserve UI-first acceptance, SEC-01–05 prerequisites, and M0 safety gates. Do not connect real login, customer data or publicly deploy without explicit applicable approvals.
+- Use synthetic fixtures only. Use reviewed dependencies, pinned versions and no secret material in repository, logs, screenshots or artifacts.
+- Maintain existing frontend automated checks, six responsive widths and manual 200% zoom/screen reader/owner acceptance; run Go, database, Python, C++, full E2E, security scanning. Add IAM-specific unit/integration/browser and two-tenant tests. Never weaken failing tests to mark completion.
+- For each task record exact commit, CI URLs, environment, actual counts, positive/negative outcomes, residual risks, reviewer and rollback. No fake test success; pending evidence remains unchecked.
+- Keep feature branch feat/mvp-foundation; no merge, force push, production deployment or unauthorized data migrations. If rollout fails, disable affected new feature while maintaining authentication; never revert to disabled auth or RLS bypass for live data.
+
+## Immediate next deliverable
+
+IAM-01 design review: reconcile legacy route permissions, role matrix and tenant schema; define identity owner and deployment constraints. Complete outstanding SEC-01–03 evidence and manual UI gates. Then provision isolated synthetic Keycloak infrastructure in a separately authorized implementation change. Exact route default-deny maintenance can be sequenced independently if approved. No live functionality is authorized by this plan.
