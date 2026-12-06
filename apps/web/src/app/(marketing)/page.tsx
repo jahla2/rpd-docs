@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import {LandingScrollReveal} from '@/features/marketing/components/LandingScrollReveal';
 import {HeroMotionProvider} from '@/components/ui/HeroMotionPreference';
 import { MarketingHeader } from '@/features/marketing/sections/MarketingHeader';
 import { Hero } from '@/features/marketing/sections/Hero';
@@ -20,4 +21,4 @@ export const metadata: Metadata = {
  description: 'Explore RPD Docs, an evidence-first document intelligence platform for structured data extraction, classification, validation and planned workflow automation.',
  openGraph: {title:'RPD Docs | Document intelligence',description:'Turn complex documents into reliable data. Explore evidence-first document intelligence in the product preview.',type:'website'},
 };
-export default function Home(){return <HeroMotionProvider><MarketingHeader/><main id="main" tabIndex={-1}><Hero/><ExtractionPlayground/><SupportedDocuments/><HowItWorks/><ProductFeatures/><FinanceSection/><AdaptiveIntelligence/><BenchmarkSection/><DevelopersSection/><IntegrationsDeployment/><TrustSection/><PricingPreview/><FAQ/><FinalCTA/></main><MarketingFooter/></HeroMotionProvider>}
+export default function Home(){return <HeroMotionProvider><LandingScrollReveal/><MarketingHeader/><main id="main" tabIndex={-1}><Hero/><ExtractionPlayground/><SupportedDocuments/><HowItWorks/><ProductFeatures/><FinanceSection/><AdaptiveIntelligence/><BenchmarkSection/><DevelopersSection/><IntegrationsDeployment/><TrustSection/><PricingPreview/><FAQ/><FinalCTA/></main><MarketingFooter/></HeroMotionProvider>}
