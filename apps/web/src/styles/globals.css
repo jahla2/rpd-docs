@@ -148,3 +148,13 @@
  .hero-product-first .hero-source,.hero-product-first .hero-fields{padding:var(--space-6)}
  .hero-product-first .hero-product-toolbar{padding:var(--space-4) var(--space-6)}
 }
+
+/* L04: locally bundled Lucide icons, restrained blue accent and consistent visual rhythm. */
+#document-types .coverage-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:var(--radius-control);background:var(--selected);color:var(--primary)}
+#document-types .coverage-icon svg{width:26px;height:26px;max-width:100%}
+#document-types .coverage-documents .card-plain{gap:var(--space-3)}
+#document-types .coverage-documents .coverage-icon{margin-bottom:var(--space-1)}
+#document-types .coverage-input{display:flex;align-items:flex-start;gap:var(--space-3);min-width:0}
+#document-types .coverage-input>div{min-width:0;overflow-wrap:anywhere}
+#document-types .coverage-input .coverage-icon{width:40px;height:40px}
+#document-types .coverage-input .coverage-icon svg{width:22px;height:22px}

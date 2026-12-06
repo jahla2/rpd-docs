@@ -193,3 +193,17 @@ test('footer motion preference controls both hero loops without visible playback
  await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);await expect(hero.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');
  await preference.click();await expect(preference).toHaveAttribute('aria-pressed','false');await preview.scrollIntoViewIfNeeded();await expect(preview).toHaveAttribute('data-demo-mode','playing');
 });
+
+for(const width of [390,1440]){
+ test('document coverage has five local decorative icons at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+  const coverage=page.locator('#document-types');await expect(coverage.locator('.coverage-icon')).toHaveCount(5);
+  for(const [name,heading] of [['receipt-text','Invoices'],['clipboard-list','Supplier statements'],['landmark','Bank statements']]){
+   const card=coverage.locator('article').filter({has:page.getByRole('heading',{name:heading,exact:true})});await expect(card.locator('svg[data-coverage-icon="'+name+'"]')).toBeVisible();
+  }
+  for(const icon of await coverage.locator('.coverage-icon').all())await expect(icon).toHaveAttribute('aria-hidden','true');
+  await expect(coverage.locator('svg[data-coverage-icon="files"]')).toBeVisible();await expect(coverage.locator('svg[data-coverage-icon="file-plus-2"]')).toBeVisible();
+  await expect(coverage).toContainText('Additional document types are planned.');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await coverage.screenshot({path:info.outputPath('coverage-icons-'+width+'.png')});
+ });
+}
