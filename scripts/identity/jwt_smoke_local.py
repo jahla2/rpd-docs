@@ -24,11 +24,20 @@ class LoginForm(HTMLParser):
     def __init__(self):
         super().__init__()
         self.action = None
+        self.hidden = {}
+        self.in_login = False
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         if tag == "form" and values.get("id") == "kc-form-login":
             self.action = values.get("action")
+            self.in_login = True
+        elif self.in_login and tag == "input" and values.get("type") == "hidden" and values.get("name"):
+            self.hidden[values["name"]] = values.get("value", "")
+
+    def handle_endtag(self, tag):
+        if tag == "form":
+            self.in_login = False
 
 
 def local_url(value):
@@ -97,7 +106,11 @@ def main():
         params = {"client_id": "rpd-web", "redirect_uri": CALLBACK, "response_type": "code",
                   "scope": "openid", "state": state, "nonce": nonce,
                   "code_challenge": challenge, "code_challenge_method": "S256"}
-        opener = build_opener(NoRedirect(), HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        # Chromium treats numeric loopback as a trustworthy origin for Secure
+        # cookies; urllib normally does not. This cookie jar is used ONLY by
+        # browser_request(), which refuses all non-loopback URLs and redirects.
+        policy = http.cookiejar.DefaultCookiePolicy(secure_protocols=("https", "wss", "http"))
+        opener = build_opener(NoRedirect(), HTTPCookieProcessor(http.cookiejar.CookieJar(policy=policy)))
         url = BASE + REALM + "/protocol/openid-connect/auth?" + urlencode(params)
         code, headers, body = browser_request(opener, url)
         for _ in range(4):
@@ -110,8 +123,21 @@ def main():
         parser.feed(body.decode("utf-8"))
         require(parser.action is not None, "customer login form missing")
         url = urljoin(url, parser.action)
-        code, headers, _ = browser_request(opener, url, {"username": username, "password": password})
-        require(code in (302, 303), "synthetic login did not redirect")
+        code, headers, body = browser_request(opener, url, dict(parser.hidden, username=username, password=password))
+        if code not in (302, 303):
+            # Categorize only known markers, never log raw HTML, cookies or IDs.
+            page = body.decode("utf-8", errors="replace").lower()
+            markers = [name for name, marker in (
+                ("login form", "kc-form-login"),
+                ("invalid credentials", "invalid username or password"),
+                ("expired session", "login timeout"),
+                ("missing cookie", "cookie_not_found"),
+                ("required action", "required-action"),
+                ("profile form", "kc-update-profile-form"),
+                ("error page", "kc-error-message"),
+            ) if marker in page]
+            raise RuntimeError("synthetic login did not redirect; HTTP " + str(code)
+                               + "; markers=" + ",".join(markers))
         redirect = urlsplit(headers.get("Location", ""))
         require(redirect.scheme == "http" and redirect.netloc == "127.0.0.1:3000"
                 and redirect.path == "/auth/callback/customer", "unexpected callback destination")
