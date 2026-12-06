@@ -18,3 +18,6 @@ Test with two real test tenants under runtime role: reads/lists, inserts, update
 
 ## 2026-12-06 identity architecture decision
 Owner accepted the hybrid identity direction: self-hosted Keycloak OIDC/JWT, Next.js BFF, Go-owned authorization and PostgreSQL tenant isolation. See [ADR-001](adr-001-identity-and-access-management.md), [technical architecture](iam-architecture.md), [RBAC policy](iam-rbac-policy.md) and [IAM-01–07 checklist](iam-implementation-plan.md). IAM 0/28 accepted; SEC 0/18 fully verified; U0–U6 37/50 unchanged. Detailed policy and infrastructure review pending. Documentation only; no live identity, migration, deployment or gate closure.
+
+## 2026-12-06 IAM-06 staged RLS foundation
+Owner authorized implementation. Reviewed migrations 0001–0019 and added catalog-checked inventory, opt-in sandbox policies, non-bypass login, narrow grants, composite parent checks and Go transaction/read adapter with dedicated PostgreSQL CI. See [RLS sandbox](rls-sandbox-implementation.md). Existing Compose and migration runner unchanged; no production or live user/worker access. New CI pending; all official IAM/SEC acceptance gates remain open. Prior BFF browser and baseline CI passed at e784e7bc.

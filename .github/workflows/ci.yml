@@ -170,6 +170,49 @@ jobs:
           RPD_IAM_TEST_DATABASE_URL: postgres://rpd:rpd@127.0.0.1:5432/rpd?sslmode=disable
         run: go test -v ./apps/api/internal/store -run '^TestIAMDatabaseMembership$' -count=1
 
+  rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+        env:
+          POSTGRES_USER: rpd
+          POSTGRES_PASSWORD: rpd
+          POSTGRES_DB: rpd_rls_sandbox
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rpd -d rpd_rls_sandbox"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply migrations and staged isolation policies
+        env:
+          PGPASSWORD: rpd
+        run: |
+          set -euo pipefail
+          for migration in database/migrations/*.sql; do
+            psql -h 127.0.0.1 -U rpd -d rpd_rls_sandbox -v ON_ERROR_STOP=1 -f "$migration" >/dev/null
+          done
+          psql -h 127.0.0.1 -U rpd -d rpd_rls_sandbox -v ON_ERROR_STOP=1 -f database/security/rls/inventory.sql
+          RPD_RLS_RUNTIME_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          export RPD_RLS_RUNTIME_PASSWORD
+          echo "::add-mask::$RPD_RLS_RUNTIME_PASSWORD"
+          psql -h 127.0.0.1 -U rpd -d rpd_rls_sandbox -v ON_ERROR_STOP=1 -f database/security/rls/activate_sandbox.sql
+          export RPD_RLS_TEST_DATABASE_URL="postgres://rpd_rls_runtime:$RPD_RLS_RUNTIME_PASSWORD@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable&pool_max_conns=1"
+          export RPD_RLS_TEST_OWNER_URL="postgres://rpd:rpd@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable"
+          go test -v ./apps/api/internal/store -run '^(TestRLSSandbox|TestTenantUUID)$' -count=1
+
   quality:
     runs-on: ubuntu-latest
     steps:
