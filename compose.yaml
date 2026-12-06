@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: rpd
       POSTGRES_DB: rpd
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - rpd-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -39,8 +39,8 @@ services:
     image: nats:2.10-alpine
     command: ["-js", "-sd", "/data", "-m", "8222"]
     ports:
-      - "4222:4222"
-      - "8222:8222"
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
     volumes:
       - rpd-nats:/data
     restart: unless-stopped
@@ -79,7 +79,7 @@ services:
       - rpd-storage:/data/storage:ro
       - ./models:/models:ro
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     healthcheck:
       test:
         - CMD
@@ -104,6 +104,7 @@ services:
       ai-engine:
         condition: service_healthy
     environment:
+      APP_ENV: ${APP_ENV:-development}
       HTTP_ADDR: :8080
       DATABASE_URL: postgres://rpd:rpd@postgres:5432/rpd?sslmode=disable
       NATS_URL: nats://nats:4222
@@ -119,7 +120,7 @@ services:
     volumes:
       - rpd-storage:/data/storage
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     restart: unless-stopped
 
   orchestrator:
