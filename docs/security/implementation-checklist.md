@@ -28,3 +28,6 @@ Start each task with current HEAD, source and tests. Implement one bounded slice
 
 ## Recommended toolchain (not installed by this commit)
 Gitleaks, Semgrep or equivalent SAST, govulncheck, pip-audit, npm audit, Trivy, SBOM/license reporting, OWASP ZAP in authorized staging, PostgreSQL integration tests/pgTAP, k6 load tests, Playwright. Pin approved actions and versions, restrict workflow permissions, redact reports and review false positives. Do not allow untrusted PRs access to secrets.
+
+## 2026-12-06 first SEC-02 maintenance slice
+Local Compose host ports restricted to 127.0.0.1; explicit API startup configuration, local-only disabled-auth checks and pepper minimum validation implemented with unit matrix. CI pending. SEC-01–05 remain unchecked; 0/18 verified. Manual UI acceptance, runtime deployment safety, named inventory owners, secret scans, OIDC/RBAC, database RLS and two-tenant tests remain open. No live credentials, customer data, backend feature activation or production deployment authorized.

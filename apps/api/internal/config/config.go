@@ -6,6 +6,8 @@ import (
 )
 
 type Config struct {
+    Environment string
+    LocalCompose bool
     HTTPAddr string
     DatabaseURL string
     NATSURL string
@@ -28,12 +30,14 @@ type Config struct {
 
 func Load() Config {
     return Config{
-        HTTPAddr: value("HTTP_ADDR", ":8080"),
+        Environment: os.Getenv("APP_ENV"),
+        LocalCompose: os.Getenv("RPD_LOCAL_COMPOSE") == "true",
+        HTTPAddr: value("HTTP_ADDR", "127.0.0.1:8080"),
         DatabaseURL: value("DATABASE_URL", "postgres://rpd:rpd@localhost:5432/rpd?sslmode=disable"),
         NATSURL: value("NATS_URL", "nats://localhost:4222"),
         StorageRoot: value("STORAGE_ROOT", "./storage"),
         DefaultTenantID: value("DEFAULT_TENANT_ID", "00000000-0000-0000-0000-000000000001"),
-        AuthMode: value("AUTH_MODE", "disabled"),
+        AuthMode: os.Getenv("AUTH_MODE"),
         APIKeyPepper: value("API_KEY_PEPPER", ""),
         StorageBackend: value("STORAGE_BACKEND", "local"),
         S3Endpoint: value("S3_ENDPOINT", ""),

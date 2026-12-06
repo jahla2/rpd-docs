@@ -715,7 +715,7 @@ local filesystem storage
 no external TLS
 ```
 
-Do not expose this default stack directly to the public internet.
+The default stack binds published host ports to 127.0.0.1 and is development-only. Do not expose it through a proxy, tunnel, firewall change or alternate Compose mapping. Container-to-container service names and ports are unchanged. Native API startup requires explicit APP_ENV=development and AUTH_MODE=disabled (or API-key mode); the default native listener is 127.0.0.1:8080. RPD_LOCAL_COMPOSE=true is reserved for the tracked local Compose configuration, not native or production deployment. Staging/production require explicit API-key authentication and a pepper of at least 32 non-padding bytes; this configuration guard does not establish production readiness.
 
 Before production:
 

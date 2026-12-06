@@ -6,7 +6,6 @@ import (
     "net/http"
     "os"
     "os/signal"
-    "strings"
     "syscall"
     "time"
 
@@ -22,6 +21,7 @@ import (
 func main() {
     logger:=slog.New(slog.NewJSONHandler(os.Stdout,nil))
     cfg:=config.Load()
+    if err:=cfg.ValidateAPIStartup(); err!=nil { logger.Error("invalid API startup configuration","error",err); os.Exit(1) }
     st,err:=store.New(context.Background(),cfg.DatabaseURL)
     if err != nil { logger.Error("postgres startup failed","error",err); os.Exit(1) }
     defer st.Close()
@@ -35,10 +35,6 @@ func main() {
     })
     if err!=nil { logger.Error("storage startup failed","error",err); os.Exit(1) }
     if err:=storageManager.Ready(); err!=nil { logger.Error("storage readiness failed","error",err); os.Exit(1) }
-    if !strings.EqualFold(strings.TrimSpace(cfg.AuthMode),"disabled") && cfg.APIKeyPepper=="" {
-        logger.Error("API_KEY_PEPPER is required when authentication is enabled")
-        os.Exit(1)
-    }
     outboxCtx,cancelOutbox:=context.WithCancel(context.Background())
     defer cancelOutbox()
     dispatcher:=&outbox.Dispatcher{Store:st,Queue:q,Logger:logger}
