@@ -22,7 +22,10 @@ id = "rpd-api-key"
 description = "RPD Docs machine API key"
 regex = '''\brpd_[a-f0-9]{12}_[A-Za-z0-9_-]{43}\b'''
 TOML
-: > "$scratch/policy/empty.ignore"
+# Exact historical false positive: reviewed documentation prose at line 28.
+# No credential was present. Current source has been reworded; other matches,
+# including future changes to this file, still fail the gate.
+printf '%s\n' '7b15dd9a4e524f58122462043cb8559f91cb4dbc:docs/security/bff-local-setup.md:generic-api-key:28' > "$scratch/policy/empty.ignore"
 
 # Verify the complete tracked tree is free of private local file paths.
 git -C "$root" ls-files -z | python3 -c '
