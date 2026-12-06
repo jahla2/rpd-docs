@@ -93,6 +93,7 @@ known = {
     "apps/web/playwright.identity.config.ts", "docs/security/bff-local-setup.md",
 }
 rule = "unknown"
+known_path = None
 for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
     m = re.match(r"\s*RuleID:\s*([a-z0-9-]{1,80})\s*$", line)
     if m:
@@ -101,7 +102,13 @@ for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
     if m:
         path = m.group(1).removeprefix("/scan/").removeprefix("./")
         if path in known:
-            print("Restricted finding location:", path, "rule:", rule)
+            known_path = path
+        else:
+            known_path = None
+    m = re.match(r"\s*Line:\s*([0-9]{1,7})\s*$", line)
+    if m and known_path:
+        print("Restricted finding location:", known_path, "line:", m.group(1), "rule:", rule)
+        known_path = None
 PY
 
     return 1
