@@ -6,14 +6,14 @@ export const navGroups = [
  {label:'Company',links:[['About us','/about'],['Contact','/contact'],['Trust center','/security']]},
 ] as const;
 export const previewRoutes = {
- '/pricing':'Pricing','/about':'About us','/contact':'Contact','/security':'Trust center','/docs':'Developer documentation','/benchmarks':'Benchmarks','/blog':'Blog','/changelog':'Changelog','/status':'Service status','/privacy':'Privacy policy','/terms':'Terms and conditions','/login':'Sign in','/signup':'Create your account','/forgot-password':'Reset password',
+ '/playground':'Extraction sample','/pricing':'Pricing','/about':'About us','/contact':'Contact','/security':'Trust center','/docs':'Developer documentation','/benchmarks':'Benchmarks','/blog':'Blog','/changelog':'Changelog','/status':'Service status','/privacy':'Privacy policy','/terms':'Terms and conditions','/login':'Sign in','/signup':'Create your account','/forgot-password':'Reset password',
  '/product/extraction':'Extraction','/product/classification':'Classification','/product/splitting':'Split & merge','/product/review':'Visual review','/product/workflows':'Workflows','/product/reconciliation':'Reconciliation','/solutions/finance':'Finance & AP','/solutions/procurement':'Procurement','/solutions/logistics':'Logistics','/solutions/contracts':'Contracts',
 } as const;
 export type PreviewPath = keyof typeof previewRoutes;
 export function isPreviewPath(path:string):path is PreviewPath{return Object.hasOwn(previewRoutes,path)}
  
 // One registry separates completed public pages from navigation-only previews.
-export const implementedPublicPaths = ['/','/pricing','/about','/contact','/product/extraction','/product/classification','/product/splitting','/product/review','/product/workflows','/product/reconciliation','/solutions/finance','/solutions/procurement','/solutions/logistics','/solutions/contracts','/docs','/benchmarks','/security','/blog','/changelog','/status','/privacy','/terms','/login','/signup','/forgot-password'] as const;
+export const implementedPublicPaths = ['/','/playground','/pricing','/about','/contact','/product/extraction','/product/classification','/product/splitting','/product/review','/product/workflows','/product/reconciliation','/solutions/finance','/solutions/procurement','/solutions/logistics','/solutions/contracts','/docs','/benchmarks','/security','/blog','/changelog','/status','/privacy','/terms','/login','/signup','/forgot-password'] as const;
 export function isImplementedPublicPath(path:string){return implementedPublicPaths.some(p=>p===path)}
 export function isPlaceholderPath(path:string):path is PreviewPath{return isPreviewPath(path)&&!isImplementedPublicPath(path)}
 export function navigationStatus(path:string){return path.startsWith('/#')?'Landing page':isImplementedPublicPath(path)?'Product preview':'Coming soon'}

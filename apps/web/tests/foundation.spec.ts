@@ -26,7 +26,7 @@ test('shared form field connects label, hint and live validation',async({page})=
 for(const width of [320,375,390,768,1024,1440]){
  test('sample error recovery at '+width+'px',async({page},info)=>{
   await page.setViewportSize({width,height:900});
-  await page.goto('/');
+  await page.goto('/playground');
   const sample=page.locator('#playground').getByRole('combobox',{name:/Sample document/});
   // Wait for the interactive client before injecting a fixture-specific fault.
   await page.getByRole('button',{name:'JSON',exact:true}).click();

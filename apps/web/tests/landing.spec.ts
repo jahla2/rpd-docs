@@ -2,12 +2,12 @@ import { test,expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { previewRoutes } from '../src/features/marketing/navigation';
 for(const width of [320,375,390,768,1024,1440]){
- test('L01–L16 at '+width+'px',async({page},info)=>{await page.setViewportSize({width,height:900});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.locator('[data-section]')).toHaveCount(16);for(let i=1;i<=16;i++){const id='L'+String(i).padStart(2,'0');const section=page.locator('[data-section="'+id+'"]');await section.scrollIntoViewIfNeeded();await expect(section).toBeVisible();expect(await page.locator('.skip-link').evaluate(el=>getComputedStyle(el).clipPath)).not.toBe('none');expect(await section.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=window.innerWidth+1})).toBe(true);if(width===390||width===1440)await section.screenshot({path:info.outputPath(id+'.png')});}expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);if(width===390||width===1440){await page.screenshot({path:info.outputPath('landing.png'),fullPage:true});const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(results.violations).toEqual([])}});
+ test('Landing sections excluding retired L03 at '+width+'px',async({page},info)=>{await page.setViewportSize({width,height:900});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.locator('[data-section]')).toHaveCount(15);await expect(page.locator('[data-section="L03"],#playground')).toHaveCount(0);for(let i=1;i<=16;i++){if(i===3)continue;const id='L'+String(i).padStart(2,'0');const section=page.locator('[data-section="'+id+'"]');await section.scrollIntoViewIfNeeded();await expect(section).toBeVisible();expect(await page.locator('.skip-link').evaluate(el=>getComputedStyle(el).clipPath)).not.toBe('none');expect(await section.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=window.innerWidth+1})).toBe(true);if(width===390||width===1440)await section.screenshot({path:info.outputPath(id+'.png')});}expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);if(width===390||width===1440){await page.screenshot({path:info.outputPath('landing.png'),fullPage:true});const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(results.violations).toEqual([])}});
 }
-test('sample switch, evidence, JSON, FAQ and keyboard',async({page})=>{await page.goto('/');await page.locator('#playground').getByRole('combobox',{name:/Sample document/}).selectOption('statement');await page.getByRole('button',{name:/Closing balance/}).click();await expect(page.getByRole('img',{name:/highlighted Closing balance/})).toBeVisible();await page.getByRole('button',{name:'JSON',exact:true}).click();await expect(page.locator('#playground pre')).toContainText('513.35');await page.getByRole('button',{name:'Fields',exact:true}).click();await expect(page.getByRole('button',{name:/Closing balance/})).toHaveAttribute('aria-pressed','true');const faq=page.locator('#faq summary').first();await faq.focus();await page.keyboard.press('Enter');await expect(page.locator('#faq details').first()).toHaveAttribute('open','');});
+test('standalone sample switch, evidence, JSON, FAQ and keyboard',async({page})=>{await page.goto('/playground');await page.locator('#playground').getByRole('combobox',{name:/Sample document/}).selectOption('statement');await page.getByRole('button',{name:/Closing balance/}).click();await expect(page.getByRole('img',{name:/highlighted Closing balance/})).toBeVisible();await page.getByRole('button',{name:'JSON',exact:true}).click();await expect(page.locator('#playground pre')).toContainText('513.35');await page.getByRole('button',{name:'Fields',exact:true}).click();await expect(page.getByRole('button',{name:/Closing balance/})).toHaveAttribute('aria-pressed','true');await page.goto('/');const faq=page.locator('#faq summary').first();await faq.focus();await page.keyboard.press('Enter');await expect(page.locator('#faq details').first()).toHaveAttribute('open','');});
 test('mobile drawer focus, escape and navigation',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');const menu=page.getByRole('button',{name:/Menu/});await menu.click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).not.toBeVisible();await expect(menu).toBeFocused();await menu.click();await page.getByRole('dialog').getByRole('link',{name:'Pricing',exact:true}).click();await expect(page).toHaveURL(/pricing/);await expect(page.getByRole('heading',{name:'Pricing'})).toBeVisible()});
 test('desktop navigation and all preview routes',async({page,request})=>{await page.setViewportSize({width:1440,height:900});await page.goto('/');await page.getByRole('button',{name:'Product',exact:true}).click();await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:/Extraction/})).toBeVisible();await page.keyboard.press('Escape');for(const route of Object.keys(previewRoutes)){const response=await request.get(route);expect(response.status(),route).toBe(200)}const response=await request.get('/app');expect(response.status()).toBe(404)});
-test('copy sample JSON with permitted clipboard',async({page,context})=>{await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toHaveText('Sample JSON copied.');expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('INV-001')});
+test('copy sample JSON with permitted clipboard',async({page,context})=>{await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/playground');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toHaveText('Sample JSON copied.');expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('INV-001')});
 test('landscape and 200 percent equivalent reflow',async({page})=>{for(const [width,height] of [[844,390],[720,450]]){await page.setViewportSize({width,height});await page.goto('/');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}});
 
 
@@ -18,7 +18,7 @@ for(const width of [390,1440]){
 }
 test('mobile dialog closes when resizing to desktop',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByRole('button',{name:/Menu/}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.setViewportSize({width:1440,height:900});await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeVisible()});
 test('not found route gives recoverable navigation',async({page})=>{const response=await page.goto('/unknown-preview-route');expect(response?.status()).toBe(404);await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();await page.getByRole('link',{name:'Return to home'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');});
-test('clipboard failure remains local and recoverable',async({page})=>{await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Denied'))}})});await page.goto('/');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toContainText('Copy unavailable');await expect(page.locator('#playground pre')).toContainText('INV-001');});
+test('clipboard failure remains local and recoverable',async({page})=>{await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Denied'))}})});await page.goto('/playground');await page.getByRole('button',{name:'Copy JSON',exact:true}).click();await expect(page.locator('#playground [role=status]')).toContainText('Copy unavailable');await expect(page.locator('#playground pre')).toContainText('INV-001');});
 
 
 test('landing acceptance: preview metadata and keyboard reflow',async({page},info)=>{
@@ -49,12 +49,12 @@ for(const reducedMotion of ['no-preference','reduce'] as const){
   await page.keyboard.press('Enter');await expect(details).not.toHaveAttribute('open','');
   await expect.poll(()=>icon.evaluate(el=>Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).a*100))).toBe(100);
   const final=page.locator('[data-section="L15"]').getByRole('link',{name:'Try a sample',exact:true});
-  await expect(final.locator('svg[data-icon="arrowRight"]')).toHaveAttribute('aria-hidden','true');await final.click();await expect(page).toHaveURL(/#playground$/);
+  await expect(final.locator('svg[data-icon="arrowRight"]')).toHaveAttribute('aria-hidden','true');await final.click();await expect(page).toHaveURL('/playground');
  });
 }
 
 for(const width of [320,390,768,1440]){
- test('H3D hero preserves playground and CTA at '+width+'px',async({page},info)=>{
+ test('H3D hero links to standalone sample at '+width+'px',async({page},info)=>{
   await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width,height:900});const requests:string[]=[];page.on('request',r=>requests.push(r.url()));await page.goto('/');
   const hero=page.locator('[data-section="L02"]'),engine=hero.locator('.hero-engine'),sample=page.locator('#playground');
   await expect(hero.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');await expect(engine).toBeVisible();await expect(engine.getByRole('heading',{name:'Document intelligence engine'})).toBeVisible();
@@ -65,10 +65,10 @@ for(const width of [320,390,768,1440]){
   await expect(primary).toHaveClass(/button-primary/);await expect(secondary).not.toHaveClass(/button-primary/);await expect(secondary).toHaveAttribute('href','#developers');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(width===390||width===1440)await engine.screenshot({path:info.outputPath('h3d-static-'+width+'.png')});
-  await primary.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/#playground$/);await expect(sample.getByLabel('Sample document')).toBeVisible();
+  await primary.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL('/playground');await expect(sample.getByLabel('Sample document')).toBeVisible();
   await sample.getByLabel('Sample document').selectOption('statement');await sample.getByRole('button',{name:/Closing balance/}).focus();await page.keyboard.press('Enter');
   await expect(sample.getByRole('img',{name:/highlighted Closing balance/})).toBeVisible();await expect(sample.getByRole('button',{name:/Closing balance/})).toHaveAttribute('aria-pressed','true');
-  await expect(engine.locator('.engine-output')).toContainText('"INV-001"');
+  await page.goBack();await expect(engine.locator('.engine-output')).toContainText('"INV-001"');await expect(page.locator('#playground')).toHaveCount(0);
   const origin=new URL(page.url()).origin;expect(requests.filter(url=>{const u=new URL(url);return /^https?:$/.test(u.protocol)&&(u.origin!==origin||u.pathname.startsWith('/api/'))})).toEqual([]);
  });
 }
@@ -91,7 +91,7 @@ for(const width of [390,1440]){
 
 test('D5 clipboard pending prevents duplicate writes and stale feedback',async({page})=>{
  await page.addInitScript(()=>{let calls=0;let finish:(()=>void)|undefined;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>{calls++;return new Promise<void>(resolve=>{finish=resolve})}}});Object.defineProperty(window,'__copyProbe',{value:{count:()=>calls,resolve:()=>finish?.()}})});
- await page.goto('/');const playground=page.locator('#playground');const copy=playground.getByRole('button',{name:'Copy JSON',exact:true});await copy.click();const pending=playground.getByRole('button',{name:'Copying…',exact:true});await expect(pending).toBeDisabled();await expect(pending).toHaveAttribute('aria-busy','true');
+ await page.goto('/playground');const playground=page.locator('#playground');const copy=playground.getByRole('button',{name:'Copy JSON',exact:true});await copy.click();const pending=playground.getByRole('button',{name:'Copying…',exact:true});await expect(pending).toBeDisabled();await expect(pending).toHaveAttribute('aria-busy','true');
  await pending.evaluate(el=>(el as HTMLButtonElement).click());
  const count=()=>page.evaluate(()=> (window as unknown as {__copyProbe:{count:()=>number}}).__copyProbe.count());expect(await count()).toBe(1);
  await playground.getByLabel('Sample document').selectOption('statement');await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(copy).toBeEnabled();await expect(playground.locator('[role=status]')).toHaveText('');
@@ -124,8 +124,8 @@ test('H3D system and footer reduced motion keep static scene and playground usab
  const engine=page.locator('.hero-engine'),scan=engine.locator('.engine-scan'),preference=page.locator('footer').getByRole('button',{name:'Reduce motion',exact:true});
  await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');await expect(scan).toHaveCSS('opacity','0');await expect(engine.locator('.engine-live-static')).toHaveCSS('opacity','1');await expect(page.locator('.hero-cloud-canvas')).toBeHidden();await expect(page.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');await expect(engine.locator('.engine-layer-edge').first()).toHaveCSS('animation-name','none');
  await expect(engine.locator('.engine-output')).toContainText('"USD"');await expect(engine.locator('.engine-output')).toContainText('"1250.00"');
- await engine.getByRole('link',{name:'Inspect the interactive sample'}).click();await expect(page).toHaveURL(/#playground$/);
- await page.locator('#playground').getByRole('button',{name:/Currency/}).click();await expect(page.locator('#playground').getByRole('img',{name:/highlighted Currency/})).toBeVisible();
+ await engine.getByRole('link',{name:'Explore the extraction sample'}).click();await expect(page).toHaveURL('/playground');
+ await page.locator('#playground').getByRole('button',{name:/Currency/}).click();await expect(page.locator('#playground').getByRole('img',{name:/highlighted Currency/})).toBeVisible();await page.goBack();await expect(engine).toBeVisible();
  await page.emulateMedia({reducedMotion:'no-preference'});await preference.click();await expect(preference).toHaveAttribute('aria-pressed','true');await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(page.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');await expect(scan).toHaveCSS('animation-name','none');
  await preference.click();await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -181,6 +181,18 @@ test('H3D hero restores decorative clouds with independent static fallback',asyn
  await expect(hero.locator('.hero-cloud-layer')).toHaveCSS('pointer-events','none');await expect(hero.locator('.hero-product-layout')).toHaveCSS('z-index','1');
  await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');await expect(engine.locator('.engine-scan')).toHaveCSS('animation-duration','6s');
  await hero.screenshot({path:info.outputPath('hero-cloud-engine-fallback.png')});
- await hero.getByRole('link',{name:'Try a sample',exact:true}).click();await expect(page).toHaveURL(/#playground$/);
+ await hero.getByRole('link',{name:'Try a sample',exact:true}).click();await expect(page).toHaveURL('/playground');
  await page.goto('/pricing');await expect(page.locator('.hero-cloud-layer')).toHaveCount(0);
+});
+
+test('homepage no longer includes old interactive playground; sample links remain working',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ await expect(page.locator('#playground,[data-section="L03"],.playground')).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'See the document behind every value.'})).toHaveCount(0);
+ await expect(page.locator('[data-section="L02"] + [data-section="L04"]')).toHaveCount(1);
+ await expect(page.locator('.hero-engine')).toBeVisible();await expect(page.locator('.hero-cloud-layer')).toHaveCount(1);
+ await expect(page.locator('a[href="#playground"],a[href="/#playground"]')).toHaveCount(0);
+ await page.locator('[data-section="L02"]').getByRole('link',{name:'Try a sample',exact:true}).click();
+ await expect(page).toHaveURL('/playground');await expect(page.getByRole('heading',{level:1})).toHaveText('Extraction sample');await expect(page.locator('#playground')).toBeVisible();
+ await expect(page.locator('.hero-engine,.hero-cloud-layer')).toHaveCount(0);await expect(page.locator('input[type=file],form')).toHaveCount(0);
 });
