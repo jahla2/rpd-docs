@@ -19,7 +19,8 @@ func TestRestrictedReconDelivery(t *testing.T){
  id:=func(q string,args ...any)string{t.Helper();var v string;if e:=c.QueryRow(ctx,q,args...).Scan(&v);e!=nil{t.Fatal(e)};return v}
  a:=id("INSERT INTO tenants(name) VALUES('Synthetic recon A') RETURNING id::text")
  b:=id("INSERT INTO tenants(name) VALUES('Synthetic recon B') RETURNING id::text")
- r:=id("INSERT INTO reconciliation_runs(tenant_id,name) VALUES($1,'Synthetic run') RETURNING id::text",a)
+ dataset:=id("INSERT INTO erp_datasets(tenant_id,name,source_type) VALUES($1,'Synthetic dataset','CSV') RETURNING id::text",a)
+ r:=id("INSERT INTO reconciliation_runs(tenant_id,name,source_dataset,target_dataset_id,rule_set_version) VALUES($1,'Synthetic run','documents',$2,'synthetic-v1') RETURNING id::text",a,dataset)
  raw,_:=json.Marshal(map[string]string{"schema_version":"1.0","tenant_id":a,"run_id":r})
  if _,e=c.Exec(ctx,"INSERT INTO outbox_messages(tenant_id,subject,message_key,payload_json) VALUES($1,'reconciliation.run',$2,$3::jsonb)",a,"reconciliation:"+r,string(raw));e!=nil{t.Fatal(e)}
  rc,e:=pgx.Connect(ctx,dsn);if e!=nil{t.Fatal(e)};defer rc.Close(ctx)
