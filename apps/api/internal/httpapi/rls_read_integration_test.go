@@ -47,6 +47,11 @@ func TestRLSReadHTTP(t *testing.T){
     check("GET","/api/v1/jobs/"+jb,tokenB,a,200)
     check("GET","/api/v1/documents/"+da,"",a,401)
     check("GET","/api/v1/documents/"+da,"invalid",a,401)
+    check("GET","/api/v1/documents/"+da,tokenA[:len(tokenA)-1]+map[bool]string{true:"B",false:"A"}[strings.HasSuffix(tokenA,"A")],a,401)
+    check("GET","/api/v1/documents/not-a-uuid",tokenA,a,404)
+    exec("UPDATE api_keys SET expires_at=now()-interval '1 second' WHERE key_prefix=$1",prefixA)
+    check("GET","/api/v1/documents/"+da,tokenA,a,401)
+    exec("UPDATE api_keys SET expires_at=NULL WHERE key_prefix=$1",prefixA)
     check("POST","/api/v1/documents",tokenA,a,403)
     check("GET","/api/v1/documents/"+da+"/result",tokenA,a,403)
     check("GET","/api/v1/admin/api-keys",tokenA,a,403)
@@ -54,6 +59,11 @@ func TestRLSReadHTTP(t *testing.T){
     check("GET","/api/v1/documents/"+da,tokenA,a,401)
     exec("UPDATE tenants SET status='SUSPENDED' WHERE id=$1",b)
     check("GET","/api/v1/jobs/"+jb,tokenB,b,401)
+    // Confirm phase 2 revoked all document writes and did not grant key lookup to data runtime.
+    data,e:=pgx.Connect(ctx,dsn);if e!=nil{t.Fatal("runtime login unavailable")};defer data.Close(ctx)
+    for _,q:=range []string{"UPDATE public.documents SET original_filename='invalid'","INSERT INTO public.documents(id) VALUES(gen_random_uuid())","SELECT * FROM rpd_security.lookup_active_key('invalid')"}{
+        if _,e=data.Exec(ctx,q);e==nil{t.Fatal("runtime privilege bypass")}
+    }
     // Verify the actual lookup connection cannot read tables or set the owner role.
     c,e:=pgx.Connect(ctx,lookup);if e!=nil{t.Fatal("lookup login unavailable")};defer c.Close(ctx)
     for _,q:=range []string{"SELECT secret_hash FROM public.api_keys","SELECT * FROM public.documents","SET ROLE rpd_rls_lookup_owner"}{

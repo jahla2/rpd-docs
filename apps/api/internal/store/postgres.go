@@ -128,7 +128,7 @@ func getDocumentRow(ctx context.Context, q documentRowQuerier, tenantID,id strin
     err := q.QueryRow(ctx,`
       SELECT id::text,tenant_id::text,original_filename,mime_type,sha256,
              document_type,status,storage_uri,created_at
-      FROM documents WHERE tenant_id=$1 AND id=$2
+      FROM public.documents WHERE tenant_id=$1 AND id=$2
     `,tenantID,id).Scan(&d.ID,&d.TenantID,&d.OriginalFilename,&d.MimeType,&d.SHA256,
       &d.DocumentType,&d.Status,&d.StorageURI,&d.CreatedAt)
     return d,err
@@ -139,7 +139,7 @@ func getJobRow(ctx context.Context, q documentRowQuerier, tenantID,id string) (J
     err := q.QueryRow(ctx,`
       SELECT id::text,tenant_id::text,document_id::text,run_id::text,status,
              created_at,started_at,completed_at
-      FROM processing_jobs WHERE tenant_id=$1 AND id=$2
+      FROM public.processing_jobs WHERE tenant_id=$1 AND id=$2
     `,tenantID,id).Scan(&j.ID,&j.TenantID,&j.DocumentID,&j.RunID,&j.Status,
       &j.CreatedAt,&j.StartedAt,&j.CompletedAt)
     return j,err

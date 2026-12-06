@@ -21,3 +21,6 @@ Owner accepted the hybrid identity direction: self-hosted Keycloak OIDC/JWT, Nex
 
 ## 2026-12-06 IAM-06 staged RLS foundation
 Owner authorized implementation. Reviewed migrations 0001–0019 and added catalog-checked inventory, opt-in sandbox policies, non-bypass login, narrow grants, composite parent checks and Go transaction/read adapter with dedicated PostgreSQL CI. See [RLS sandbox](rls-sandbox-implementation.md). Existing Compose and migration runner unchanged; no production or live user/worker access. New CI pending; all official IAM/SEC acceptance gates remain open. Prior BFF browser and baseline CI passed at e784e7bc.
+
+## IAM-06 phase 2A runtime slice
+Phase 1 passed in disposable PostgreSQL. Restricted metadata-only HTTP listener is opt-in loopback; it uses shared Go reads with forced RLS and a separate execute-only key lookup. Orchestrator preprocess subscription checks exact durable outbox payload and authoritative tenant/document/job/run before work. Existing default API/worker database privileges, worker writes, S3/local path confinement, authenticated NATS, reconciliation delivery, SSE and exports remain open. Tests and CI required; no production approval.

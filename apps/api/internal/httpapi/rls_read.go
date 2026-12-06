@@ -2,9 +2,12 @@ package httpapi
 
 import (
     "net/http"
+    "regexp"
     "github.com/jahla2/rpd-docs/apps/api/internal/auth"
     "github.com/jahla2/rpd-docs/apps/api/internal/store"
 )
+
+var readSandboxID=regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 // NewRLSReadSandbox exposes only explicitly supported metadata reads. It has
 // no fallback tenant, no privileged store, no content or mutation handlers.
@@ -14,6 +17,7 @@ func NewRLSReadSandbox(st *store.RLSSandbox, keys *store.SandboxKeyLookup, peppe
         w.Header().Set("Cache-Control","no-store")
         p,ok:=auth.PrincipalFrom(r.Context())
         if !ok||p.TenantID==""||st==nil{writeError(w,401,"UNAUTHORIZED","verified tenant required");return}
+        if !readSandboxID.MatchString(r.PathValue("id")){writeError(w,404,"NOT_FOUND","resource not found");return}
         // Never return physical storage paths in this restricted metadata API.
         if job{
             j,err:=st.GetJob(r.Context(),p.TenantID,r.PathValue("id"))

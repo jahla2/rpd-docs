@@ -44,14 +44,20 @@ func main() {
     worker:=pipeline.New(db,logger,cfg.StorageRoot,cfg.NativeEnginePath,cfg.AIEngineURL,cfg.AgentFallbackEnabled,minConfidence,obj)
     _,err=js.QueueSubscribe("document.preprocess","rpd-preprocess-workers",func(m *nats.Msg){
         var job pipeline.JobMessage
+        if len(m.Data)==0 || len(m.Data)>1<<20 {
+            logger.Warn("invalid preprocess delivery size"); _=m.Term(); return
+        }
         if err:=json.Unmarshal(m.Data,&job); err!=nil {
-            logger.Error("invalid job","error",err); _=m.Term(); return
+            logger.Warn("invalid preprocess delivery"); _=m.Term(); return
         }
         ctx,cancel:=context.WithCancel(context.Background())
         defer cancel()
 
         // Reject unauthorised messages before any pipeline status mutation or retry marking.
-        if err:=worker.AuthorizePreprocessDelivery(ctx,m.Subject,job,m.Data); err!=nil {
+        authCtx,cancelAuth:=context.WithTimeout(ctx,5*time.Second)
+        authErr:=worker.AuthorizePreprocessDelivery(authCtx,m.Subject,job,m.Data)
+        cancelAuth()
+        if err:=authErr; err!=nil {
             if errors.Is(err,pipeline.ErrUnauthorizedDelivery) {
                 logger.Warn("preprocess_delivery_rejected"); _=m.Term()
             } else {
