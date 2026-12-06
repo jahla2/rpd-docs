@@ -1,23 +1,27 @@
 package auth
 
 import (
-    "net/http"
-    "testing"
+	"net/http"
+	"net/http/httptest"
+	"testing"
 )
 
 func TestRequiredPermissionForFieldDefinitions(t *testing.T) {
-    tests := []struct {
-        method string
-        want string
-    }{
-        {http.MethodGet, "config:read"},
-        {http.MethodPost, "config:write"},
-        {http.MethodPut, "config:write"},
-        {http.MethodDelete, "config:write"},
-    }
-    for _, test := range tests {
-        if got := requiredPermission(test.method, "/api/v1/field-definitions/abc"); got != test.want {
-            t.Fatalf("%s permission=%q want=%q", test.method, got, test.want)
-        }
-    }
+	mux := allPolicyRoutes()
+	tests := []struct {
+		method, path, want string
+	}{
+		{http.MethodGet, "/api/v1/field-definitions", "config:read"},
+		{http.MethodPost, "/api/v1/field-definitions", "config:write"},
+		{http.MethodPut, "/api/v1/field-definitions/abc", "config:write"},
+		{http.MethodDelete, "/api/v1/field-definitions/abc", "config:write"},
+		{http.MethodGet, "/api/v1/field-definitions/abc", ""},
+		{http.MethodPost, "/api/v1/field-definitions/abc", ""},
+	}
+	for _, tc := range tests {
+		got, ok := mux.RoutePolicy(httptest.NewRequest(tc.method, tc.path, nil))
+		if got != tc.want || ok != (tc.want != "") {
+			t.Fatalf("%s %s permission=%q recognized=%v want=%q", tc.method, tc.path, got, ok, tc.want)
+		}
+	}
 }
