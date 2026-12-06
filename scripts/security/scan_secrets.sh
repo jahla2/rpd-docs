@@ -50,17 +50,19 @@ scan() {
     -v "$source:/scan:ro" -v "$scratch/policy:/policy:ro" \
     "$image" "$mode" --config /policy/gitleaks.toml \
     --gitleaks-ignore-path /policy/empty.ignore --ignore-gitleaks-allow \
-    --redact=100 --exit-code=42 --no-banner "$@" /scan
+    --redact=100 --exit-code=42 --no-banner --no-color "$@" /scan
 }
 
 # Use an ephemeral synthetic token, never commit a token-shaped fixture.
-printf '%s%s%s\n' 'rpd_' '0123456789ab_' 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq' > "$scratch/fixture/sample.txt"
+python3 -c 'import secrets; print("rpd_" + secrets.token_hex(6) + "_" + secrets.token_urlsafe(32))' > "$scratch/fixture/sample.txt"
 set +e
 scan dir "$scratch/fixture" >"$scratch/probe.log" 2>&1
 status=$?
 set -e
 if [ "$status" -ne 42 ]; then
-  echo 'Secret scanner synthetic-positive self-test failed (scanner or policy error).' >&2
+  echo "Secret scanner synthetic-positive self-test failed (exit $status)." >&2
+  # Only this isolated synthetic fixture may produce diagnostic output.
+  python3 -c 'import pathlib,sys; log=pathlib.Path(sys.argv[1]).read_text(errors="replace"); token=pathlib.Path(sys.argv[2]).read_text().strip(); print(log.replace(token,"[SYNTHETIC TOKEN REDACTED]"),file=sys.stderr)' "$scratch/probe.log" "$scratch/fixture/sample.txt"
   exit 1
 fi
 rm "$scratch/fixture/sample.txt"
