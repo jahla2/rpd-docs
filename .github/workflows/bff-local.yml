@@ -1,0 +1,52 @@
+name: Local BFF identity smoke
+on:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'infrastructure/identity/**'
+      - 'scripts/identity/**'
+      - '.github/workflows/bff-local.yml'
+  push:
+    branches: [feat/mvp-foundation, main]
+    paths:
+      - 'apps/web/**'
+      - 'infrastructure/identity/**'
+      - 'scripts/identity/**'
+      - '.github/workflows/bff-local.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install locked web dependencies and build
+        working-directory: apps/web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Generate and start disposable identity services
+        run: |
+          python3 scripts/identity/init_local.py
+          docker compose --env-file .env.identity -f infrastructure/identity/keycloak/compose.yaml up -d
+          python3 scripts/identity/smoke_local.py
+      - name: Browser BFF login and security regression
+        working-directory: apps/web
+        run: npx playwright test --config=playwright.identity.config.ts
+      - name: Stop disposable identity services
+        if: always()
+        run: |
+          if test -f .env.identity; then
+            docker compose --env-file .env.identity -f infrastructure/identity/keycloak/compose.yaml down -v --remove-orphans
+            rm -f .env.identity
+          fi
