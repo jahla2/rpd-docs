@@ -76,7 +76,7 @@ echo 'Secret scanner positive and negative self-tests passed.'
 run_gate() {
   local label="$1" mode="$2" source="$3"; shift 3
   local status=0
-  scan "$mode" "$source" "$@" >"$scratch/$label.log" 2>&1 || status=$?
+  scan "$mode" "$source" --verbose "$@" >"$scratch/$label.log" 2>&1 || status=$?
   if [ "$status" -eq 42 ]; then
     echo "$label: potential credential detected; perform restricted local triage." >&2
     # Restricted diagnostics for known IAM-05 source paths only. Never emit
