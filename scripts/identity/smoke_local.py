@@ -81,7 +81,7 @@ def smoke():
             d = get_json("/realms/rpd-customers/.well-known/openid-configuration")
             if d.get("issuer") == BASE + "/realms/rpd-customers":
                 break
-        except (URLError, RuntimeError, ValueError, TimeoutError):
+        except (URLError, RuntimeError, ValueError, OSError):
             pass
         require(time.monotonic() < deadline, "Keycloak readiness timeout")
         time.sleep(3)
