@@ -18,7 +18,8 @@ export class LocalSessions {
   private flows = new Map<string,Flow>();
   private sessions = new Map<string,Session>();
   private key = randomBytes(32);
-  constructor(private now: () => number = Date.now) {}
+  private now: () => number;
+  constructor(now: () => number = Date.now) { this.now=now; }
   private prune() {
     const now=this.now();
     for(const [k,v] of this.flows) if(v.expires<=now)this.flows.delete(k);

@@ -79,6 +79,31 @@ run_gate() {
   scan "$mode" "$source" "$@" >"$scratch/$label.log" 2>&1 || status=$?
   if [ "$status" -eq 42 ]; then
     echo "$label: potential credential detected; perform restricted local triage." >&2
+    # Restricted diagnostics for known IAM-05 source paths only. Never emit
+    # findings, code, arbitrary filenames or credential values.
+    python3 - "$scratch/$label.log" <<'PY'
+import re, sys
+from pathlib import Path
+known = {
+    "apps/web/package-lock.json", "apps/web/package.json",
+    "apps/web/src/security/local-config.ts", "apps/web/src/security/local-session.ts",
+    "apps/web/src/security/local-oidc.ts", "apps/web/src/app/auth/[...flow]/route.ts",
+    "apps/web/src/app/identity-preview/[realm]/page.tsx",
+    "apps/web/tests/bff-session.unit.test.ts", "apps/web/identity-tests/bff.spec.ts",
+    "apps/web/playwright.identity.config.ts", "docs/security/bff-local-setup.md",
+}
+rule = "unknown"
+for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
+    m = re.match(r"\s*RuleID:\s*([a-z0-9-]{1,80})\s*$", line)
+    if m:
+        rule = m.group(1)
+    m = re.match(r"\s*File:\s*(.+?)\s*$", line)
+    if m:
+        path = m.group(1).removeprefix("/scan/").removeprefix("./")
+        if path in known:
+            print("Restricted finding location:", path, "rule:", rule)
+PY
+
     return 1
   elif [ "$status" -ne 0 ]; then
     echo "$label: scanner execution failed; gate not verified." >&2
