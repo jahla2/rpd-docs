@@ -28,7 +28,7 @@ export function AccountPortal(){
  return <div ref={root} className="account-portal" aria-hidden="true">
   <div className="account-portal-glow"/>
   <svg className="account-portal-rings" viewBox="0 0 2000 2000" focusable="false">
-   <defs><linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="300" y1="300" x2="1700" y2="1700"><stop stopColor="#02EEFF"/><stop offset=".55" stopColor="#7FA0FF"/><stop offset="1" stopColor="#4B64BF"/></linearGradient></defs>
+   <defs><linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="300" y1="300" x2="1700" y2="1700"><stop stopColor="#9CC7F6"/><stop offset=".55" stopColor="#7FA0EB"/><stop offset="1" stopColor="#A7B9E9"/></linearGradient></defs>
    <circle className="account-portal-wave" cx="1000" cy="1000" r="300"/>
    {ringSizes.map((radius,index)=>{const length=9+(index%3)*5;return <Fragment key={radius}><circle className="account-ring-base" cx="1000" cy="1000" r={radius}/><circle className="account-ring-arc" cx="1000" cy="1000" r={radius} pathLength="100" stroke={`url(#${gradient})`} strokeDasharray={`${length} ${100-length}`} style={{transform:`rotate(${index*47}deg)`,animationDelay:`${index*65}ms`}}/></Fragment>})}
   </svg>
