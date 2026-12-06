@@ -102,7 +102,8 @@ export function CloudShader({speed=1.2,count=4,cloudColor='#ffffff',skyTopColor=
   const canvas=canvasRef.current;if(!canvas)return;
   // Reduced motion and software/unsupported WebGL use the CSS fallback.
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-  if(media.matches||disabled)return;
+  if(disabled||typeof IntersectionObserver!=='function'||typeof ResizeObserver!=='function')return;
+  if(media.matches)return;
   let gl:WebGLRenderingContext|null;
   try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,failIfMajorPerformanceCaveat:true,powerPreference:'low-power'})}catch{return}
   if(!gl)return;

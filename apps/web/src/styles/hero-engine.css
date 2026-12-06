@@ -1,5 +1,5 @@
 /* RPD Docs original 3D hero scene. Orange is a decorative extraction accent, not an error state. */
-.hero-engine-first.hero-product-first{background:radial-gradient(ellipse at 80% 40%,#EEF4FF 0%,#F8FAFF 39%,#FFFFFF 82%)}
+.hero-engine-first.hero-product-first{background:linear-gradient(145deg,#e4eefb 0%,var(--background) 70%)}
 .hero-engine{--engine-orange:#F97316;--engine-cycle:6s;position:relative;min-width:0;width:100%;margin:0;display:grid;gap:var(--space-3);padding:var(--space-3);background:#FFFFFF;border:1px solid var(--border);border-radius:18px;box-shadow:0 20px 60px rgb(40 85 217 / 8%);isolation:isolate}
 .engine-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;padding:var(--space-1) var(--space-2)}
 .engine-heading-label{display:flex;align-items:center;gap:var(--space-2);min-width:0}

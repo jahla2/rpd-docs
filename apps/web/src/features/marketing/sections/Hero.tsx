@@ -1,4 +1,5 @@
 import '@/styles/hero-engine.css';
+import {CloudShader} from '@/components/ui/cloud-shader';
 import {CTA} from '@/components/ui/primitives';
 import {Icon} from '@/components/ui/Icon';
 import {PreviewBoundary} from '@/components/ui/PreviewBoundary';
@@ -6,6 +7,7 @@ import {HeroIntelligenceEngine} from '../components/HeroIntelligenceEngine';
 
 export function Hero(){
  return <section data-section="L02" className="hero hero-product-first hero-engine-first" aria-labelledby="hero-heading">
+  <CloudShader/>
   <div className="container hero-product-layout">
    <div className="hero-copy">
     <h1 id="hero-heading">Turn complex documents into <span>reliable data.</span></h1>

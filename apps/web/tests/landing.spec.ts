@@ -105,7 +105,7 @@ test('H3D continuous timeline, orange particles and offscreen suspension',async(
  await expect(slab).toHaveCSS('animation-iteration-count','infinite');await expect(scan).toHaveCSS('animation-duration','6s');
  await expect(engine.locator('.engine-particle-in').first()).toHaveAttribute('fill','#F97316');
  await expect(engine.locator('.engine-particle-out').first()).toHaveCSS('animation-iteration-count','infinite');
- await expect(hero.locator('.hero-cloud-layer,canvas')).toHaveCount(0);
+ await expect(hero.locator('.hero-cloud-layer')).toHaveCount(1);await expect(hero.locator('.hero-cloud-canvas')).toHaveAttribute('aria-hidden','true');
  await expect.poll(()=>scan.evaluate(el=>Number(el.getAnimations()[0]?.currentTime??0))).toBeGreaterThan(0);
  // Seek decorative CSS timelines to representative stages without adding a test-only production clock.
  for(const [ms,name] of [[600,'detect'],[1800,'ocr'],[3000,'tables'],[4200,'validate'],[5400,'json']] as const){
@@ -122,17 +122,17 @@ test('H3D continuous timeline, orange particles and offscreen suspension',async(
 test('H3D system and footer reduced motion keep static scene and playground usable',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');
  const engine=page.locator('.hero-engine'),scan=engine.locator('.engine-scan'),preference=page.locator('footer').getByRole('button',{name:'Reduce motion',exact:true});
- await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');await expect(scan).toHaveCSS('opacity','0');await expect(engine.locator('.engine-live-static')).toHaveCSS('opacity','1');await expect(engine.locator('.engine-layer-edge').first()).toHaveCSS('animation-name','none');
+ await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');await expect(scan).toHaveCSS('opacity','0');await expect(engine.locator('.engine-live-static')).toHaveCSS('opacity','1');await expect(page.locator('.hero-cloud-canvas')).toBeHidden();await expect(page.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');await expect(engine.locator('.engine-layer-edge').first()).toHaveCSS('animation-name','none');
  await expect(engine.locator('.engine-output')).toContainText('"USD"');await expect(engine.locator('.engine-output')).toContainText('"1250.00"');
  await engine.getByRole('link',{name:'Inspect the interactive sample'}).click();await expect(page).toHaveURL(/#playground$/);
  await page.locator('#playground').getByRole('button',{name:/Currency/}).click();await expect(page.locator('#playground').getByRole('img',{name:/highlighted Currency/})).toBeVisible();
- await page.emulateMedia({reducedMotion:'no-preference'});await preference.click();await expect(preference).toHaveAttribute('aria-pressed','true');await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');
+ await page.emulateMedia({reducedMotion:'no-preference'});await preference.click();await expect(preference).toHaveAttribute('aria-pressed','true');await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(page.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');await expect(scan).toHaveCSS('animation-name','none');
  await preference.click();await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('H3D no observer support uses static diagram without network or WebGL',async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(window,'IntersectionObserver',{configurable:true,value:undefined})});
  await page.goto('/');const engine=page.locator('.hero-engine');await expect(engine).toHaveAttribute('data-motion','static');await expect(engine.locator('.engine-output')).toContainText('"INV-001"');await expect(engine.locator('.engine-scan')).toHaveCSS('animation-name','none');
- await page.goto('/pricing');await expect(page.locator('.hero-engine')).toHaveCount(0);
+ await expect(page.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');await page.goto('/pricing');await expect(page.locator('.hero-engine,.hero-cloud-layer')).toHaveCount(0);
 });
 for(const width of [320,375,390,768,1024,1440,1920]){
  test('split H3D hero responsive composition at '+width+'px',async({page},info)=>{
@@ -172,3 +172,15 @@ for(const width of [390,1440]){
   await coverage.screenshot({path:info.outputPath('coverage-icons-'+width+'.png')});
  });
 }
+
+test('H3D hero restores decorative clouds with independent static fallback',async({page},info)=>{
+ await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{configurable:true,value:function(this:HTMLCanvasElement,type:string,...args:unknown[]){return type==='webgl'?null:Reflect.apply(original,this,[type,...args])}})});
+ await page.setViewportSize({width:1440,height:900});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ const hero=page.locator('[data-section="L02"]'),engine=hero.locator('.hero-engine'),cloud=hero.locator('.hero-cloud-canvas');
+ await expect(page.locator('.hero-cloud-layer')).toHaveCount(1);await expect(cloud).toHaveAttribute('data-cloud-state','fallback');
+ await expect(hero.locator('.hero-cloud-layer')).toHaveCSS('pointer-events','none');await expect(hero.locator('.hero-product-layout')).toHaveCSS('z-index','1');
+ await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');await expect(engine.locator('.engine-scan')).toHaveCSS('animation-duration','6s');
+ await hero.screenshot({path:info.outputPath('hero-cloud-engine-fallback.png')});
+ await hero.getByRole('link',{name:'Try a sample',exact:true}).click();await expect(page).toHaveURL(/#playground$/);
+ await page.goto('/pricing');await expect(page.locator('.hero-cloud-layer')).toHaveCount(0);
+});
