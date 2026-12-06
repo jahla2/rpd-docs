@@ -102,17 +102,19 @@ test('H3D continuous timeline, orange particles and offscreen suspension',async(
  await page.setViewportSize({width:1440,height:900});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const hero=page.locator('[data-section="L02"]'),engine=hero.locator('.hero-engine');await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');
  const slab=engine.locator('.engine-slab').first(),scan=engine.locator('.engine-scan');
- await expect(slab).toHaveCSS('animation-iteration-count','infinite');await expect(scan).toHaveCSS('animation-duration','12s');
+ await expect(slab).toHaveCSS('animation-iteration-count','infinite');await expect(scan).toHaveCSS('animation-duration','6s');
  await expect(engine.locator('.engine-particle-in').first()).toHaveAttribute('fill','#F97316');
  await expect(engine.locator('.engine-particle-out').first()).toHaveCSS('animation-iteration-count','infinite');
  await expect(hero.locator('.hero-cloud-layer,canvas')).toHaveCount(0);
  await expect.poll(()=>scan.evaluate(el=>Number(el.getAnimations()[0]?.currentTime??0))).toBeGreaterThan(0);
  // Seek decorative CSS timelines to representative stages without adding a test-only production clock.
- for(const [ms,name] of [[3000,'scan'],[5800,'layers'],[9000,'output']] as const){
+ for(const [ms,name] of [[600,'detect'],[1800,'ocr'],[3000,'tables'],[4200,'validate'],[5400,'json']] as const){
   await engine.evaluate((el,time)=>{for(const animation of el.getAnimations({subtree:true})){animation.pause();animation.currentTime=time}},ms);
+  await expect(engine.locator('.engine-live-label[data-phase="'+name+'"]')).toHaveCSS('opacity','1');
+  await expect(engine.locator('[data-layer="'+name+'"] .engine-layer-edge').first()).toHaveCSS('opacity','1');
   await engine.screenshot({path:info.outputPath('h3d-'+name+'.png')});
  }
- await engine.evaluate(el=>{for(const animation of el.getAnimations({subtree:true})){animation.currentTime=12100;animation.play()}});
+ await engine.evaluate(el=>{for(const animation of el.getAnimations({subtree:true})){animation.currentTime=6100;animation.play()}});
  expect(await scan.evaluate(el=>Number(el.getAnimations()[0]?.effect?.getComputedTiming().currentIteration))).toBeGreaterThanOrEqual(1);
  await page.locator('footer').scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','paused');await expect(scan).toHaveCSS('animation-play-state','paused');
  await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');await expect(scan).toHaveCSS('animation-play-state','running');
@@ -120,7 +122,7 @@ test('H3D continuous timeline, orange particles and offscreen suspension',async(
 test('H3D system and footer reduced motion keep static scene and playground usable',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');
  const engine=page.locator('.hero-engine'),scan=engine.locator('.engine-scan'),preference=page.locator('footer').getByRole('button',{name:'Reduce motion',exact:true});
- await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');await expect(scan).toHaveCSS('opacity','0');
+ await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');await expect(scan).toHaveCSS('opacity','0');await expect(engine.locator('.engine-live-static')).toHaveCSS('opacity','1');await expect(engine.locator('.engine-layer-edge').first()).toHaveCSS('animation-name','none');
  await expect(engine.locator('.engine-output')).toContainText('"USD"');await expect(engine.locator('.engine-output')).toContainText('"1250.00"');
  await engine.getByRole('link',{name:'Inspect the interactive sample'}).click();await expect(page).toHaveURL(/#playground$/);
  await page.locator('#playground').getByRole('button',{name:/Currency/}).click();await expect(page.locator('#playground').getByRole('img',{name:/highlighted Currency/})).toBeVisible();
@@ -141,7 +143,7 @@ for(const width of [320,375,390,768,1024,1440,1920]){
   if(width>=1024){expect(right!.x).toBeGreaterThanOrEqual(left!.x+left!.width);expect(Math.abs((left!.y+left!.height/2)-(right!.y+right!.height/2))).toBeLessThan(3);await expect(copy).toHaveCSS('text-align','left');expect(right!.width).toBeGreaterThan(left!.width)}
   else{expect(right!.y).toBeGreaterThanOrEqual(left!.y+left!.height);await expect(copy).toHaveCSS('text-align','center')}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await expect(engine.locator('.engine-scene')).toHaveCSS('overflow','hidden');await expect(engine.locator('.engine-timeline>div')).toHaveCount(4);await expect(engine).toContainText('No live processing');
+  await expect(engine.locator('.engine-scene')).toHaveCSS('overflow','hidden');await expect(engine.locator('.engine-timeline>div')).toHaveCount(5);await expect(engine).toContainText('No live processing');
   if([390,1024,1440,1920].includes(width))await hero.screenshot({path:info.outputPath('split-h3d-'+width+'.png')});
  });
 }

@@ -3,14 +3,22 @@ import {useEffect,useId,useRef,type CSSProperties} from 'react';
 import {useHeroMotionDisabled} from '@/components/ui/HeroMotionPreference';
 import {previewAdapter} from '@/demo/preview-adapter';
 
+// Top to bottom: one 1.2-second illustrative phase per processing layer.
 const stages=[
- {title:'Source',description:'Unstructured document'},
- {title:'Extract',description:'Fields and tables'},
- {title:'Validate',description:'Source evidence'},
- {title:'Structure',description:'JSON output'}
+ {title:'Detect',description:'Detecting fields & layout',kind:'detect'},
+ {title:'OCR',description:'Recognizing document text',kind:'ocr'},
+ {title:'Tables',description:'Analyzing table structure',kind:'tables'},
+ {title:'Validate',description:'Checking source evidence',kind:'validate'},
+ {title:'JSON',description:'Assembling structured data',kind:'json'}
 ] as const;
+const phaseDelay=(index:number)=>index===0?'0s':`${(index-5)*1.2}s`;
+function LayerWork({kind}:{kind:typeof stages[number]['kind']}){
+ return <svg className="engine-layer-work" viewBox="0 0 100 100" fill="none" focusable="false" strokeLinecap="round" strokeLinejoin="round">
+  {kind==='detect'?<><path d="M12 28V12h16m44 0h16v16M12 72v16h16m44 0h16V72" stroke="currentColor" strokeWidth="3"/><rect x="16" y="36" width="25" height="14" rx="2" stroke="currentColor" strokeWidth="2"/><rect x="59" y="54" width="25" height="14" rx="2" stroke="currentColor" strokeWidth="2"/><path className="engine-work-sweep" d="M10 23h80" stroke="#F97316" strokeWidth="3"/></>:kind==='ocr'?<>{[0,1,2,3].map(i=><path key={i} className="engine-work-trace" d={`M15 ${23+i*17}h${i%2===0?68:48}`} stroke="currentColor" strokeWidth="5" style={{'--trace-offset':`${i*.045}s`} as CSSProperties}/>)}</>:kind==='tables'?<><rect x="14" y="20" width="72" height="60" rx="3" stroke="currentColor" strokeWidth="2"/><path d="M14 40h72M14 60h72M38 20v60M62 20v60" stroke="currentColor" strokeWidth="2"/>{[0,1,2].map(i=><rect key={i} className="engine-work-cell" x={16+i*24} y={42} width="20" height="16" rx="2" fill="#FB923C" style={{'--trace-offset':`${i*.07}s`} as CSSProperties}/>)}</>:kind==='validate'?<><circle cx="50" cy="50" r="30" stroke="currentColor" strokeWidth="2"/><path className="engine-work-check" d="m33 50 11 12 24-26" stroke="#0F766E" strokeWidth="7" pathLength="1"/></>:<><path d="M32 22h-8v18l-10 10 10 10v18h8M68 22h8v18l10 10-10 10v18h-8" stroke="currentColor" strokeWidth="4"/>{[0,1,2].map(i=><rect key={i} className="engine-work-cell" x="37" y={27+i*18} width={i===1?26:18} height="8" rx="2" fill="#FB923C" style={{'--trace-offset':`${i*.07}s`} as CSSProperties}/>)}</>}
+ </svg>
+}
 const layers=[-4.8,-2.4,0,2.4,4.8] as const;
-const particles=Array.from({length:12},(_,i)=>({x:(i%4)*4,y:((i%6)-2.5)*9,delay:i*.13,orange:i%3!==2}));
+const particles=Array.from({length:12},(_,i)=>({x:(i%4)*4,y:((i%6)-2.5)*9,delay:i*.055,orange:i%3!==2}));
 
 function useEngineMotion(){
  const root=useRef<HTMLElement>(null);
@@ -49,6 +57,7 @@ export function HeroIntelligenceEngine(){
  return <figure ref={root} className="hero-engine" aria-labelledby={id+'-title'} aria-describedby={id+'-caption'} data-motion="static">
   <div className="engine-heading"><div className="engine-heading-label"><span className="engine-heading-dot" aria-hidden="true"/><h2 id={id+'-title'}>Document intelligence engine</h2></div><span className="engine-sample-label">Illustration</span></div>
   <div className="engine-scene" aria-hidden="true">
+   <div className="engine-live-phase"><span className="engine-live-static">Five processing layers</span>{stages.map((stage,i)=><span key={stage.kind} className="engine-live-label" data-phase={stage.kind} style={{'--phase-delay':phaseDelay(i)} as CSSProperties}><span className="engine-live-dot"/>{stage.description}</span>)}</div>
    <svg className="engine-diagram" viewBox="0 0 800 500" fill="none" focusable="false">
     <defs>
      <pattern id={id+'-grid'} width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#B9CCE8" opacity=".6"/></pattern>
@@ -124,12 +133,12 @@ export function HeroIntelligenceEngine(){
     <g fontSize="10" fontWeight="600" fill="#53627A"><circle cx="63" cy="474" r="4" fill="#F97316"/><text x="74" y="478">Extraction &amp; data flow</text><circle cx="235" cy="474" r="4" fill="#4387F5"/><text x="246" y="478">Processing layers</text><circle cx="391" cy="474" r="4" fill="#0F766E"/><text x="402" y="478">Evidence check (illustrative)</text></g>
    </svg>
    <div className="engine-camera"><div className="engine-core"><div className="engine-stack">
-    {layers.map((depth,i)=><div key={depth} className={'engine-slab engine-slab-'+i} style={{'--slab-depth':depth} as CSSProperties}><div className="engine-slab-top"><div className="engine-slab-grid"/>{i===4&&<div className="engine-chip"><span>RPD</span><i/><i/><i/></div>}</div><div className="engine-slab-front"/><div className="engine-slab-side"/></div>)}
+    {layers.map((depth,i)=>{const phaseIndex=4-i,stage=stages[phaseIndex];return <div key={depth} className={'engine-slab engine-slab-'+i} data-layer={stage.kind} style={{'--slab-depth':depth,'--phase-delay':phaseDelay(phaseIndex)} as CSSProperties}><div className="engine-slab-top"><div className="engine-slab-grid"/><LayerWork kind={stage.kind}/>{i===4&&<div className="engine-chip"><span>RPD</span><i/><i/><i/></div>}</div><div className="engine-slab-front"><span className="engine-layer-edge"/></div><div className="engine-slab-side"><span className="engine-layer-edge"/></div></div>})}
     <div className="engine-energy-core"/>
    </div></div></div>
   </div>
-  <div className="engine-timeline" aria-hidden="true">{stages.map((stage,i)=><div key={stage.title} className="engine-stage" style={{'--stage-delay':`${i===0?0:(i-4)*3}s`} as CSSProperties}><span className="engine-stage-track"/><span className="engine-stage-label"><span className="engine-stage-number">0{i+1}</span>{stage.title}</span></div>)}</div>
-  <figcaption id={id+'-caption'} className="engine-caption"><strong>From document to structured data.</strong> A fictional sample illustrates extraction, source evidence and structured output. No live processing or measured runtime.</figcaption>
+  <div className="engine-timeline" aria-hidden="true">{stages.map((stage,i)=><div key={stage.title} className="engine-stage" style={{'--stage-delay':phaseDelay(i)} as CSSProperties}><span className="engine-stage-track"/><span className="engine-stage-label"><span className="engine-stage-number">0{i+1}</span>{stage.title}</span></div>)}</div>
+  <figcaption id={id+'-caption'} className="engine-caption"><strong>From document to structured data.</strong> A fictional sample illustrates field detection, OCR, table analysis, source validation and structured output. No live processing or measured runtime.</figcaption>
   <a className="engine-try-link" href="#playground">Inspect the interactive sample <span aria-hidden="true">→</span></a>
  </figure>
 }
