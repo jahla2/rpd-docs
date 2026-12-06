@@ -1,0 +1,22 @@
+.account-shell{min-height:100dvh;display:flex;flex-direction:column;background:var(--background)}
+.account-header,.account-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-4) clamp(16px,4vw,56px);background:var(--surface)}
+.account-header{border-bottom:1px solid var(--border)}
+.account-home{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--target-min);font-size:14px;font-weight:600}
+.account-main{flex:1;display:grid;place-items:center;padding:clamp(24px,5vw,64px) 16px;min-width:0}
+.account-card{width:100%;max-width:460px;min-width:0;padding:clamp(20px,4vw,36px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-panel);display:grid;gap:var(--space-4);box-shadow:0 4px 20px rgb(23 32 51 / 4%)}
+.account-heading{display:grid;gap:var(--space-2)}
+.account-heading h1{font-size:clamp(28px,4vw,36px);text-wrap:balance}
+.account-heading p{font-size:15px}
+.account-notice{font-size:13px;padding:var(--space-3);background:var(--background);border-left:3px solid var(--accent)}
+.account-fields{border:0;margin:0;padding:0;min-width:0;display:grid;gap:var(--space-4)}
+.account-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.account-fields .form-field{min-width:0;display:grid;gap:var(--space-2)}
+.account-fields label{font-size:14px;font-weight:650}
+.account-fields .ui-control:disabled{opacity:1;cursor:not-allowed;color:var(--muted);background:var(--background)}
+.account-fields .ui-control::placeholder{color:var(--muted);opacity:1}
+.account-submit{width:100%}
+.account-links{display:grid;gap:var(--space-2);font-size:14px;border-top:1px solid var(--border);padding-top:var(--space-3)}
+.account-links a{display:inline-flex;align-items:center;min-height:var(--target-min);font-weight:650}
+.account-footer{border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.account-footer nav{display:flex;gap:var(--space-4)}
+.account-footer nav a{display:inline-flex;align-items:center;min-height:var(--target-min)}

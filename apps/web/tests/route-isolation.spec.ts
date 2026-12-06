@@ -4,14 +4,18 @@ import {workspaceDestinations} from '../src/features/workspace/navigation';
 for(const width of [320,375,390,768,1024,1440]){
  test('auth route boundaries and workspace unavailable '+width,async({page},info)=>{
   await page.setViewportSize({width,height:900});
-  for(const [path,title] of [['/login','Sign in'],['/signup','Get started'],['/forgot-password','Reset password']] as const){
+  for(const [path,title] of [['/login','Sign in'],['/signup','Create your account'],['/forgot-password','Reset password']] as const){
    const response=await page.goto(path);expect(response?.status()).toBe(200);
    await expect(page.getByRole('heading',{level:1})).toHaveText(title);
    await expect(page.getByRole('heading',{name:'Interface in development'})).toHaveCount(0);
-   await expect(page.getByRole('heading',{name:'Try an illustrative account state.'})).toBeVisible();
-   await expect(page.getByLabel('Sample email')).toHaveAttribute('readonly','');
-   await expect(page.locator('#account-preview input:not([readonly])')).toHaveCount(0);
-   await expect(page.locator('form,input[type=password],input[type=email],input[type=file]')).toHaveCount(0);
+   await expect(page.getByRole('heading',{name:'Try an illustrative account state.'})).toHaveCount(0);
+   await expect(page.getByText('Sample scenario',{exact:true})).toHaveCount(0);
+   await expect(page.getByText('Run local preview',{exact:true})).toHaveCount(0);
+   await expect(page.getByLabel('Email address',{exact:true})).toBeDisabled();
+   await expect(page.locator('.account-fields input:not([disabled])')).toHaveCount(0);
+   await expect(page.locator('.account-submit')).toBeDisabled();
+   await expect(page.locator('form,input[type=file],.marketing-header,.auth-preview-card')).toHaveCount(0);
+   for(const input of await page.locator('.account-fields input').all())await expect(input).toHaveValue('');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
    if(width===390||width===1440){
     await page.screenshot({path:info.outputPath(path.slice(1)+'-preview.png'),fullPage:true});
@@ -37,4 +41,9 @@ test('all platform admin routes remain unavailable in production',async({page})=
   await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();
   await expect(page.locator('.admin-shell')).toHaveCount(0);
  }
+});
+
+test('account page links do not create sessions or submit credentials',async({page})=>{
+ const writes:string[]=[];page.on('request',r=>{if(r.url().includes('/api/')||['POST','PUT','PATCH','DELETE'].includes(r.method()))writes.push(r.url())});
+ await page.goto('/login');await page.getByRole('link',{name:'Create an account',exact:true}).click();await expect(page).toHaveURL('/signup');await expect(page.getByRole('button',{name:'Create account'})).toBeDisabled();await page.getByRole('link',{name:'Sign in',exact:true}).click();await page.getByRole('link',{name:'Forgot password?',exact:true}).click();await expect(page).toHaveURL('/forgot-password');await expect(page.getByRole('button',{name:'Send reset link'})).toBeDisabled();await page.getByRole('link',{name:'Back to sign in'}).click();await expect(page).toHaveURL('/login');expect(writes).toEqual([]);
 });

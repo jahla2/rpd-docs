@@ -57,7 +57,7 @@ export function MarketingHeader(){
       })}
       <Link href="/pricing" aria-current={pathname==='/pricing'?'page':undefined} onNavigate={closeDesktop}>Pricing</Link>
     </nav>
-    <div className="nav-actions"><Link href="/login" aria-current={pathname==='/login'?'page':undefined}>Sign in</Link><CTA href="/#playground">Get started</CTA></div>
+    <div className="nav-actions"><Link href="/login" aria-current={pathname==='/login'?'page':undefined}>Sign in</Link><CTA href="/signup">Get started</CTA></div>
     <button type="button" ref={mobileTrigger} className="mobile-toggle button button-secondary" aria-expanded={open} aria-controls="mobile-menu" onClick={()=>{dialog.current?.showModal();setOpen(true)}}>Menu <Icon name="menu"/></button>
     <dialog ref={dialog} id="mobile-menu" className="mobile-drawer" aria-label="Mobile navigation" onCancel={event=>{event.preventDefault();closeMobile()}} onClose={()=>setOpen(false)}>
       <div className="drawer-top"><Link className="brand" href="/" aria-label="RPD Docs home" onNavigate={()=>closeMobile(false)}>rpd.docs</Link><button type="button" className="button button-secondary" onClick={()=>closeMobile()}>Close</button></div>
@@ -65,7 +65,7 @@ export function MarketingHeader(){
        {navGroups.map(group=><details key={group.label}><summary>{group.label}<NavChevron/></summary>{group.links.map(([name,url])=><Link key={url} href={url} aria-current={pathname===url?'page':undefined} onNavigate={()=>closeMobile(false)}>{name}</Link>)}</details>)}
        <Link href="/pricing" aria-current={pathname==='/pricing'?'page':undefined} onNavigate={()=>closeMobile(false)}>Pricing</Link>
        <Link href="/login" onNavigate={()=>closeMobile(false)}>Sign in</Link>
-       <Link className="button button-primary" href="/#playground" onNavigate={()=>closeMobile(false)}>Get started</Link>
+       <Link className="button button-primary" href="/signup" onNavigate={()=>closeMobile(false)}>Get started</Link>
       </nav>
     </dialog>
    </div>

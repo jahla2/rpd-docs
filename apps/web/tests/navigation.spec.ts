@@ -47,11 +47,16 @@ test('direct header and footer navigation with shared preview shell',async({page
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Pricing',exact:true}).click();await expect(page).toHaveURL('/pricing');
  await page.locator('.nav-actions').getByRole('link',{name:'Sign in'}).click();await expect(page).toHaveURL('/login');await expect(page.getByRole('heading',{level:1})).toHaveText('Sign in');
+ await page.getByRole('link',{name:'Create an account',exact:true}).click();await expect(page).toHaveURL('/signup');
+ await page.getByRole('link',{name:'Sign in',exact:true}).click();await expect(page).toHaveURL('/login');
+ await page.getByRole('link',{name:'Forgot password?',exact:true}).click();await expect(page).toHaveURL('/forgot-password');
+ await page.getByRole('link',{name:'Back to sign in',exact:true}).click();await expect(page).toHaveURL('/login');
+ await page.getByRole('link',{name:'Back to home',exact:true}).click();await expect(page).toHaveURL('/');
  const footer=page.locator('footer');
  for(const [name,url] of [['About us','/about'],['Contact','/contact'],['Privacy','/privacy'],['Terms','/terms'],['Pricing','/pricing']] as const){
   await footer.getByRole('link',{name,exact:true}).click();await expect(page).toHaveURL(url);await expect(page.getByRole('heading',{level:1})).toHaveText(destinationHeading(url));
  }
- await page.locator('.nav-actions').getByRole('link',{name:'Get started'}).click();await expect(page).toHaveURL('/#playground');
+ await page.locator('.nav-actions').getByRole('link',{name:'Get started'}).click();await expect(page).toHaveURL('/signup');
  for(const url of Object.keys(previewRoutes))expect(isPreviewPath(url)).toBe(true);
 });
 
