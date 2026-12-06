@@ -2,6 +2,7 @@ package auth
 
 import (
     "net/http"
+    "net/http/httptest"
     "testing"
 )
 
@@ -17,8 +18,9 @@ func TestRequiredPermissionForDocumentTypes(t *testing.T) {
         {http.MethodPut, "/api/v1/document-types/abc", "config:write"},
     }
 
+    mux := allPolicyRoutes()
     for _, test := range tests {
-        if got := requiredPermission(test.method, test.path); got != test.want {
+        if got, ok := mux.RoutePolicy(httptest.NewRequest(test.method, test.path, nil)); !ok || got != test.want {
             t.Fatalf("%s %s permission=%q want=%q", test.method, test.path, got, test.want)
         }
     }

@@ -74,7 +74,7 @@ func New(st *store.Store, fs *storage.Manager, q *queue.Publisher, defaultTenant
         invoiceMappings:mapping.DefaultInvoiceRegistry(),apiKeyPepper:apiKeyPepper,
         aiEngineURL:strings.TrimRight(aiEngineURL,"/"),nativeEnginePath:nativeEnginePath,
     }
-    mux := http.NewServeMux()
+    mux := auth.NewPolicyMux()
     mux.HandleFunc("GET /health/live", s.live)
     mux.HandleFunc("GET /health/ready", s.ready)
     mux.HandleFunc("POST /api/v1/documents", s.upload)
@@ -132,7 +132,7 @@ func New(st *store.Store, fs *storage.Manager, q *queue.Publisher, defaultTenant
     mux.HandleFunc("GET /api/v1/output-profiles", s.listOutputProfiles)
     mux.HandleFunc("POST /api/v1/output-profiles", s.createOutputProfile)
     mux.HandleFunc("GET /api/v1/output-profiles/{id}", s.getOutputProfile)
-    return requestLog(logger,mux)
+    return mux.WithHandler(requestLog(logger,mux))
 }
 
 func (s *Server) live(w http.ResponseWriter,_ *http.Request) {
