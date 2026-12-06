@@ -96,7 +96,9 @@ func requestAPIKey(r *http.Request) (string,bool) {
     var token string
     if len(authorization)==1 { token=bearer(authorization[0]) }
     if len(apiKeys)==1 { token=strings.TrimSpace(apiKeys[0]) }
-    return token,token!="" && !strings.ContainsAny(token,", \t\r\n")
+    // JWTs never enter machine-key lookup. JWT verification is isolated until
+    // membership and tenant authorization are ready.
+    return token,strings.HasPrefix(token,"rpd_") && !strings.ContainsAny(token,", \t\r\n")
 }
 
 func bearer(value string) string {

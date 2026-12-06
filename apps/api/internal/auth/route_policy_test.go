@@ -164,3 +164,16 @@ func TestUnwrappedRouterDenied(t *testing.T) {
 	Middleware{Mode:"api-key"}.Wrap(http.HandlerFunc(func(http.ResponseWriter,*http.Request){t.Error("unprotected handler reached")})).ServeHTTP(w,httptest.NewRequest("GET","/health/live",nil))
 	if w.Code!=http.StatusForbidden { t.Fatalf("got %d",w.Code) }
 }
+
+func TestJWTNeverFallsBackToMachineKey(t *testing.T) {
+	f:=&fakeKeyStore{}
+	h:=Middleware{Store:f,Mode:"api-key",Pepper:"synthetic"}.Wrap(allPolicyRoutes())
+	for _,header:=range []string{"Authorization","X-API-Key"}{
+		r:=httptest.NewRequest("GET","/api/v1/documents/id",nil)
+		raw:="synthetic.jwt.value"
+		if header=="Authorization"{raw="Bearer "+raw}
+		r.Header.Set(header,raw)
+		w:=httptest.NewRecorder();h.ServeHTTP(w,r)
+		if w.Code!=401||f.lookups!=0||f.touches!=0{t.Fatal("JWT entered API-key lookup")}
+	}
+}
