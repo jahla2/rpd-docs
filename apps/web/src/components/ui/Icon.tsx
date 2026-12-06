@@ -28,6 +28,8 @@ const paths = {
   "arrowUpRight": "M7 17 17 7M7 7h10v10",
   "play": "M8 5l12 7-12 7z",
   "pause": "M9 5v14M15 5v14",
+  "mail": "M3 5h18v14H3zM3 6l9 7 9-7",
+  "lock": "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
   "plus": "M12 5v14M5 12h14",
   "document": "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6",
   "classification": "M4 4h6l10 10-6 6L4 10zM7 7h.01",

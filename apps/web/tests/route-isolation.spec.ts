@@ -47,3 +47,15 @@ test('account page links do not create sessions or submit credentials',async({pa
  const writes:string[]=[];page.on('request',r=>{if(r.url().includes('/api/')||['POST','PUT','PATCH','DELETE'].includes(r.method()))writes.push(r.url())});
  await page.goto('/login');await page.getByRole('link',{name:'Create an account',exact:true}).click();await expect(page).toHaveURL('/signup');await expect(page.getByRole('button',{name:'Create account'})).toBeDisabled();await page.getByRole('link',{name:'Sign in',exact:true}).click();await page.getByRole('link',{name:'Forgot password?',exact:true}).click();await expect(page).toHaveURL('/forgot-password');await expect(page.getByRole('button',{name:'Send reset link'})).toBeDisabled();await page.getByRole('link',{name:'Back to sign in'}).click();await expect(page).toHaveURL('/login');expect(writes).toEqual([]);
 });
+
+for(const path of ['/login','/signup','/forgot-password']){
+ test('minimal account portal animation and reduced motion '+path,async({page},info)=>{
+  await page.setViewportSize({width:1440,height:900});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(path);
+  const portal=page.locator('.account-portal');await expect(portal).toHaveAttribute('aria-hidden','true');await expect(portal.locator('.account-ring-base')).toHaveCount(8);await expect(portal.locator('.account-ring-arc')).toHaveCount(8);await expect(portal).toHaveCSS('pointer-events','none');
+  await expect(page.locator('.account-card')).toBeVisible();await expect(page.locator('.account-submit')).toBeDisabled();await expect(page.locator('.account-notice')).toContainText('Account services are not connected yet.');
+  await page.mouse.move(100,100);await expect.poll(()=>portal.evaluate(el=>el.style.getPropertyValue('--portal-x'))).not.toBe('');
+  await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(()=>portal.evaluate(el=>el.style.getPropertyValue('--portal-x'))).toBe('');await expect(page.locator('.account-card')).toHaveCSS('animation-name','none');
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+  await page.screenshot({path:info.outputPath(path.slice(1)+'-portal-desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath(path.slice(1)+'-portal-mobile.png'),fullPage:true});
+ });
+}
