@@ -219,6 +219,16 @@ jobs:
           export RPD_RLS_TEST_LOOKUP_URL="postgres://rpd_rls_lookup:$RPD_RLS_LOOKUP_PASSWORD@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable"
           go test -v ./apps/api/internal/httpapi -run '^TestRLSReadHTTP$' -count=1
           go test -v ./apps/orchestrator/internal/pipeline -run '^TestPreprocessDeliveryAuthorization$' -count=1
+          RPD_RLS_OCR_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          RPD_RLS_RECON_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          export RPD_RLS_OCR_PASSWORD RPD_RLS_RECON_PASSWORD
+          echo "::add-mask::$RPD_RLS_OCR_PASSWORD"
+          echo "::add-mask::$RPD_RLS_RECON_PASSWORD"
+          psql -h 127.0.0.1 -U rpd -d rpd_rls_sandbox -v ON_ERROR_STOP=1 -f database/security/rls/worker_sandbox.sql
+          export RPD_RLS_TEST_OCR_URL="postgres://rpd_rls_ocr:$RPD_RLS_OCR_PASSWORD@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable&pool_max_conns=1"
+          export RPD_RLS_TEST_RECON_URL="postgres://rpd_rls_recon:$RPD_RLS_RECON_PASSWORD@127.0.0.1:5432/rpd_rls_sandbox?sslmode=disable"
+          go test -v ./apps/orchestrator/internal/pipeline -run '^TestRestrictedWorkerSandbox$' -count=1
+          go test -v ./apps/api/internal/store -run '^TestRestrictedReconDelivery$' -count=1
 
   quality:
     runs-on: ubuntu-latest

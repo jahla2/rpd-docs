@@ -3,6 +3,7 @@ package main
 import (
     "context"
     "encoding/json"
+    "errors"
     "log/slog"
     "os"
     "os/signal"
@@ -44,20 +45,29 @@ func main(){
     var sub *nats.Subscription
     for attempt:=0; attempt<20; attempt++ {
         sub,err=js.QueueSubscribe("reconciliation.run","rpd-reconciliation-workers",func(m *nats.Msg){
+            if len(m.Data)==0||len(m.Data)>1<<20 { logger.Warn("invalid reconciliation delivery size"); _=m.Term(); return }
             var message queue.ReconciliationJobMessage
             if decodeErr:=json.Unmarshal(m.Data,&message); decodeErr!=nil {
-                logger.Error("invalid reconciliation message","error",decodeErr)
+                logger.Warn("invalid reconciliation message")
                 _=m.Term()
                 return
             }
             if message.SchemaVersion!="1.0" || message.TenantID=="" || message.RunID=="" {
-                logger.Error("invalid reconciliation contract","run_id",message.RunID)
+                logger.Warn("invalid reconciliation contract")
                 _=m.Term()
                 return
             }
 
             ctx,cancel:=context.WithCancel(context.Background())
             defer cancel()
+
+            authCtx,cancelAuth:=context.WithTimeout(ctx,5*time.Second)
+            authErr:=st.AuthorizeReconciliationDelivery(authCtx,m.Subject,message.TenantID,message.RunID,m.Data)
+            cancelAuth()
+            if authErr!=nil {
+                if errors.Is(authErr,store.ErrReconciliationDelivery) { logger.Warn("reconciliation_delivery_rejected"); _=m.Term() } else { logger.Warn("reconciliation_authorization_unavailable"); _=m.NakWithDelay(5*time.Second) }
+                return
+            }
 
             heartbeatDone:=make(chan struct{})
             go func(){

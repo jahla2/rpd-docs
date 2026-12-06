@@ -20,8 +20,8 @@ func NewSandboxKeyLookup(ctx context.Context,dsn string)(*SandboxKeyLookup,error
             AND NOT EXISTS(SELECT 1 FROM pg_auth_members WHERE member=r.oid)
             AND NOT EXISTS(SELECT 1 FROM pg_class WHERE relowner=r.oid)
             AND has_function_privilege(current_user,'rpd_security.lookup_active_key(text)','EXECUTE')
-            AND NOT has_any_column_privilege(current_user,'public.api_keys','SELECT')
-            AND NOT has_table_privilege(current_user,'public.documents','SELECT')
+            AND NOT has_any_column_privilege(current_user,(SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='api_keys'),'SELECT')
+            AND NOT has_table_privilege(current_user,(SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='documents'),'SELECT')
           FROM pg_roles r WHERE rolname=current_user
         `).Scan(&safe)
         if err!=nil||!safe{return ErrTenantContext};return nil
