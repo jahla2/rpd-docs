@@ -1,0 +1,27 @@
+# H3D — Document Intelligence Engine hero
+Date: 2026-12-06. Owner approved implementation and orange accents. Scope: landing L02 only.
+
+## Concept
+Left: existing headline, description, Try a sample and Explore the API. Right: an original animated engine scene, not a globe, generic stock art or live processing UI. Source card uses the invoice fixture; three output fields use the exact existing string-valued fixture keys and values. Full interactive playground L03 remains unchanged; link from hero. No new claims about supported documents, measured latency, validation success, or live workflows. Fictional illustration label and accessible caption are always present.
+
+## Visual system and timeline
+White surface, pale-blue dot grid, existing #2855D9 brand, translucent blue core layers, orange #F97316 scan beam / energy layer / particles / active timeline. Green check represents illustrative evidence verification only. No brand change or orange status semantics. Five independently depth-transformed slabs with visible top/front/side surfaces, 3D perspective, top chip, central energy plate and restrained pointer parallax. SVG source/JSON panels, orange scan sweep, 12 incoming dots and 12 outgoing squares, moving dashed paths, orbital track and soft floating movement.
+- 0–3s source positioning and scan start.
+- 3–6s scan and extraction particles, source highlights.
+- 6–9s layered separation, evidence phase, outgoing structured particles.
+- 9–12s output highlight and return to start; fading particles reset while invisible.
+All CSS timelines repeat at 12s; timings are decorative, not actual OCR latency.
+
+## Engineering choice
+Prototype with native CSS preserve-3d/perspective, SVG and CSS keyframes, rather than adding Motion/Three.js now. Actual 3D-transformed DOM slabs plus vector illustrations; not a WebGL mesh/particle simulation. Avoid dependency/lockfile changes, shader competition, additional downloads or requestAnimationFrame loops. Keep prior cloud and flat hero components in source as alternatives, not mounted. CSS supports fallback isometric core if CSS 3D/container units unavailable; static scene without JS, observer or reduced-motion. Shared footer motion preference, OS reduced motion, hidden tab and intersection visibility suspend/cancel motion. No hover-only essential interactions. Pointer movement only updates bounded CSS variables. Keep normal anchor and focus behavior.
+
+## Tasks
+- [ ] H3D-01 storyboard and scope review (source docs created).
+- [ ] H3D-02 layered 3D scene and static fallback (source implemented).
+- [ ] H3D-03 synthetic source card and orange scan (source implemented).
+- [ ] H3D-04 particle flow and layer motion (source implemented).
+- [ ] H3D-05 structured output and evidence illustration (source implemented).
+- [ ] H3D-06 looping timeline, pointer behavior and motion preference (source implemented).
+- [ ] H3D-07 mobile, performance, reduced motion and accessibility verification.
+- [ ] H3D-08 integration CI, owner visual approval and release gates.
+0/8 formally accepted; original 37/50 and other checklists unchanged. Tests added for loop, orange particles, no WebGL/observer fallback, offscreen and footer/OS motion, all seven viewport widths, fixture accuracy and independent playground, and screenshots at scan/layers/output stages. Actual rendered review, 200% zoom, keyboard/screen-reader and GPU/CPU measurement pending; do not claim production acceptance.

@@ -1,0 +1,77 @@
+/* RPD Docs original 3D hero scene. Orange is a decorative extraction accent, not an error state. */
+.hero-engine-first.hero-product-first{background:radial-gradient(ellipse at 80% 40%,#EEF4FF 0%,#F8FAFF 39%,#FFFFFF 82%)}
+.hero-engine{--engine-orange:#F97316;--engine-cycle:12s;position:relative;min-width:0;width:100%;margin:0;display:grid;gap:var(--space-3);padding:var(--space-3);background:#FFFFFF;border:1px solid var(--border);border-radius:18px;box-shadow:0 20px 60px rgb(40 85 217 / 8%);isolation:isolate}
+.engine-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;padding:var(--space-1) var(--space-2)}
+.engine-heading-label{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.engine-heading h2{font-size:15px;letter-spacing:-.015em;line-height:1.4;color:var(--text)}
+.engine-heading-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--engine-orange);box-shadow:0 0 0 4px #FFEDD5}
+.engine-sample-label{font-size:11px;font-weight:600;color:var(--muted)}
+.engine-scene{position:relative;container-type:inline-size;overflow:hidden;aspect-ratio:8/5;border-radius:12px;border:1px solid #E1E9F6;background:#F8FAFF;isolation:isolate}
+.engine-diagram{width:100%;height:100%;position:absolute;inset:0}
+.engine-document,.engine-output{transform-box:fill-box;transform-origin:center}
+.engine-scan,.engine-particle-in,.engine-particle-out{opacity:0}
+.engine-source-highlight,.engine-output-highlight{opacity:.72}
+.engine-camera{position:absolute;left:50%;top:47%;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);perspective:700px;pointer-events:none;display:none}
+.engine-core,.engine-stack,.engine-slab{position:absolute;inset:0;transform-style:preserve-3d}
+.engine-core{transform:rotateX(calc(58deg + var(--engine-py,0deg))) rotateZ(calc(-39deg + var(--engine-px,0deg)));transition:transform 220ms ease-out}
+.engine-stack{transform:translateZ(0)}
+.engine-slab{transform:translateZ(calc(var(--slab-depth)*1cqw))}
+.engine-slab-top,.engine-slab-front,.engine-slab-side{position:absolute;display:block;backface-visibility:visible;border:1px solid #80A7EE}
+.engine-slab-top{inset:0;background:linear-gradient(140deg,#F4F8FFDE,#A5C6FAE0);border-radius:5px;box-shadow:inset 0 0 0 1px #FFFFFFA0}
+.engine-slab-grid{position:absolute;inset:8%;border:1px solid #739CEB80;border-radius:4px;background:linear-gradient(#749FE42C 1px,transparent 1px),linear-gradient(90deg,#749FE42C 1px,transparent 1px);background-size:16% 16%}
+.engine-slab-front{left:0;right:0;top:100%;height:1.05cqw;transform-origin:top center;transform:rotateX(-90deg);background:linear-gradient(90deg,#5485E6,#2861D8)}
+.engine-slab-side{left:100%;top:0;bottom:0;width:1.05cqw;transform-origin:left center;transform:rotateY(90deg);background:#2855BD}
+.engine-slab-2 .engine-slab-top{background:linear-gradient(140deg,#FFEDD5CC,#FDBA7488);border-color:#F59A55}
+.engine-slab-2 .engine-slab-front,.engine-slab-2 .engine-slab-side{background:#F97316;border-color:#D97706}
+.engine-chip{position:absolute;inset:27%;border:1px solid #557FDB;border-radius:5px;background:linear-gradient(140deg,#467FF0,#2149BF);display:grid;place-items:center;color:white;box-shadow:0 0 0 4px #C8DAFB88}
+.engine-chip span{font-size:clamp(8px,3cqw,24px);font-weight:800;letter-spacing:.06em;line-height:1}
+.engine-chip i{position:absolute;top:50%;left:-29%;width:25%;height:1px;background:#2855D9}
+.engine-chip i:nth-of-type(2){left:104%}
+.engine-chip i:nth-of-type(3){left:50%;top:104%;height:25%;width:1px}
+.engine-energy-core{position:absolute;inset:22%;transform:translateZ(1cqw);border:2px solid #FB923C;border-radius:5px;box-shadow:0 0 12px #FB923C90,inset 0 0 12px #FB923C50;opacity:.4;pointer-events:none}
+@supports (transform-style:preserve-3d) and (width:1cqw){.engine-camera{display:block}.engine-flat-core{display:none}}
+.engine-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);padding:0 var(--space-1)}
+.engine-stage{min-width:0;display:grid;gap:var(--space-2)}
+.engine-stage-track{display:block;height:3px;border-radius:4px;background:#CCD9F0}
+.engine-stage-label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:clamp(10px,1.05vw,13px);font-weight:600;white-space:normal}
+.engine-stage-number{font-variant-numeric:tabular-nums;color:var(--primary);font-size:10px}
+.engine-caption{font-size:12px;color:var(--muted);line-height:1.6;padding:0 var(--space-1)}
+.engine-caption strong{color:var(--text)}
+.engine-try-link{font-size:13px;font-weight:650;display:inline-flex;align-items:center;justify-self:start;gap:8px;min-height:var(--target-min);padding-inline:var(--space-1);color:var(--primary)}
+.engine-try-link:hover{text-decoration:underline}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-document{animation:engine-document-drift var(--engine-cycle) ease-in-out infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-scan{animation:engine-scan-pass var(--engine-cycle) linear infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-source-highlight{animation:engine-source-pulse var(--engine-cycle) linear infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-source-highlight-1{animation-delay:.35s}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-source-highlight-2{animation-delay:.7s}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-particle-in{animation:engine-particle-input var(--engine-cycle) linear infinite;animation-delay:var(--particle-delay)}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-particle-out{animation:engine-particle-output var(--engine-cycle) linear infinite;animation-delay:var(--particle-delay)}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-flow-in,.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-flow-out{animation:engine-flow var(--engine-cycle) linear infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-stack{animation:engine-core-float var(--engine-cycle) ease-in-out infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-slab{animation:engine-slab-separate var(--engine-cycle) ease-in-out infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-energy-core{animation:engine-energy var(--engine-cycle) ease-in-out infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-orbit-dashes{animation:engine-orbit var(--engine-cycle) linear infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-output-highlight{animation:engine-output-pulse var(--engine-cycle) linear infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-output-highlight-1{animation-delay:.28s}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-output-highlight-2{animation-delay:.56s}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-output{animation:engine-result var(--engine-cycle) ease-in-out infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-result-indicator{animation:engine-check var(--engine-cycle) linear infinite}
+.hero-engine:is([data-motion=running],[data-motion=paused]) .engine-stage-track{animation:engine-stage var(--engine-cycle) linear infinite;animation-delay:var(--stage-delay)}
+.hero-engine[data-motion=paused] *{animation-play-state:paused!important}
+@keyframes engine-document-drift{0%,100%{transform:translate(-3px,0)}17%,37%{transform:translate(6px,-4px)}58%{transform:translate(0,1px)}}
+@keyframes engine-scan-pass{0%,14%{transform:translateY(0);opacity:0}17%{opacity:1}36%{transform:translateY(145px);opacity:1}40%,100%{transform:translateY(145px);opacity:0}}
+@keyframes engine-source-pulse{0%,15%,100%{opacity:.18}24%,39%{opacity:1}49%{opacity:.35}88%{opacity:.18}}
+@keyframes engine-particle-input{0%,27%{opacity:0;transform:translate(0,0)}31%{opacity:1}47%{opacity:1;transform:translate(112px,var(--particle-y))}51%,100%{opacity:0;transform:translate(134px,0)}}
+@keyframes engine-particle-output{0%,53%{opacity:0;transform:translate(0,0)}57%{opacity:1}74%{opacity:1;transform:translate(105px,var(--particle-y))}79%,100%{opacity:0;transform:translate(120px,0)}}
+@keyframes engine-flow{to{stroke-dashoffset:-180}}
+@keyframes engine-core-float{0%,100%{transform:translateZ(0)}46%,63%{transform:translateZ(1.6cqw)}}
+@keyframes engine-slab-separate{0%,100%{transform:translateZ(calc(var(--slab-depth)*1cqw))}40%,63%{transform:translateZ(calc(var(--slab-depth)*1.55cqw))}}
+@keyframes engine-energy{0%,100%{opacity:.25}40%,64%{opacity:1}80%{opacity:.35}}
+@keyframes engine-orbit{to{stroke-dashoffset:-140}}
+@keyframes engine-output-pulse{0%,55%,100%{opacity:.12}70%,88%{opacity:1}95%{opacity:.25}}
+@keyframes engine-result{0%,100%{transform:translate(0,0)}74%,89%{transform:translate(2px,-3px)}}
+@keyframes engine-check{0%,65%{opacity:.32}77%,94%{opacity:1}100%{opacity:.32}}
+@keyframes engine-stage{0%,20%{background:#F97316}25%,100%{background:#CCD9F0}}
+@media(min-width:768px){.hero-engine{padding:var(--space-4);gap:var(--space-4)}.engine-heading h2{font-size:17px}.engine-caption{font-size:13px}}
+@media(max-width:479px){.hero-engine{padding:10px;border-radius:12px}.engine-stage-label{flex-direction:column;align-items:flex-start;gap:1px}.engine-heading h2{font-size:14px}.engine-heading-dot{width:6px;height:6px}.engine-caption{font-size:12px}.engine-scene{border-radius:8px}}
+@media(prefers-reduced-motion:reduce){.hero-engine *{animation:none!important;transition:none!important}}

@@ -54,25 +54,21 @@ for(const reducedMotion of ['no-preference','reduce'] as const){
 }
 
 for(const width of [320,390,768,1440]){
- test('D2 interactive product-first hero at '+width+'px',async({page},info)=>{
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.setViewportSize({width,height:900});const requests:string[]=[];page.on('request',r=>requests.push(r.url()));await page.goto('/');
-  const hero=page.locator('[data-section="L02"]');const preview=hero.getByRole('region',{name:'Interactive invoice preview'});
-  await expect(hero.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');
-  await expect(preview).toBeVisible();await expect(preview).toContainText('Fictional sample · No live processing');
-  await expect(hero.locator('.fake-lines')).toHaveCount(0);await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible();
-  const invoice=preview.getByRole('button',{name:/Invoice number\s*INV-001\s*Page 1/});
-  await invoice.focus();await page.keyboard.press('Enter');await expect(invoice).toHaveAttribute('aria-pressed','true');await expect(invoice).toBeFocused();
-  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible();await expect(preview.getByRole('status')).toContainText('Invoice number');
-  const sample=page.locator('#playground');await expect(sample.getByRole('img',{name:'Synthetic Invoice with highlighted Supplier'})).toBeVisible();
+ test('H3D hero preserves playground and CTA at '+width+'px',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width,height:900});const requests:string[]=[];page.on('request',r=>requests.push(r.url()));await page.goto('/');
+  const hero=page.locator('[data-section="L02"]'),engine=hero.locator('.hero-engine'),sample=page.locator('#playground');
+  await expect(hero.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');await expect(engine).toBeVisible();await expect(engine.getByRole('heading',{name:'Document intelligence engine'})).toBeVisible();
+  await expect(engine).toContainText('No live processing or measured runtime.');await expect(engine.locator('.engine-scene')).toHaveAttribute('aria-hidden','true');
+  await expect(engine.locator('.engine-slab')).toHaveCount(5);await expect(engine.locator('.engine-particle-in')).toHaveCount(12);await expect(engine.locator('.engine-particle-out')).toHaveCount(12);
+  await expect(engine.locator('.engine-output')).toContainText('"invoice_number":');await expect(engine.locator('.engine-output')).toContainText('"1250.00"');
   const primary=hero.getByRole('link',{name:'Try a sample',exact:true});const secondary=hero.getByRole('link',{name:'Explore the API',exact:true});
   await expect(primary).toHaveClass(/button-primary/);await expect(secondary).not.toHaveClass(/button-primary/);await expect(secondary).toHaveAttribute('href','#developers');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  const grid=preview.locator('.hero-product-grid');expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(width>=768?2:1);
-  if(width===390||width===1440){await hero.screenshot({path:info.outputPath('d2-hero-'+width+'.png')});await preview.screenshot({path:info.outputPath('d2-product-preview-'+width+'.png')});}
+  if(width===390||width===1440)await engine.screenshot({path:info.outputPath('h3d-static-'+width+'.png')});
   await primary.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/#playground$/);await expect(sample.getByLabel('Sample document')).toBeVisible();
-  await sample.getByLabel('Sample document').selectOption('statement');await sample.getByRole('button',{name:/Closing balance/}).click();
-  await expect(sample.getByRole('img',{name:/highlighted Closing balance/})).toBeVisible();await expect(invoice).toHaveAttribute('aria-pressed','true');
+  await sample.getByLabel('Sample document').selectOption('statement');await sample.getByRole('button',{name:/Closing balance/}).focus();await page.keyboard.press('Enter');
+  await expect(sample.getByRole('img',{name:/highlighted Closing balance/})).toBeVisible();await expect(sample.getByRole('button',{name:/Closing balance/})).toHaveAttribute('aria-pressed','true');
+  await expect(engine.locator('.engine-output')).toContainText('"INV-001"');
   const origin=new URL(page.url()).origin;expect(requests.filter(url=>{const u=new URL(url);return /^https?:$/.test(u.protocol)&&(u.origin!==origin||u.pathname.startsWith('/api/'))})).toEqual([]);
  });
 }
@@ -102,96 +98,63 @@ test('D5 clipboard pending prevents duplicate writes and stale feedback',async({
  await copy.click();await expect(pending).toBeDisabled();expect(await count()).toBe(2);await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(playground.locator('[role=status]')).toHaveText('Sample JSON copied.');await expect(copy).toBeEnabled();
 });
 
-test('hero animation loops without playback buttons and supports manual selection',async({page},info)=>{
- await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
- const preview=page.getByRole('region',{name:'Interactive invoice preview'});
- await preview.scrollIntoViewIfNeeded();
- await expect(preview).toHaveAttribute('data-demo-mode','playing');
- await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible();
- await expect(preview.locator('.hero-scan-line')).toHaveCount(1);
- await expect(preview.getByText('Page 1 of 1',{exact:true})).toHaveCount(0);await expect(preview.getByText('Replay demo',{exact:true})).toHaveCount(0);
- await expect(page.locator('[data-section="L02"]').getByRole('button',{name:/pause|resume|replay|play animation/i})).toHaveCount(0);
- await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Currency'})).toBeVisible({timeout:6000});
- await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible({timeout:6000});
- await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible({timeout:6000});
- await expect(preview).toHaveAttribute('data-demo-mode','playing');
- await preview.screenshot({path:info.outputPath('hero-walkthrough-loop.png')});
- await preview.getByRole('button',{name:/Invoice number.*INV-001/}).click();
- await expect(preview).toHaveAttribute('data-demo-mode','manual');await expect(preview.getByRole('status')).toContainText('Invoice number');
- await page.locator('[data-section="L02"]').getByRole('link',{name:'Try a sample',exact:true}).focus();
- await expect(preview).toHaveAttribute('data-demo-mode','playing');
+test('H3D continuous timeline, orange particles and offscreen suspension',async({page},info)=>{
+ await page.setViewportSize({width:1440,height:900});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ const hero=page.locator('[data-section="L02"]'),engine=hero.locator('.hero-engine');await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');
+ const slab=engine.locator('.engine-slab').first(),scan=engine.locator('.engine-scan');
+ await expect(slab).toHaveCSS('animation-iteration-count','infinite');await expect(scan).toHaveCSS('animation-duration','12s');
+ await expect(engine.locator('.engine-particle-in').first()).toHaveAttribute('fill','#F97316');
+ await expect(engine.locator('.engine-particle-out').first()).toHaveCSS('animation-iteration-count','infinite');
+ await expect(hero.locator('.hero-cloud-layer,canvas')).toHaveCount(0);
+ await expect.poll(()=>scan.evaluate(el=>Number(el.getAnimations()[0]?.currentTime??0))).toBeGreaterThan(0);
+ // Seek decorative CSS timelines to representative stages without adding a test-only production clock.
+ for(const [ms,name] of [[3000,'scan'],[5800,'layers'],[9000,'output']] as const){
+  await engine.evaluate((el,time)=>{for(const animation of el.getAnimations({subtree:true})){animation.pause();animation.currentTime=time}},ms);
+  await engine.screenshot({path:info.outputPath('h3d-'+name+'.png')});
+ }
+ await engine.evaluate(el=>{for(const animation of el.getAnimations({subtree:true})){animation.currentTime=12100;animation.play()}});
+ expect(await scan.evaluate(el=>Number(el.getAnimations()[0]?.effect?.getComputedTiming().currentIteration))).toBeGreaterThanOrEqual(1);
+ await page.locator('footer').scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','paused');await expect(scan).toHaveCSS('animation-play-state','paused');
+ await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');await expect(scan).toHaveCSS('animation-play-state','running');
 });
-test('hero animation reduced motion and mobile manual interaction',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
- const preview=page.getByRole('region',{name:'Interactive invoice preview'});await preview.scrollIntoViewIfNeeded();
- await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);
- await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible();
- const currency=preview.getByRole('button',{name:/Currency.*USD/});await currency.focus();await page.keyboard.press('Enter');
- await expect(currency).toHaveAttribute('aria-pressed','true');await expect(currency).toBeFocused();await expect(preview.getByRole('status')).toContainText('Currency');
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-});
-
-test('hero cloud background is isolated and has a WebGL fallback',async({page},info)=>{
- await page.addInitScript(()=>{
-  const original=HTMLCanvasElement.prototype.getContext;
-  Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{configurable:true,value:function(this:HTMLCanvasElement,type:string,...args:unknown[]){return type==='webgl'?null:Reflect.apply(original,this,[type,...args])}});
- });
- await page.setViewportSize({width:1440,height:900});await page.goto('/');
- const hero=page.locator('[data-section="L02"]'),cloud=hero.locator('.hero-cloud-canvas');
- await expect(cloud).toHaveCount(1);await expect(page.locator('.hero-cloud-canvas')).toHaveCount(1);
- await expect(cloud).toHaveAttribute('aria-hidden','true');await expect(cloud).toHaveAttribute('data-cloud-state','fallback');
- await expect(hero.getByRole('button',{name:'Pause cloud background'})).toHaveCount(0);
- await expect(hero.getByRole('heading',{level:1})).toBeVisible();await expect(hero.getByRole('region',{name:'Interactive invoice preview'})).toBeVisible();
- expect(await hero.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
- await hero.screenshot({path:info.outputPath('hero-cloud-fallback.png')});
- await hero.getByRole('link',{name:'Try a sample',exact:true}).click();await expect(page).toHaveURL(/#playground$/);
- await page.goto('/pricing');await expect(page.locator('.hero-cloud-layer')).toHaveCount(0);
-});
-test('hero cloud respects reduced motion and retains foreground controls',async({page})=>{
+test('H3D system and footer reduced motion keep static scene and playground usable',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/');
- const hero=page.locator('[data-section="L02"]');await expect(hero.locator('.hero-cloud-canvas')).toBeHidden();await expect(hero.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');
- await expect(hero.getByRole('button',{name:'Pause cloud background'})).toHaveCount(0);
- const field=hero.getByRole('button',{name:/Currency.*USD/});await field.click();await expect(field).toHaveAttribute('aria-pressed','true');
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const engine=page.locator('.hero-engine'),scan=engine.locator('.engine-scan'),preference=page.locator('footer').getByRole('button',{name:'Reduce motion',exact:true});
+ await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');await expect(scan).toHaveCSS('opacity','0');
+ await expect(engine.locator('.engine-output')).toContainText('"USD"');await expect(engine.locator('.engine-output')).toContainText('"1250.00"');
+ await engine.getByRole('link',{name:'Inspect the interactive sample'}).click();await expect(page).toHaveURL(/#playground$/);
+ await page.locator('#playground').getByRole('button',{name:/Currency/}).click();await expect(page.locator('#playground').getByRole('img',{name:/highlighted Currency/})).toBeVisible();
+ await page.emulateMedia({reducedMotion:'no-preference'});await preference.click();await expect(preference).toHaveAttribute('aria-pressed','true');await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','static');await expect(scan).toHaveCSS('animation-name','none');
+ await preference.click();await engine.scrollIntoViewIfNeeded();await expect(engine).toHaveAttribute('data-motion','running');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
-
+test('H3D no observer support uses static diagram without network or WebGL',async({page})=>{
+ await page.addInitScript(()=>{Object.defineProperty(window,'IntersectionObserver',{configurable:true,value:undefined})});
+ await page.goto('/');const engine=page.locator('.hero-engine');await expect(engine).toHaveAttribute('data-motion','static');await expect(engine.locator('.engine-output')).toContainText('"INV-001"');await expect(engine.locator('.engine-scan')).toHaveCSS('animation-name','none');
+ await page.goto('/pricing');await expect(page.locator('.hero-engine')).toHaveCount(0);
+});
 for(const width of [320,375,390,768,1024,1440,1920]){
- test('split hero responsive composition at '+width+'px',async({page},info)=>{
+ test('split H3D hero responsive composition at '+width+'px',async({page},info)=>{
   await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
-  const hero=page.locator('[data-section="L02"]'),copy=hero.locator('.hero-copy'),preview=hero.getByRole('region',{name:'Interactive invoice preview'});
-  await expect(copy.getByRole('heading',{level:1})).toBeVisible();await expect(preview).toBeVisible();
-  const left=await copy.boundingBox(),right=await preview.boundingBox();expect(left&&right).toBeTruthy();
+  const hero=page.locator('[data-section="L02"]'),copy=hero.locator('.hero-copy'),engine=hero.locator('.hero-engine');
+  await expect(copy.getByRole('heading',{level:1})).toBeVisible();await expect(engine).toBeVisible();
+  const left=await copy.boundingBox(),right=await engine.boundingBox();expect(left&&right).toBeTruthy();
   if(width>=1024){expect(right!.x).toBeGreaterThanOrEqual(left!.x+left!.width);expect(Math.abs((left!.y+left!.height/2)-(right!.y+right!.height/2))).toBeLessThan(3);await expect(copy).toHaveCSS('text-align','left');expect(right!.width).toBeGreaterThan(left!.width)}
   else{expect(right!.y).toBeGreaterThanOrEqual(left!.y+left!.height);await expect(copy).toHaveCSS('text-align','center')}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await expect(hero.locator('.hero-cloud-layer')).toHaveCount(1);
-  await expect(preview.getByText('Fictional sample · No live processing',{exact:true})).toBeVisible();
-  const currency=preview.getByRole('button',{name:/Currency.*USD/});await currency.focus();await page.keyboard.press('Enter');await expect(currency).toHaveAttribute('aria-pressed','true');
-  if([390,1024,1440,1920].includes(width))await hero.screenshot({path:info.outputPath('split-hero-'+width+'.png')});
+  await expect(engine.locator('.engine-scene')).toHaveCSS('overflow','hidden');await expect(engine.locator('.engine-timeline>div')).toHaveCount(4);await expect(engine).toContainText('No live processing');
+  if([390,1024,1440,1920].includes(width))await hero.screenshot({path:info.outputPath('split-h3d-'+width+'.png')});
  });
 }
-
 test('landing positions document intelligence broadly without expanding supported coverage',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  const hero=page.locator('[data-section="L02"]');
  await expect(hero.getByRole('heading',{level:1})).toHaveText('Turn complex documents into reliable data.');
  await expect(hero.locator('.hero-copy>p')).toContainText('planned workflow automation');
- await expect(hero.getByRole('region',{name:'Interactive invoice preview'})).toContainText('Fictional sample · No live processing');
+ await expect(hero.locator('.hero-engine')).toContainText('No live processing or measured runtime.');
  const coverage=page.locator('#document-types');await expect(coverage).toContainText('The current backend MVP covers invoices, supplier statements and bank statements.');await expect(coverage).toContainText('Additional document types are planned.');await expect(coverage).toContainText('Planned expansion');
  await expect(page.locator('#features').getByRole('heading',{name:'Document intelligence capabilities'})).toBeVisible();
  await expect(page.locator('#finance')).toContainText('Industry solution · Finance');
- await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',/evidence-first document intelligence platform/);
- await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
-});
-
-test('footer motion preference controls both hero loops without visible playback buttons',async({page})=>{
- await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
- const hero=page.locator('[data-section="L02"]'),preview=hero.getByRole('region',{name:'Interactive invoice preview'}),preference=page.locator('footer').getByRole('button',{name:'Reduce motion',exact:true});
- await preview.scrollIntoViewIfNeeded();await expect(preview).toHaveAttribute('data-demo-mode','playing');
- await expect(hero.getByRole('button',{name:/pause|resume|replay|play animation/i})).toHaveCount(0);
- await preference.click();await expect(preference).toHaveAttribute('aria-pressed','true');await preview.scrollIntoViewIfNeeded();
- await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);await expect(hero.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');
- await preference.click();await expect(preference).toHaveAttribute('aria-pressed','false');await preview.scrollIntoViewIfNeeded();await expect(preview).toHaveAttribute('data-demo-mode','playing');
+ await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',/evidence-first document intelligence platform/);await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
 });
 
 for(const width of [390,1440]){
