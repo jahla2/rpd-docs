@@ -32,6 +32,6 @@ export function AccountPage({mode}:{mode:Mode}){
     </nav>
    </section>
   </main>
-  <footer className="account-footer"><span>RPD Docs</span><nav aria-label="Legal navigation"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav></footer>
+  <footer className="account-footer"><span>RPD Docs</span><nav aria-label="Legal navigation"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><label className="account-motion-preference"><input id="account-reduce-motion" type="checkbox"/>Reduce motion</label></nav></footer>
  </div>
 }

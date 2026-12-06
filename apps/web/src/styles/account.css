@@ -3,10 +3,10 @@
 .account-portal-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,#edf3ff 0%,#f8faff 40%,#ffffff 76%);opacity:1}
 .account-portal-rings{position:absolute;width:max(100%,920px);height:auto;max-width:none;left:50%;top:50%;transform:translate(calc(-50% + var(--portal-x,0px)),calc(-50% + var(--portal-y,0px)));fill:none}
 .account-ring-base{stroke:#d9e3f3;stroke-width:1.6;opacity:.85}
-.account-ring-arc{stroke-width:2.2;stroke-linecap:round;transform-origin:1000px 1000px;opacity:.7;animation:account-ring-enter 1.4s ease-out backwards}
-.account-portal-wave{stroke:#a6bdf4;stroke-width:2;transform-origin:1000px 1000px;opacity:0;animation:account-wave 2.6s ease-out 1 both}
-@keyframes account-ring-enter{from{opacity:0;rotate:-35deg}to{opacity:.7;rotate:0deg}}
-@keyframes account-wave{from{opacity:.4;transform:scale(1)}to{opacity:0;transform:scale(3.3)}}
+.account-ring-arc{stroke-width:2.2;stroke-linecap:round;transform-origin:1000px 1000px;opacity:.7;animation:account-ring-orbit var(--orbit-duration,38s) linear infinite}
+.account-portal-wave{stroke:#a6bdf4;stroke-width:2;transform-origin:1000px 1000px;opacity:0;animation:account-wave 7s ease-out infinite}
+@keyframes account-ring-orbit{from{rotate:0deg}to{rotate:360deg}}
+@keyframes account-wave{0%{opacity:0;transform:scale(1)}10%{opacity:.35}70%,100%{opacity:0;transform:scale(3.3)}}
 @keyframes account-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .account-header,.account-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-4) clamp(16px,4vw,56px)}
 .account-shell .brand,.account-shell .brand:hover{color:var(--text)}
@@ -36,3 +36,10 @@
 .account-footer nav a{display:inline-flex;align-items:center;min-height:var(--target-min)}
 .account-shell :focus-visible{outline-color:var(--primary)}
 @media(prefers-reduced-motion:reduce){.account-card,.account-ring-arc,.account-portal-wave{animation:none!important}.account-portal-wave{display:none}.account-portal-rings{transform:translate(-50%,-50%)}}
+
+/* Continuous decorative orbit, with an independent footer motion preference. */
+.account-portal[data-tab-hidden=true] .account-ring-arc,.account-portal[data-tab-hidden=true] .account-portal-wave{animation-play-state:paused}
+.account-shell:has(#account-reduce-motion:checked) .account-ring-arc,.account-shell:has(#account-reduce-motion:checked) .account-portal-wave,.account-shell:has(#account-reduce-motion:checked) .account-card{animation:none!important}
+.account-shell:has(#account-reduce-motion:checked) .account-portal-wave{display:none}
+.account-motion-preference{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--target-min);cursor:pointer}
+.account-motion-preference input{accent-color:var(--primary);width:16px;height:16px;flex:none;margin:0}
