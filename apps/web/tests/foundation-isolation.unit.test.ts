@@ -29,6 +29,6 @@ describe('foundation isolation',()=>{
   assert.ok(isImplementedPublicPath('/solutions/logistics'));
   assert.equal(isMarketingPlaceholderPath('/solutions/logistics'),false);
   for(const path of Object.keys(previewRoutes))assert.equal(isMarketingPlaceholderPath(path),!isAuthPreviewPath(path)&&!isImplementedPublicPath(path),path);
-  for(const path of ['/app','/app/documents','/dev/components','/dev/recovery'])assert.equal(isPreviewPath(path),false);
+  for(const path of ['/app','/app/documents','/admin','/admin/tenants','/dev/components','/dev/recovery'])assert.equal(isPreviewPath(path),false);
  });
 });

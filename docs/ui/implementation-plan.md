@@ -1,5 +1,8 @@
 # UI-first implementation plan — authoritative checklist
 
+## Separate platform administration — 2026-12-06
+Owner authorized initial UI design and development-only /admin scope. See [portal design](admin-portal.md) and [SA-01–10 checklist](admin-portal-checklist.md). Ten synthetic screens, separate shell and route registry, no live backend/auth or privileged actions. Original 37/50, UI 37/42, DF 0/20 verified and SEC 0/18 fully verified remain separate. D6 manual acceptance remains open; admin CI/manual review pending. Live integration requires U5/SEC gates and separate authorization.
+
 ## Frontend refinement — 2026-12-04
 Owner requested a task list adapting 20 design principles to the existing application. See [source audit](frontend-refinement-audit.md) and [DF-01–DF-20 checklist](frontend-refinement-checklist.md). Prioritize shared system consistency, product-first hero, clear copy/CTA, restrained visuals, aligned data and meaningful accessible feedback. Separate tracker 0/20 verified; no change to official 37/50 or security 0/18. Map work to U0.04/U1.17/U2.08/U3.03/U4.10; manual approval still required. No visual code changes, dependencies, backend integration or deployment in this documentation commit.
 

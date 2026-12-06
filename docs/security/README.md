@@ -22,3 +22,6 @@ U0–U4: planning and fixture-only UI acceptance; no live credential/data collec
 
 ## Governance
 Proposed responsible roles: engineering lead (technical controls), infrastructure operator (runtime evidence), privacy lead and qualified legal counsel (applicability and agreements), owner (risk and release approval). Named owners are not assigned yet. Track SEC tasks separately: 0/18 fully verified at creation; existing partial implementations are retained. Do not mark tasks complete on documentation or UI alone. Record commit, CI/run, test outcomes, environment, reviewer, residual risk and follow-up. No security certification or immunity from liability is asserted.
+
+## Platform administration
+The separate [admin portal](../ui/admin-portal.md) is a development-only synthetic preview. Future workforce identity, distinct platform roles, scoped metadata access, audited operations and negative authorization tests are required before any live admin route. No security task is closed by the UI.

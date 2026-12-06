@@ -30,3 +30,11 @@ test('production recovery probe unavailable and auth reload preserves preview',a
  await page.goto('/login');await page.reload();await expect(page.getByRole('heading',{level:1})).toHaveText('Sign in');
  await page.getByRole('link',{name:'Back to home',exact:true}).click();await expect(page).toHaveURL('/');
 });
+
+test('all platform admin routes remain unavailable in production',async({page})=>{
+ for(const path of ['/admin','/admin/tenants','/admin/users','/admin/jobs','/admin/health','/admin/models','/admin/billing','/admin/security','/admin/audit','/admin/settings','/admin/unknown']){
+  expect((await page.goto(path))?.status(),path).toBe(404);
+  await expect(page.getByRole('heading',{name:'Page not found'})).toBeVisible();
+  await expect(page.locator('.admin-shell')).toHaveCount(0);
+ }
+});
