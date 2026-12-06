@@ -1,0 +1,45 @@
+name: Local identity smoke
+on:
+  pull_request:
+    paths:
+      - 'infrastructure/identity/**'
+      - 'scripts/identity/**'
+      - '.github/workflows/identity-local.yml'
+  push:
+    branches: [feat/mvp-foundation, main]
+    paths:
+      - 'infrastructure/identity/**'
+      - 'scripts/identity/**'
+      - '.github/workflows/identity-local.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Generate disposable local credentials
+        run: python3 scripts/identity/init_local.py
+      - name: Check isolated configuration
+        run: python3 scripts/identity/smoke_local.py --config-only
+      - name: Start isolated identity stack
+        run: docker compose --env-file .env.identity -f infrastructure/identity/keycloak/compose.yaml up -d
+      - name: Verify identity discovery, policies and database role
+        run: python3 scripts/identity/smoke_local.py
+      - name: Verify persisted configuration after restart
+        run: |
+          docker compose --env-file .env.identity -f infrastructure/identity/keycloak/compose.yaml restart keycloak
+          python3 scripts/identity/smoke_local.py
+      - name: Stop disposable identity stack
+        if: always()
+        run: |
+          if test -f .env.identity; then
+            docker compose --env-file .env.identity -f infrastructure/identity/keycloak/compose.yaml down -v --remove-orphans
+            rm -f .env.identity
+          fi

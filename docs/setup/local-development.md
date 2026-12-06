@@ -772,3 +772,6 @@ After every significant infrastructure change:
 ```
 
 If all checks pass, the current local MVP runtime is healthy.
+
+## Optional local identity stack (IAM-02)
+See [Keycloak local setup](../security/keycloak-local-setup.md). Separate Compose project and DB, loopback port 8180, generated local credentials. No effect on default OCR stack; no live login integration yet.

@@ -136,3 +136,6 @@ docs/security/
 ```
 
 Reconcile against actual repository packages rather than create duplicate layers. No schema or infrastructure changes in this document. See [RBAC and tenant policy](iam-rbac-policy.md) and [delivery checklist](iam-implementation-plan.md).
+
+## 2026-12-06 IAM-02 local identity delivery
+Owner authorized isolated Keycloak infrastructure. [Local setup](keycloak-local-setup.md) documents pinned AMD64 Keycloak 26.8.2-3 and PostgreSQL 16.16, independent Compose/network/volume, least-privilege identity database role, generated ignored credentials, two confidential realms and exact callback/audience/PKCE configuration. Workforce OTP enrollment configured, no live user login or MFA assurance yet. CI smoke checks resolved config, discovery, actual policy and restart persistence; pending verification. Earlier auth CI 47616200611 failed because field-definition test referenced removed helper; fdc038d corrected test to actual method/path semantics and added unsupported-method rejection, no policy weakened. IAM-02 remains partial; IAM 0/28, SEC 0/18 and UI 37/50 remain unchanged until evidence and approvals. Existing OCR Compose and API auth mode unchanged. No production exposure or live credentials.
