@@ -106,10 +106,8 @@
 @media(max-width:639px){.card.card-plain{padding-block:var(--space-3)}.card.card-plain+.card.card-plain{border-top:1px solid var(--border)}}
 
 /* Looping hero evidence walkthrough. All values remain visible and selectable. */
-.hero-demo-controls{display:flex;align-items:center;gap:var(--space-3);min-width:0}
-.hero-demo-control.button{flex:none;width:var(--target-min);min-height:var(--target-min);padding:8px;border-color:var(--muted)}
 .hero-scan-line{opacity:0;pointer-events:none}
-.hero-demo-progress{display:grid;flex:1;gap:var(--space-2);min-width:0}
+.hero-demo-progress{display:grid;width:100%;gap:var(--space-2);min-width:0}
 .hero-demo-progress-label{display:flex;justify-content:space-between;gap:var(--space-2);color:var(--muted);font-size:12px;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}
 .hero-demo-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1)}
 .hero-demo-steps span{height:4px;border-radius:3px;background:var(--border);transition:background-color var(--motion-normal) ease}
@@ -124,9 +122,9 @@
 .hero-cloud-canvas{opacity:.8}
 .hero-cloud-canvas[data-cloud-state=fallback]{visibility:hidden}
 .hero-cloud-scrim{background:linear-gradient(180deg,rgb(246 248 252 / 52%) 0%,rgb(246 248 252 / 15%) 46%,var(--background) 100%)}
-.hero-cloud-control.button{position:absolute;right:16px;bottom:2px;pointer-events:auto;min-width:var(--target-min);min-height:var(--target-min);padding:8px;border-color:var(--muted)}
-.hero-cloud-canvas[data-cloud-state=fallback]~.hero-cloud-control{display:none}
-@media(prefers-reduced-motion:reduce){.hero-cloud-canvas,.hero-cloud-control.button{display:none}}
+@media(prefers-reduced-motion:reduce){.hero-cloud-canvas{display:none}}
+.footer-motion-preference{border:0;background:transparent;color:inherit;font:inherit;min-height:var(--target-min);padding:0;text-decoration:underline;text-underline-offset:3px}
+.footer-motion-preference[aria-pressed=true]{font-weight:700}
 
 /* Split hero: reference-inspired editorial copy at left, working product at right. */
 .hero-product-first .hero-product-layout{width:min(100%,1520px);padding-inline:clamp(16px,4vw,64px)}

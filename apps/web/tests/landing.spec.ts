@@ -102,7 +102,7 @@ test('D5 clipboard pending prevents duplicate writes and stale feedback',async({
  await copy.click();await expect(pending).toBeDisabled();expect(await count()).toBe(2);await page.evaluate(()=> (window as unknown as {__copyProbe:{resolve:()=>void}}).__copyProbe.resolve());await expect(playground.locator('[role=status]')).toHaveText('Sample JSON copied.');await expect(copy).toBeEnabled();
 });
 
-test('hero animation loops, pauses, resumes and supports manual selection',async({page},info)=>{
+test('hero animation loops without playback buttons and supports manual selection',async({page},info)=>{
  await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
  const preview=page.getByRole('region',{name:'Interactive invoice preview'});
  await preview.scrollIntoViewIfNeeded();
@@ -110,9 +110,7 @@ test('hero animation loops, pauses, resumes and supports manual selection',async
  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible();
  await expect(preview.locator('.hero-scan-line')).toHaveCount(1);
  await expect(preview.getByText('Page 1 of 1',{exact:true})).toHaveCount(0);await expect(preview.getByText('Replay demo',{exact:true})).toHaveCount(0);
- await preview.getByRole('button',{name:'Pause animation',exact:true}).click();
- await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);
- await preview.getByRole('button',{name:'Resume animation',exact:true}).click();
+ await expect(page.locator('[data-section="L02"]').getByRole('button',{name:/pause|resume|replay|play animation/i})).toHaveCount(0);
  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Currency'})).toBeVisible({timeout:6000});
  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Total'})).toBeVisible({timeout:6000});
  await expect(preview.getByRole('img',{name:'Synthetic Invoice with highlighted Invoice number'})).toBeVisible({timeout:6000});
@@ -120,7 +118,8 @@ test('hero animation loops, pauses, resumes and supports manual selection',async
  await preview.screenshot({path:info.outputPath('hero-walkthrough-loop.png')});
  await preview.getByRole('button',{name:/Invoice number.*INV-001/}).click();
  await expect(preview).toHaveAttribute('data-demo-mode','manual');await expect(preview.getByRole('status')).toContainText('Invoice number');
- await expect(preview.getByRole('button',{name:'Resume animation',exact:true})).toBeVisible();
+ await page.locator('[data-section="L02"]').getByRole('link',{name:'Try a sample',exact:true}).focus();
+ await expect(preview).toHaveAttribute('data-demo-mode','playing');
 });
 test('hero animation reduced motion and mobile manual interaction',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
@@ -183,4 +182,14 @@ test('landing positions document intelligence broadly without expanding supporte
  await expect(page.locator('#finance')).toContainText('Industry solution · Finance');
  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',/evidence-first document intelligence platform/);
  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
+});
+
+test('footer motion preference controls both hero loops without visible playback buttons',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ const hero=page.locator('[data-section="L02"]'),preview=hero.getByRole('region',{name:'Interactive invoice preview'}),preference=page.locator('footer').getByRole('button',{name:'Reduce motion',exact:true});
+ await preview.scrollIntoViewIfNeeded();await expect(preview).toHaveAttribute('data-demo-mode','playing');
+ await expect(hero.getByRole('button',{name:/pause|resume|replay|play animation/i})).toHaveCount(0);
+ await preference.click();await expect(preference).toHaveAttribute('aria-pressed','true');await preview.scrollIntoViewIfNeeded();
+ await expect(preview).toHaveAttribute('data-demo-mode','paused');await expect(preview.locator('.hero-scan-line')).toHaveCount(0);await expect(hero.locator('.hero-cloud-canvas')).toHaveAttribute('data-cloud-state','fallback');
+ await preference.click();await expect(preference).toHaveAttribute('aria-pressed','false');await preview.scrollIntoViewIfNeeded();await expect(preview).toHaveAttribute('data-demo-mode','playing');
 });

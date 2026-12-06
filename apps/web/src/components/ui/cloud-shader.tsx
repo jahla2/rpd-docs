@@ -1,7 +1,6 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
-import {IconButton} from './controls';
-import {Icon} from './Icon';
+import {useEffect,useRef} from 'react';
+import {useHeroMotionDisabled} from './HeroMotionPreference';
 
 // Adapted from the owner-supplied Aceternity UI cloud shader.
 // Original billow noise, asymmetric cloud envelopes and layered drift retained.
@@ -98,13 +97,12 @@ export type CloudShaderProps={speed?:number;count?:number;cloudColor?:string;sky
 
 export function CloudShader({speed=1.2,count=4,cloudColor='#ffffff',skyTopColor='#c6daf4',skyBottomColor='#f6f8fc'}:CloudShaderProps){
  const canvasRef=useRef<HTMLCanvasElement>(null);
- const controller=useRef<((paused:boolean)=>void)|null>(null);
- const [paused,setPaused]=useState(false);
+ const disabled=useHeroMotionDisabled();
  useEffect(()=>{
   const canvas=canvasRef.current;if(!canvas)return;
   // Reduced motion and software/unsupported WebGL use the CSS fallback.
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-  if(media.matches)return;
+  if(media.matches||disabled)return;
   let gl:WebGLRenderingContext|null;
   try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,failIfMajorPerformanceCaveat:true,powerPreference:'low-power'})}catch{return}
   if(!gl)return;
@@ -124,9 +122,9 @@ export function CloudShader({speed=1.2,count=4,cloudColor='#ffffff',skyTopColor=
   const loc={res:gl.getUniformLocation(program,'u_res'),time:gl.getUniformLocation(program,'u_time'),count:gl.getUniformLocation(program,'u_count'),cloud:gl.getUniformLocation(program,'u_cloud'),top:gl.getUniformLocation(program,'u_skyTop'),bottom:gl.getUniformLocation(program,'u_skyBottom')};
   gl.uniform1f(loc.count,Math.max(1,Math.min(6,count)));
   gl.uniform3f(loc.cloud,...rgb(cloudColor));gl.uniform3f(loc.top,...rgb(skyTopColor));gl.uniform3f(loc.bottom,...rgb(skyBottomColor));
-  let frame=0,elapsed=0,last=0,slowFrames=0,visible=false,userPaused=false,lost=false,disposed=false;
+  let frame=0,elapsed=0,last=0,slowFrames=0,visible=false,lost=false,disposed=false;
   const interval=1000/15;
-  function canRun(){return !disposed&&!lost&&visible&&!userPaused&&!media.matches&&!document.hidden}
+  function canRun(){return !disposed&&!lost&&visible&&!media.matches&&!document.hidden}
   function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0}
   function paint(){if(!gl||lost||disposed)return;gl.uniform1f(loc.time,elapsed*speed);gl.drawArrays(gl.TRIANGLES,0,3);canvas!.dataset.cloudState='ready'}
   function tick(now:number){
@@ -153,10 +151,8 @@ export function CloudShader({speed=1.2,count=4,cloudColor='#ffffff',skyTopColor=
   const observer=new ResizeObserver(resize);observer.observe(canvas);intersection.observe(canvas);
   function motion(){if(media.matches){stop();canvas!.dataset.cloudState='fallback'}else{resize();sync()}}
   function contextLost(){lost=true;stop();canvas!.dataset.cloudState='fallback'}
-  controller.current=value=>{userPaused=value;sync()};
   media.addEventListener('change',motion);document.addEventListener('visibilitychange',sync);canvas.addEventListener('webglcontextlost',contextLost);
-  return ()=>{disposed=true;stop();controller.current=null;observer.disconnect();intersection.disconnect();media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',sync);canvas.removeEventListener('webglcontextlost',contextLost);canvas.dataset.cloudState='fallback';release()};
- },[speed,count,cloudColor,skyTopColor,skyBottomColor]);
- useEffect(()=>{controller.current?.(paused)},[paused,speed,count,cloudColor,skyTopColor,skyBottomColor]);
- return <div className="hero-cloud-layer"><canvas ref={canvasRef} className="hero-cloud-canvas" data-cloud-state="fallback" aria-hidden="true"/><div className="hero-cloud-scrim" aria-hidden="true"/><IconButton label={paused?'Resume cloud background':'Pause cloud background'} variant="secondary" className="hero-cloud-control" onClick={()=>setPaused(p=>!p)}><Icon name={paused?'play':'pause'}/></IconButton></div>;
+  return ()=>{disposed=true;stop();observer.disconnect();intersection.disconnect();media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',sync);canvas.removeEventListener('webglcontextlost',contextLost);canvas.dataset.cloudState='fallback';release()};
+ },[speed,count,cloudColor,skyTopColor,skyBottomColor,disabled]);
+ return <div className="hero-cloud-layer"><canvas ref={canvasRef} className="hero-cloud-canvas" data-cloud-state="fallback" aria-hidden="true"/><div className="hero-cloud-scrim" aria-hidden="true"/></div>;
 }
