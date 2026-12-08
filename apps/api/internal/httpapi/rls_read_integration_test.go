@@ -8,6 +8,7 @@ import(
     "testing"
     "time"
     "github.com/jackc/pgx/v5"
+    "github.com/jackc/pgx/v5/pgxpool"
     "github.com/jahla2/rpd-docs/apps/api/internal/auth"
     "github.com/jahla2/rpd-docs/apps/api/internal/store"
 )
@@ -59,7 +60,8 @@ func TestRLSReadHTTP(t *testing.T){
     exec("UPDATE tenants SET status='SUSPENDED' WHERE id=$1",b)
     check("GET","/api/v1/jobs/"+jb,tokenB,b,401)
     // Confirm phase 2 revoked all document writes and did not grant key lookup to data runtime.
-    data,e:=pgx.Connect(ctx,dsn);if e!=nil{t.Fatal("runtime login unavailable")};defer data.Close(ctx)
+    poolCfg,e:=pgxpool.ParseConfig(dsn);if e!=nil{t.Fatal("invalid runtime pool configuration")}
+    data,e:=pgx.ConnectConfig(ctx,poolCfg.ConnConfig);if e!=nil{t.Fatal("runtime login unavailable")};defer data.Close(ctx)
     for _,q:=range []string{"UPDATE public.documents SET original_filename='invalid'","INSERT INTO public.documents(id) VALUES(gen_random_uuid())","SELECT * FROM rpd_security.lookup_active_key('invalid')"}{
         if _,e=data.Exec(ctx,q);e==nil{t.Fatal("runtime privilege bypass")}
     }
