@@ -16,6 +16,11 @@ describe('local BFF sessions',()=>{
    assert.equal(s.take('customer',id,randomId()),null);
    assert.deepEqual(s.take('customer',id,v.csrf)?.tokens,token);assert.equal(s.take('customer',id,v.csrf),null);
  });
+ it('returns only unexpired server access tokens for the correct realm',()=>{
+   let now=0;const s=new LocalSessions(()=>now),id=s.create('customer','subject',{...token,expires:10},100,200);
+   assert.equal(s.accessToken('customer',id),token.access);assert.equal(s.accessToken('platform',id),null);
+   now=10;assert.equal(s.accessToken('customer',id),null);s.revoke('customer',id);assert.equal(s.accessToken('customer',id),null);
+ });
  it('rotates sessions, enforces idle/absolute expiry and revocation',()=>{
    let now=0;const s=new LocalSessions(()=>now),first=s.create('customer','subject',token,100,200);
    const second=s.create('customer','subject',token,100,200,first);assert.notEqual(first,second);assert.equal(s.view('customer',first),null);

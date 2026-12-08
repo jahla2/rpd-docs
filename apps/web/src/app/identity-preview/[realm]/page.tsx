@@ -16,6 +16,7 @@ export default async function Page({params,searchParams}:{params:Promise<{realm:
     {query.logout==='local'&&<p role="status">Local session ended. Identity provider logout could not be confirmed.</p>}
     {query.expired==='1'&&<p role="status">Session expired. Sign in again.</p>}
     {s?<><p role="status">Signed in to local identity preview.</p>
+      {realm==='customer'&&process.env.RPD_CONNECTED_PREVIEW==='synthetic'&&<p><Link href="/connected-preview">Open connected document preview</Link></p>}
       <form method="post" action={'/auth/refresh/'+realm}><input type="hidden" name="csrf" value={s.csrf}/><button type="submit">Refresh session</button></form>
       <form method="post" action={'/auth/logout/'+realm}><input type="hidden" name="csrf" value={s.csrf}/><button type="submit">Sign out</button></form>
     </>:<form method="post" action={'/auth/start/'+realm}><button type="submit">Sign in with Keycloak</button></form>}

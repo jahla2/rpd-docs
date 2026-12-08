@@ -60,6 +60,12 @@ export class LocalSessions {
     const s=this.sessions.get(digest(id));if(!s||s.realm!==realm)return null;
     return {realm:s.realm,subject:s.subject,csrf:s.csrf,idleUntil:s.idleUntil,absoluteUntil:s.absoluteUntil};
   }
+  // Server-only access for the fixed synthetic backend. No refresh token leaves the store.
+  accessToken(realm: Realm,id: string):string|null {
+    if(!this.view(realm,id))return null;
+    const s=this.sessions.get(digest(id));if(!s)return null;
+    const token=this.open(s);return token.expires>this.now()?token.access:null;
+  }
   // Atomic consume before async refresh/logout; concurrent reuse fails closed.
   take(realm: Realm,id: string,csrf: string) {
     const v=this.view(realm,id);if(!v||!equal(v.csrf,csrf))return null;

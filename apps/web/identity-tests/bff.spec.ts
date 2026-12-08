@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
 const issuer='http://127.0.0.1:8180';
 const app='http://127.0.0.1:3000';
 const env=Object.fromEntries(readFileSync(resolve(process.cwd(),'../../.env.identity'),'utf8').split(/\r?\n/).filter(Boolean).map(line=>line.split('=',2)));
@@ -34,6 +35,23 @@ test('local customer login, CSRF, refresh, realm separation and logout',async({p
    await page.locator('#kc-login').click();
    stage="callback and local session";console.log('BFF test stage: '+stage);
    await expect(page.getByText('Signed in to local identity preview.')).toBeVisible({timeout:30000});
+   if(process.env.RPD_CONNECTED_PREVIEW==='synthetic'){
+     stage='unassigned customer denied';console.log('BFF test stage: '+stage);
+     await page.getByRole('link',{name:'Open connected document preview'}).click();
+     await expect(page.getByText('Access denied: no active membership or document permission.')).toBeVisible();
+     stage='operator seeds synthetic tenant membership';console.log('BFF test stage: '+stage);
+     execFileSync('python3',[resolve(process.cwd(),'../../scripts/identity/connected_preview.py'),'--subject',location.pathname.split('/').pop()!],{stdio:'pipe'});
+     await page.reload();
+     await expect(page.getByText('Connected to Go API and PostgreSQL.')).toBeVisible();
+     await expect(page.getByText('sample-company-a.pdf')).toBeVisible();
+     await expect(page.getByText('sample-company-b.pdf')).toHaveCount(0);
+     await page.getByLabel('Test tenant').selectOption('a1000000-0000-4000-8000-000000000002');
+     await page.getByRole('button',{name:'Load documents'}).click();
+     await expect(page.getByText('Access denied: no active membership or document permission.')).toBeVisible();
+     await expect(page.getByText('sample-company-b.pdf')).toHaveCount(0);
+     expect((await request.get('http://127.0.0.1:8182/api/v1/customer-preview?tenant=a1000000-0000-4000-8000-000000000001')).status()).toBe(401);
+     await page.goto('/identity-preview/customer');
+   }
    stage="secure cookie and browser storage";console.log('BFF test stage: '+stage);
    const old=(await page.context().cookies(app)).find(c=>c.name==='rpd-local-customer-session');
    expect(Boolean(old?.httpOnly&&old.secure&&old.sameSite==='Lax'&&old.value.length===43)).toBe(true);

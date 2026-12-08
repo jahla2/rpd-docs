@@ -5,6 +5,9 @@ on:
       - 'apps/web/**'
       - 'infrastructure/identity/**'
       - 'scripts/identity/**'
+      - 'apps/api/**'
+      - 'database/security/rls/**'
+      - 'database/migrations/**'
       - '.github/workflows/bff-local.yml'
   push:
     branches: [feat/mvp-foundation, main]
@@ -12,6 +15,9 @@ on:
       - 'apps/web/**'
       - 'infrastructure/identity/**'
       - 'scripts/identity/**'
+      - 'apps/api/**'
+      - 'database/security/rls/**'
+      - 'database/migrations/**'
       - '.github/workflows/bff-local.yml'
   workflow_dispatch:
 permissions:
@@ -40,9 +46,38 @@ jobs:
           python3 scripts/identity/init_local.py
           docker compose --env-file .env.identity -f infrastructure/identity/keycloak/compose.yaml up -d
           python3 scripts/identity/smoke_local.py
-      - name: Browser BFF login and security regression
-        working-directory: apps/web
-        run: npx playwright test --config=playwright.identity.config.ts
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - name: Connected preview database and browser integration
+        run: |
+          set -euo pipefail
+          python3 scripts/identity/connected_preview.py
+          set -a
+          source .env.connected-preview
+          set +a
+          echo "::add-mask::$RPD_PREVIEW_OWNER_PASSWORD"
+          echo "::add-mask::$RPD_RLS_RUNTIME_PASSWORD"
+          echo "::add-mask::$RPD_RLS_LOOKUP_PASSWORD"
+          export RPD_CONNECTED_PREVIEW=synthetic APP_ENV=development
+          go build -o /tmp/rpd-customer-preview ./apps/api/cmd/customer-preview
+          /tmp/rpd-customer-preview >/tmp/rpd-customer-preview.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8182/api/v1/customer-preview)" = 401; then break; fi
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8182/api/v1/customer-preview)" = 401
+          cd apps/web
+          npx playwright test --config=playwright.identity.config.ts
+      - name: Stop disposable preview database
+        if: always()
+        run: |
+          if test -f .env.connected-preview; then
+            docker compose --env-file .env.connected-preview -f infrastructure/identity/connected-preview/compose.yaml down -v --remove-orphans
+            rm -f .env.connected-preview
+          fi
       - name: Stop disposable identity services
         if: always()
         run: |
