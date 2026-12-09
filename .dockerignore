@@ -1,0 +1,17 @@
+# Local/private data is not part of the Docker build context.
+.git
+**/.env
+**/.env.*
+!**/.env.example
+.venv
+.venv-test
+real-pdf-fixtures
+smoke_test_new_pdfs.py
+storage
+models/modernbert
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/playwright-report
+**/test-results

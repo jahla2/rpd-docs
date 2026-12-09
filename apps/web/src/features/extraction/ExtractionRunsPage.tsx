@@ -1,0 +1,47 @@
+'use client';
+import Link from 'next/link';
+import {useState} from 'react';
+import {Card,Tag} from '@/components/ui/primitives';
+import {Button,Select,Input} from '@/components/ui/controls';
+import {FormField} from '@/components/ui/FormField';
+import {DataTable,Pagination,type Column} from '@/components/ui/DataTable';
+import {Dialog} from '@/components/ui/Dialog';
+import {StatusBadge,StatePanel,Skeleton} from '@/components/ui/states';
+import {efforts,schemas,eligibleDocuments,initialRuns,queueRuns,changeRun,stages,type Effort,type Run} from '@/demo/runs';
+import type {DemoWorkspace} from '@/demo/dashboard';
+import {useDemoWorkspace} from '@/features/workspace/WorkspaceContext';
+const effortText:Record<Effort,string>={auto:'Illustrative routing choice; no automatic engine selection occurs.',fast:'Preview a reduced-effort configuration; no measured speed claim.',standard:'Preview a balanced configuration; no measured quality claim.',high:'Preview additional review effort; no model invocation or accuracy guarantee.'};
+export function ExtractionRunsPage(){const workspace=useDemoWorkspace();return <RunSession key={workspace} workspace={workspace}/>}
+function RunSession({workspace}:{workspace:DemoWorkspace}){
+ const [runs,setRuns]=useState(()=>initialRuns(workspace));
+ const [schema,setSchema]=useState(schemas[0].id),[effort,setEffort]=useState<Effort>('auto'),[ids,setIds]=useState<string[]>([]),[failure,setFailure]=useState(false);
+ const [query,setQuery]=useState(''),[status,setStatus]=useState('all'),[page,setPage]=useState(1),[scenario,setScenario]=useState('ready');
+ const [selected,setSelected]=useState<string|null>(null),[compare,setCompare]=useState<string>(''),[notice,setNotice]=useState(''),[error,setError]=useState('');
+ const eligible=eligibleDocuments(workspace,schema);
+ const filtered=runs.filter(r=>(status==='all'||r.status===status)&&(r.id+' '+r.documentId).toLowerCase().includes(query.trim().toLowerCase()));
+ const count=Math.max(1,Math.ceil(filtered.length/8)),current=Math.min(page,count),active=runs.find(r=>r.id===selected);
+ const prior=active?.result?runs.filter(r=>r.id!==active.id&&r.documentId===active.documentId&&r.schemaId===active.schemaId&&r.result):[];
+ const comparison=prior.find(r=>r.id===compare)?.result;
+ function queue(){const result=queueRuns(workspace,runs,{documentIds:ids,schemaId:schema,effort,failSample:failure});setError(result.error??'');if(result.error)return;setRuns(result.runs);setIds([]);setQuery('');setStatus('all');setPage(1);setNotice('Sample runs queued locally. No extraction request sent.')}
+ function act(id:string,action:'advance'|'cancel'|'retry'){setRuns(old=>changeRun(workspace,old,id,action));setNotice('Local sample '+action+' selected. No server operation.')}
+ function reset(){setRuns(initialRuns(workspace));setSchema(schemas[0].id);setEffort('auto');setIds([]);setFailure(false);setQuery('');setStatus('all');setPage(1);setScenario('ready');setSelected(null);setCompare('');setError('');setNotice('Sample session reset.')}
+ const columns:Column<Run>[]=[
+ {id:'run',label:'Run / document',cell:r=><><Button variant="secondary" onClick={()=>{setSelected(r.id);setCompare('')}}>{r.id}</Button><p>{r.documentId}</p></>},
+ {id:'schema',label:'Schema / effort',cell:r=><>{schemas.find(s=>s.id===r.schemaId)?.label}<p>{r.effort}</p></>},
+ {id:'state',label:'Status',cell:r=><>{r.status==='cancelled'?<Tag>Cancelled</Tag>:<StatusBadge status={r.status}/>}<p>{stages[r.step]} · Attempt {r.attempt}</p>{r.error&&<p className="document-error">{r.error}</p>}</>},
+ {id:'progress',label:'Sample progress',cell:r=><div className="run-progress"><progress aria-label={'Sample progress '+r.id} value={r.step} max={3}/><span>{Math.round(r.step/3*100)}%</span></div>},
+ {id:'version',label:'Result version',cell:r=>r.result?'v'+r.result.version:'Unavailable'},
+ {id:'actions',label:'Local actions',cell:r=><div className="document-row-actions">{['queued','processing'].includes(r.status)?<><Button variant="secondary" onClick={()=>act(r.id,'advance')}>Advance {r.id}</Button><Button variant="secondary" onClick={()=>act(r.id,'cancel')}>Cancel {r.id}</Button></>:['failed','cancelled'].includes(r.status)?<Button variant="secondary" onClick={()=>act(r.id,'retry')}>Retry {r.id}</Button>:<span>Review required</span>}</div>}
+ ];
+ return <div className="runs-preview"><div className="documents-toolbar"><div><Tag>Fictional extraction runs</Tag><p>Fixed source snapshots, local manual progress and sample versions only. No OCR, model, API or billing calls.</p></div><div className="actions"><Dialog triggerLabel="New sample run" title="Configure sample extraction"><div className="run-form">
+ <FormField id="run-schema" label="Sample schema"><Select value={schema} onChange={e=>{setSchema(e.target.value);setIds([]);setError('')}}>{schemas.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</Select></FormField>
+ <FormField id="run-effort" label="Processing effort" hint={effortText[effort]}><Select value={effort} onChange={e=>setEffort(e.target.value as Effort)}>{efforts.map(e=><option key={e} value={e}>{e[0].toUpperCase()+e.slice(1)}</option>)}</Select></FormField>
+ <fieldset className="run-document-picker"><legend>Compatible original sample documents</legend>{eligible.slice(-8).map(d=><label key={d.id}><input type="checkbox" checked={ids.includes(d.id)} onChange={e=>setIds(old=>e.target.checked?[...old,d.id]:old.filter(id=>id!==d.id))}/><span>{d.id} · {d.name}</span></label>)}</fieldset><p>{ids.length} selected. Up to eight built-in examples shown for this schema.</p>
+ <label className="run-failure-choice"><input type="checkbox" checked={failure} onChange={e=>setFailure(e.target.checked)}/>Simulate mapping failure</label>
+ <Button disabled={!ids.length} onClick={queue}>Queue sample runs</Button>{error&&<p role="alert">{error}</p>}<p role="status">{notice}</p></div></Dialog><Button variant="secondary" onClick={reset}>Reset runs</Button></div></div>
+ <Card title="Run history"><div className="documents-filters"><FormField id="run-search" label="Search runs"><Input value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} placeholder="Run or document ID"/></FormField><FormField id="run-status" label="Run status"><Select value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}>{['all','queued','processing','review','failed','cancelled'].map(s=><option key={s} value={s}>{s==='all'?'All statuses':s==='review'?'Review required':s}</option>)}</Select></FormField><FormField id="run-scenario" label="Run history state"><Select value={scenario} onChange={e=>setScenario(e.target.value)}>{['ready','loading','empty','error','permission','offline'].map(s=><option key={s} value={s}>{s==='ready'?'Sample history':s}</option>)}</Select></FormField></div>
+ {scenario==='loading'?<><Skeleton label="Loading sample runs"/><Button onClick={()=>setScenario('ready')}>Restore sample runs</Button></>:scenario!=='ready'?<StatePanel kind={scenario==='empty'?'empty':scenario==='permission'?'permission':'error'} title={'Sample history: '+scenario} description="Illustrative state only; no real service response." action={<Button onClick={()=>setScenario('ready')}>Restore sample runs</Button>}/>:<><p role="status">{filtered.length} matching runs · {runs.length} total</p>{filtered.length?<><DataTable caption="Synthetic extraction runs" columns={columns} rows={filtered.slice((current-1)*8,current*8)} rowKey={r=>r.id}/><Pagination page={current} pageCount={count} onChange={setPage}/></>:<StatePanel kind="empty" title="No matching runs" description="Change the filters or queue a sample run." action={<Button variant="secondary" onClick={()=>{setQuery('');setStatus('all');setPage(1)}}>Clear run filters</Button>}/>}</>}
+ </Card>
+ {active&&<Card title="Selected run details"><div className="run-details"><p>{active.id} · {active.documentId} · {active.effort} · Attempt {active.attempt}</p><ol>{stages.map((stage,i)=><li key={stage}>{stage} — {i===active.step?'Current':i<active.step?'Passed in sample':'Not reached'}</li>)}</ol>{active.error&&<p role="alert">{active.error}</p>}{active.result?<><Tag tone="planned">Review required · Not approved</Tag><p>Result version {active.result.version}</p><pre className="studio-code" tabIndex={0} aria-label="Sample run result JSON">{JSON.stringify(active.result,null,2)}</pre><FormField id="run-compare" label="Compare result version"><Select value={compare} onChange={e=>setCompare(e.target.value)}><option value="">Choose another result</option>{prior.map(r=><option key={r.id} value={r.id}>{r.id} · v{r.result?.version}</option>)}</Select></FormField>{comparison&&<DataTable caption="Sample version comparison" rows={Object.keys(active.result.fields).map(key=>({key,previous:comparison.fields[key],current:active.result!.fields[key]}))} rowKey={r=>r.key} columns={[{id:'field',label:'Field',cell:r=>r.key},{id:'previous',label:'Other version',cell:r=>r.previous??'null'},{id:'current',label:'Selected version',cell:r=>r.current??'null'},{id:'change',label:'Difference',cell:r=>r.previous===r.current?'Unchanged':'Changed'}]}/>}</>:<p>No result version available for this sample state.</p>}<Link href={'/app/documents/'+active.documentId}>Open original Studio snapshot</Link><p>Studio opens original fictional results, not these transient run versions.</p><Button variant="secondary" onClick={()=>setSelected(null)}>Close run details</Button></div></Card>}
+ <p role="status">{notice}</p></div>
+}

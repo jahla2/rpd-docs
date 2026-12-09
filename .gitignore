@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+.venv/
+.venv-test/
+# Private local fixtures and smoke harness (never add customer documents).
+/real-pdf-fixtures/
+/smoke_test_new_pdfs.py
+__pycache__/
+.pytest_cache/
+*.pyc
+bin/
+build/
+cmake-build-*/
+storage/
+coverage.out
+.DS_Store
+.idea/
+.vscode/
+
+# Local ML model binaries
+models/modernbert/

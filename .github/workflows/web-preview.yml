@@ -1,0 +1,56 @@
+name: Web preview
+on:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'docs/ui/**'
+      - '.github/workflows/web-preview.yml'
+  push:
+    branches: [feat/mvp-foundation]
+    paths:
+      - 'apps/web/**'
+      - 'docs/ui/**'
+      - '.github/workflows/web-preview.yml'
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Record resolved dependency lock
+        run: |
+          node -e "const fs=require('node:fs'); const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8')); console.log('LOCK_SHA='+require('node:crypto').createHash('sha256').update(fs.readFileSync('package-lock.json')).digest('hex')); console.log('Resolved packages: '+Object.keys(lock.packages).length)"
+      - name: Validate tokens
+        run: npm run check:tokens
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Responsive and interaction checks
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-preview-evidence
+          path: |
+            apps/web/package-lock.json
+            apps/web/playwright-report/
+            apps/web/test-results/
