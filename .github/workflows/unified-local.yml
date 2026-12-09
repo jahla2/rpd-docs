@@ -56,6 +56,19 @@ jobs:
           docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml up -d --wait --wait-timeout 120
           curl -fsS http://127.0.0.1:3000/login >/dev/null
           test "$(docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml exec -T preview-db psql -X -qAt -U preview_owner -d rpd_rls_sandbox -c "SELECT count(*) FROM documents WHERE original_filename IN ('sample-company-a.pdf','sample-company-b.pdf')")" = 2
+      - name: Check identity discovery separately on failure
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          issuer = "http://127.0.0.1:8180/realms/rpd-customers"
+          try:
+              with urllib.request.urlopen(issuer + "/.well-known/openid-configuration", timeout=5) as r:
+                  data = json.load(r)
+                  print("Customer discovery responds:", r.status == 200 and data.get("issuer") == issuer)
+          except Exception:
+              print("Customer discovery unavailable")
+          PY
       - name: Container status
         if: always()
         run: |

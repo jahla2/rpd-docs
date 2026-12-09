@@ -207,10 +207,12 @@ services:
       - ALL
     mem_limit: 2g
     healthcheck:
-      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r status <&3; [[ $status == *' 200 '* ]]"]
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /realms/rpd-customers/.well-known/openid-configuration HTTP/1.1\\r\\nHost: 127.0.0.1:8180\\r\\nConnection: close\\r\\n\\r\\n' >&3; IFS= read -r line <&3; case \"$$line\" in *' 200 '*) exit 0;; *) exit 1;; esac"]
       interval: 5s
-      timeout: 4s
+      timeout: 5s
       retries: 60
+      start_period: 30s
+
 
   preview-db:
     image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998

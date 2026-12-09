@@ -5,6 +5,9 @@ from unified import NETWORKS, PORTS, validate
 def fixture():
     services = {name: {"networks": dict.fromkeys(networks), "environment": {}}
                 for name, networks in NETWORKS.items()}
+    for name in ("api", "keycloak", "customer-preview", "web"):
+        services[name]["healthcheck"] = {"test": ["CMD", "probe"]}
+    services["keycloak"]["healthcheck"]["test"] = ["CMD", "probe /realms/rpd-customers/.well-known/openid-configuration $line"]
     for name, ports in PORTS.items():
         services[name]["ports"] = [{"published": str(pub), "target": target,
                                     "host_ip": "127.0.0.1", "protocol": "tcp"}
@@ -25,6 +28,8 @@ class UnifiedPolicyTests(unittest.TestCase):
     def test_reject_unsafe_mutations(self):
         mutations = [
             lambda c: c.update(name="other-project"),
+            lambda c: c["services"]["keycloak"]["healthcheck"].update(test=["CMD", "probe /realms/rpd-customers/.well-known/openid-configuration"]),
+            lambda c: c["services"]["web"].pop("healthcheck"),
             lambda c: c["services"]["web"]["ports"][0].update(host_ip="0.0.0.0"),
             lambda c: c["services"]["web"]["networks"].update(default=None),
             lambda c: c["services"]["api"]["environment"].update(AUTH_MODE="disabled"),

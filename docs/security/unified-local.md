@@ -40,3 +40,6 @@ All published ports are numeric loopback only. NATS, AI, orchestrator, recon and
 Each DB migration job checks a local inventory checksum, applies only to an empty known database, fails closed on partial state or changed migration inventory, and preserves volumes. This is not a production migration/upgrade manager. To stop, python scripts/dev/unified.py down (no volume deletion). CI alone deletes its disposable volumes. No automatic destructive reset.
 
 Automated workflow validates ports/networks, starts all 13 services (two one-time migration jobs), runs the existing real Keycloak/browser/Go/RLS integration against the containers, checks legacy health, repeat migration verification and persisted fixture records after restart. Verification pending at initial delivery. Existing normal CI remains mandatory.
+
+## Phase A correction
+CI 48416712201 built all images and initialized both application databases, but Keycloak was marked unhealthy. The Compose config interpolated an unescaped shell status variable to an empty string (confirmed in CI warnings). The probe now checks the actual customer OIDC discovery endpoint and escapes its shell variable; configuration checks reject unset interpolation. Retest pending. This does not weaken authentication. Phase B stays blocked until the unified smoke is green.

@@ -74,6 +74,13 @@ def validate(config):
             if port.get("host_ip") != "127.0.0.1" or port.get("protocol", "tcp") != "tcp" or pair in seen.get(name, set()):
                 raise ValueError("unsafe published port")
             seen.setdefault(name, set()).add(pair)
+    for name in ("api", "keycloak", "customer-preview", "web"):
+        command = services[name].get("healthcheck", {}).get("test", [])
+        if not command or len(command) < 2:
+            raise ValueError("required healthcheck missing")
+    identity_check = " ".join(services["keycloak"]["healthcheck"]["test"])
+    if "/realms/rpd-customers/.well-known/openid-configuration" not in identity_check or not re.search(r"\$+line\b", identity_check):
+        raise ValueError("identity readiness must check discovery and HTTP status")
     if seen != PORTS:
         raise ValueError("unexpected port inventory")
     for name, volume in config.get("volumes", {}).items():
@@ -92,6 +99,10 @@ def validate(config):
 
 def check():
     result = run(["config", "--format", "json"], capture_output=True, text=True)
+    # Compose writes unset interpolation warnings to stderr while exiting 0.
+    # Reject warnings rather than let an unresolved shell expression reach a container.
+    if "variable is not set" in result.stderr:
+        raise ValueError("unresolved Compose interpolation")
     validate(json.loads(result.stdout))
     print("Unified local Compose security policy passed")
 
