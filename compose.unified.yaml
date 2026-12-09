@@ -12,7 +12,7 @@ services:
     volumes:
       - rpd-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rpd -d rpd"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rpd -d rpd"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -126,7 +126,7 @@ services:
       NATIVE_ENGINE_PATH: /usr/local/bin/rpd-native-engine
       AI_ENGINE_URL: http://ai-engine:8000
       AGENT_FALLBACK_ENABLED: "false"
-      AGENT_MIN_CONFIDENCE: 0.90
+      AGENT_MIN_CONFIDENCE: "0.90"
       STORAGE_BACKEND: local
     volumes:
       - rpd-storage:/data/storage
@@ -158,7 +158,7 @@ services:
       POSTGRES_USER: identity_bootstrap
       POSTGRES_DB: postgres
       POSTGRES_PASSWORD: ${RPD_IDENTITY_DB_BOOTSTRAP_PASSWORD:?generate unified configuration}
-      RPD_IDENTITY_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?Generate .env.identity first}
+      RPD_IDENTITY_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?generate unified configuration}
     volumes:
       - identity-db-data:/var/lib/postgresql/data
       - ./infrastructure/identity/keycloak/init/01-create-identity.sql:/docker-entrypoint-initdb.d/01-create-identity.sql:ro
@@ -184,15 +184,16 @@ services:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://identity-db:5432/rpd_identity
       KC_DB_USERNAME: rpd_identity
-      KC_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?Generate .env.identity first}
+      KC_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?generate unified configuration}
       KC_BOOTSTRAP_ADMIN_USERNAME: local-identity-admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${RPD_IDENTITY_ADMIN_PASSWORD:?Generate .env.identity first}
-      RPD_CUSTOMER_CLIENT_SECRET: ${RPD_CUSTOMER_CLIENT_SECRET:?Generate .env.identity first}
-      RPD_WORKFORCE_CLIENT_SECRET: ${RPD_WORKFORCE_CLIENT_SECRET:?Generate .env.identity first}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${RPD_IDENTITY_ADMIN_PASSWORD:?generate unified configuration}
+      RPD_CUSTOMER_CLIENT_SECRET: ${RPD_CUSTOMER_CLIENT_SECRET:?generate unified configuration}
+      RPD_WORKFORCE_CLIENT_SECRET: ${RPD_WORKFORCE_CLIENT_SECRET:?generate unified configuration}
       KC_HOSTNAME: http://127.0.0.1:8180
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "false"
       KC_HEALTH_ENABLED: "true"
       KC_HTTP_ENABLED: "true"
+      KC_HTTP_MANAGEMENT_SCHEME: http
     ports:
       - "127.0.0.1:8180:8080"
     volumes:
@@ -223,7 +224,7 @@ services:
     volumes:
       - preview-data-volume:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U preview_owner -d rpd_rls_sandbox"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U preview_owner -d rpd_rls_sandbox"]
       interval: 3s
       timeout: 3s
       retries: 30

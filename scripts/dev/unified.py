@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import re
 import subprocess
 import uuid
 
@@ -48,6 +49,16 @@ def initialize():
         for key in KEYS:
             f.write(key + "=" + secrets.token_hex(32) + "\n")
 
+def validate_env():
+    values = {}
+    for line in ENV.read_text(encoding="ascii").splitlines():
+        key, sep, value = line.partition("=")
+        if not sep or key in values or key not in KEYS or not re.fullmatch(r"[a-f0-9]{64}", value):
+            raise ValueError("invalid unified credential file")
+        values[key] = value
+    if set(values) != set(KEYS) or len(set(values.values())) != len(KEYS):
+        raise ValueError("missing or reused unified credentials")
+
 def validate(config):
     services = config["services"]
     if config.get("name") != "rpd-unified-dev" or set(services) != set(NETWORKS):
@@ -65,6 +76,9 @@ def validate(config):
             seen.setdefault(name, set()).add(pair)
     if seen != PORTS:
         raise ValueError("unexpected port inventory")
+    for name, volume in config.get("volumes", {}).items():
+        if volume.get("external") or volume.get("name") != "rpd-unified-dev_" + name:
+            raise ValueError("external or shared volume")
     if not all(config["networks"][n].get("internal") for n in ("identity-data", "preview-data")):
         raise ValueError("private database network required")
     if services["api"]["environment"]["AUTH_MODE"] != "api-key" or services["api"]["environment"]["APP_ENV"] != "development":
@@ -90,6 +104,7 @@ def main():
         initialize()
     if not ENV.is_file():
         raise ValueError("unified environment missing")
+    validate_env()
     if args.action == "up":
         check()
         run(["up", "-d", "--build", "--wait", "--wait-timeout", "600"])

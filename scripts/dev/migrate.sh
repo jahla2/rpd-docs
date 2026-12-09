@@ -7,7 +7,11 @@ case "$RPD_MIGRATION_MODE:$PGDATABASE:$PGHOST:$PGUSER" in
     set -- /migrations/*.sql /rls/activate_sandbox.sql /rls/runtime_read_sandbox.sql /rls/customer_preview.sql ;;
   *) echo "Unexpected local migration destination" >&2; exit 1 ;;
 esac
-manifest="$(sha256sum "$@" | sha256sum | cut -d ' ' -f 1)"
+for migration do
+  [ -f "$migration" ] || { echo "Migration input missing" >&2; exit 1; }
+done
+inventory="$(sha256sum "$@")"
+manifest="$(printf '%s\n' "$inventory" | sha256sum | cut -d ' ' -f 1)"
 query() { psql -X -qAt -v ON_ERROR_STOP=1 -c "$1"; }
 if [ "$(query "SELECT to_regclass('rpd_dev_bootstrap.completed') IS NOT NULL")" = t ]; then
   [ "$(query 'SELECT manifest FROM rpd_dev_bootstrap.completed')" = "$manifest" ] || {

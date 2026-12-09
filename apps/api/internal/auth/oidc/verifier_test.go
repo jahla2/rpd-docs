@@ -138,3 +138,13 @@ func TestDiscoveryPolicy(t *testing.T){
 	f.mu.Lock();f.badDiscovery=true;f.mu.Unlock()
 	if _,e:=New(context.Background(),f.config());e==nil{t.Fatal("foreign JWKS URI accepted")}
 }
+
+func TestLocalDockerTransportRejectsNonSyntheticProfile(t *testing.T){
+ for _,cfg:=range []Config{
+  {Issuer:"https://example.invalid/realms/rpd-customers",Audience:"rpd-api",ClientID:"rpd-web",AllowLoopbackHTTP:true,LocalDockerTransport:true},
+  {Issuer:"http://127.0.0.1:8180/realms/rpd-customers",Audience:"rpd-platform-api",ClientID:"rpd-web",AllowLoopbackHTTP:true,LocalDockerTransport:true},
+  {Issuer:"http://127.0.0.1:8180/realms/rpd-customers",Audience:"rpd-api",ClientID:"rpd-web",LocalDockerTransport:true},
+ }{
+  if _,err:=New(context.Background(),cfg);!errors.Is(err,ErrIdentityUnavailable){t.Fatal("invalid container transport accepted",err)}
+ }
+}

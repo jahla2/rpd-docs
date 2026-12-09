@@ -1,6 +1,7 @@
 import {describe,it} from 'node:test';
 import assert from 'node:assert/strict';
 import {LocalSessions,randomId} from '../src/security/local-session.ts';
+import {identityTransport,customerPreviewOrigin} from '../src/security/local-config.ts';
 describe('local BFF sessions',()=>{
  const token={access:'synthetic-access',refresh:'synthetic-refresh',expires:100000};
  it('binds state and realm, rejects replay and expires flows',()=>{
@@ -27,5 +28,23 @@ describe('local BFF sessions',()=>{
    now=100;assert.equal(s.view('customer',second),null);
    const third=s.create('customer','subject',token,500,200);now=200;assert.equal(s.view('customer',third),null);
    const fourth=s.create('platform','subject',token,100,400);s.revoke('customer',fourth);assert.ok(s.view('platform',fourth));s.revoke('platform',fourth);assert.equal(s.view('platform',fourth),null);
+ });
+});
+
+describe('unified synthetic identity transport',()=>{
+ it('changes only fixed backchannel endpoints and preserves non-unified mode',()=>{
+   const keys=['RPD_LOCAL_BFF','RPD_CONNECTED_PREVIEW','RPD_UNIFIED_DEV'] as const;
+   const previous=keys.map(k=>process.env[k]);
+   const endpoint='http://127.0.0.1:8180/realms/rpd-customers/protocol/openid-connect/token';
+   try{
+     for(const k of keys)delete process.env[k];
+     assert.equal(identityTransport(endpoint),endpoint);
+     assert.equal(customerPreviewOrigin(),'http://127.0.0.1:8182');
+     for(const k of keys)process.env[k]='synthetic';
+     assert.equal(identityTransport(endpoint),'http://keycloak:8080/realms/rpd-customers/protocol/openid-connect/token');
+     assert.equal(identityTransport('http://127.0.0.1:8180/realms/rpd-platform/.well-known/openid-configuration'),'http://keycloak:8080/realms/rpd-platform/.well-known/openid-configuration');
+     assert.equal(customerPreviewOrigin(),'http://customer-preview:8182');
+     for(const url of ['https://example.invalid/certs',endpoint+'?redirect=x',endpoint+'#x',endpoint.replace('customers','master'),endpoint.replace('token','auth'),endpoint.replace('127.0.0.1','localhost')])assert.throws(()=>identityTransport(url));
+   }finally{keys.forEach((k,i)=>{if(previous[i]===undefined)delete process.env[k];else process.env[k]=previous[i];});}
  });
 });

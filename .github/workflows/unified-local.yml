@@ -33,6 +33,7 @@ jobs:
           node-version: '24'
       - name: Validate isolated configuration and start all services
         run: |
+          python3 -m unittest discover -s scripts/dev -p 'test_*.py'
           python3 scripts/dev/unified.py check
           python3 scripts/dev/unified.py up
       - name: Install browser test dependencies
@@ -49,9 +50,12 @@ jobs:
       - name: Verify legacy OCR API and restart persistence
         run: |
           curl -fsS http://127.0.0.1:8080/health/ready >/dev/null
+          docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml run --rm --no-deps migrate
+          docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml run --rm --no-deps preview-migrate
           docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml restart web customer-preview
           docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml up -d --wait --wait-timeout 120
           curl -fsS http://127.0.0.1:3000/login >/dev/null
+          test "$(docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml exec -T preview-db psql -X -qAt -U preview_owner -d rpd_rls_sandbox -c "SELECT count(*) FROM documents WHERE original_filename IN ('sample-company-a.pdf','sample-company-b.pdf')")" = 2
       - name: Container status
         if: always()
         run: |

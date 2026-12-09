@@ -39,4 +39,4 @@ All published ports are numeric loopback only. NATS, AI, orchestrator, recon and
 
 Each DB migration job checks a local inventory checksum, applies only to an empty known database, fails closed on partial state or changed migration inventory, and preserves volumes. This is not a production migration/upgrade manager. To stop, python scripts/dev/unified.py down (no volume deletion). CI alone deletes its disposable volumes. No automatic destructive reset.
 
-Automated workflow validates ports/networks, starts all 13 services (two one-time migration jobs), runs the existing real Keycloak/browser/Go/RLS integration against the containers, checks legacy health and restart readiness. Verification pending at initial delivery. Existing normal CI remains mandatory.
+Automated workflow validates ports/networks, starts all 13 services (two one-time migration jobs), runs the existing real Keycloak/browser/Go/RLS integration against the containers, checks legacy health, repeat migration verification and persisted fixture records after restart. Verification pending at initial delivery. Existing normal CI remains mandatory.
