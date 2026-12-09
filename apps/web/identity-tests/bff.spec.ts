@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 const issuer='http://127.0.0.1:8180';
 const app='http://127.0.0.1:3000';
-const env=Object.fromEntries(readFileSync(resolve(process.cwd(),'../../.env.identity'),'utf8').split(/\r?\n/).filter(Boolean).map(line=>line.split('=',2)));
+const env=Object.fromEntries(readFileSync(resolve(process.cwd(),process.env.RPD_UNIFIED_TEST==='1'?'../../.env.unified':'../../.env.identity'),'utf8').split(/\r?\n/).filter(Boolean).map(line=>line.split('=',2)));
 test('local customer login, CSRF, refresh, realm separation and logout',async({page,request,browser})=>{
  const adminResponse=await request.post(issuer+'/realms/master/protocol/openid-connect/token',{form:{grant_type:'password',client_id:'admin-cli',username:'local-identity-admin',password:env.RPD_IDENTITY_ADMIN_PASSWORD}});
  expect(adminResponse.status()).toBe(200);
@@ -40,7 +40,9 @@ test('local customer login, CSRF, refresh, realm separation and logout',async({p
      await page.getByRole('link',{name:'Open connected document preview'}).click();
      await expect(page.getByText('Access denied: no active membership or document permission.')).toBeVisible();
      stage='operator seeds synthetic tenant membership';console.log('BFF test stage: '+stage);
-     execFileSync('python3',[resolve(process.cwd(),'../../scripts/identity/connected_preview.py'),'--subject',location.pathname.split('/').pop()!],{stdio:'pipe'});
+     const subject=location.pathname.split('/').pop()!;
+     if(process.env.RPD_UNIFIED_TEST==='1')execFileSync('python3',[resolve(process.cwd(),'../../scripts/dev/unified.py'),'seed',subject],{stdio:'pipe'});
+     else execFileSync('python3',[resolve(process.cwd(),'../../scripts/identity/connected_preview.py'),'--subject',subject],{stdio:'pipe'});
      await page.reload();
      await expect(page.getByText('Connected to Go API and PostgreSQL.')).toBeVisible();
      await expect(page.getByText('sample-company-a.pdf')).toBeVisible();

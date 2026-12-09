@@ -13,3 +13,15 @@ export function realmConfig(realm: Realm) {
     callback: origin + '/auth/callback/' + realm, idleMs: (customer ? 30 : 15) * 60_000, absoluteMs: (customer ? 8 : 4) * 3_600_000 };
 }
 export const cookieName = (realm: Realm, kind: 'flow'|'session') => 'rpd-local-' + realm + '-' + kind;
+
+// Fixed transport addresses only; never accept a caller-supplied upstream.
+export function unifiedEnabled() { return localEnabled() && process.env.RPD_UNIFIED_DEV === 'synthetic' && process.env.RPD_CONNECTED_PREVIEW === 'synthetic'; }
+export function identityTransport(url:string) {
+  if (!unifiedEnabled()) return url;
+  const u=new URL(url);
+  if(u.origin!=='http://127.0.0.1:8180'||u.username||u.password||u.search||u.hash||
+     !/^\/realms\/rpd-(customers|platform)\/(\.well-known\/openid-configuration|protocol\/openid-connect\/(token|certs|logout))$/.test(u.pathname))
+    throw new Error('Untrusted internal identity transport');
+  return 'http://keycloak:8080'+u.pathname;
+}
+export function customerPreviewOrigin() { return unifiedEnabled()?'http://customer-preview:8182':'http://127.0.0.1:8182'; }

@@ -36,6 +36,8 @@ type Config struct {
 	ClientID string
 	// HTTP is restricted to numeric loopback and only for local tests.
 	AllowLoopbackHTTP bool
+	// Fixed internal transport for the isolated synthetic Compose project only.
+	LocalDockerTransport bool
 }
 
 // Identity deliberately has no tenant, grants or application role.
@@ -72,6 +74,7 @@ func New(ctx context.Context, cfg Config) (*Verifier,error) {
 	if u.Scheme!="https" && !(u.Scheme=="http" && cfg.AllowLoopbackHTTP && ip!=nil && ip.IsLoopback()) {
 		return nil,ErrIdentityUnavailable
 	}
+	if cfg.LocalDockerTransport && (!cfg.AllowLoopbackHTTP || cfg.Issuer!="http://127.0.0.1:8180/realms/rpd-customers" || cfg.Audience!="rpd-api" || cfg.ClientID!="rpd-web") { return nil,ErrIdentityUnavailable }
 	// No proxy environment, redirects or token-provided key URLs.
 	transport:=http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy=nil
@@ -93,6 +96,11 @@ func New(ctx context.Context, cfg Config) (*Verifier,error) {
 }
 
 func(v *Verifier) fetch(ctx context.Context, endpoint string, dest any)error{
+	if v.cfg.LocalDockerTransport {
+		// Issuer and advertised URLs remain browser-facing; only transport changes.
+		if endpoint!=v.cfg.Issuer+"/.well-known/openid-configuration" && endpoint!=v.cfg.Issuer+"/protocol/openid-connect/certs" { return ErrIdentityUnavailable }
+		endpoint="http://keycloak:8080"+strings.TrimPrefix(endpoint,"http://127.0.0.1:8180")
+	}
 	req,err:=http.NewRequestWithContext(ctx,http.MethodGet,endpoint,nil)
 	if err!=nil{return ErrIdentityUnavailable}
 	req.Header.Set("Accept","application/json")

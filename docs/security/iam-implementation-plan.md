@@ -110,3 +110,6 @@ Added isolated OCR and reconciliation logins with forced RLS, distinct queue sub
 
 ## 2026-12-08 — isolated connected customer preview
 Owner requested frontend/backend connection. First bounded slice: actual Keycloak customer session -> fixed Go OIDC endpoint -> one-statement active membership and document:view grant + tenant RLS metadata projection; dedicated Docker PostgreSQL on 55432 and Go loopback 8182, explicit synthetic provisioning, browser CI. No automatic signup, actual OCR writes, storage or worker activation. See [connected preview](connected-preview.md). Existing UI-first and production gates remain open. Phase 2A test pool DSN parsing corrected; CI pending.
+
+## 2026-12-10 — unified local Phase A
+Owner authorized unified local Compose development integration. Added isolated rpd-unified-dev project, generated credentials and startup validation, PostgreSQL 16 processing/identity/preview database boundaries, two fail-closed local initialization jobs, fixed internal transport for browser-facing Keycloak issuer, containerized frontend and restricted Go preview, all existing OCR components, and dedicated container/browser CI. No default stack changes, no live signup/uploads or actual worker RLS activation. See [unified local setup](unified-local.md). CI pending; official counts unchanged.

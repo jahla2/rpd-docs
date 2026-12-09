@@ -1,0 +1,313 @@
+name: rpd-unified-dev
+# Local synthetic stack only. Existing Compose environments remain unchanged.
+services:
+  postgres:
+    image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+    environment:
+      POSTGRES_USER: rpd
+      POSTGRES_PASSWORD: ${RPD_DEV_DB_PASSWORD:?generate unified configuration}
+      POSTGRES_DB: rpd
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - rpd-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rpd -d rpd"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${RPD_DEV_DB_PASSWORD:?generate unified configuration}
+      PGHOST: postgres
+      PGUSER: rpd
+      PGDATABASE: rpd
+      RPD_MIGRATION_MODE: processing
+    volumes:
+      - ./database/migrations:/migrations:ro
+      - ./scripts/dev/migrate.sh:/migrate.sh:ro
+    command: ["/bin/sh", "/migrate.sh"]
+    restart: "no"
+
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - rpd-nats:/data
+    restart: unless-stopped
+
+  ai-engine:
+    build:
+      context: .
+      dockerfile: apps/ai-engine/Dockerfile
+    environment:
+      AGENT_PROVIDER: disabled
+      GLM_OCR_ENABLED: "false"
+      DOCUMENT_CLASSIFIER_BACKEND: rules
+    volumes:
+      - rpd-storage:/data/storage:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import json,urllib.request,sys
+          data=json.load(urllib.request.urlopen("http://127.0.0.1:8000/health/ready",timeout=3))
+          sys.exit(0 if data.get("ready") else 1)
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      nats:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      ai-engine:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      RPD_LOCAL_COMPOSE: "true"
+      HTTP_ADDR: :8080
+      DATABASE_URL: postgres://rpd:${RPD_DEV_DB_PASSWORD:?generate unified configuration}@postgres:5432/rpd?sslmode=disable
+      NATS_URL: nats://nats:4222
+      STORAGE_ROOT: /data/storage
+      AI_ENGINE_URL: http://ai-engine:8000
+      NATIVE_ENGINE_PATH: /usr/local/bin/rpd-native-engine
+      DEFAULT_TENANT_ID: 00000000-0000-0000-0000-000000000001
+      AUTH_MODE: api-key
+      API_KEY_PEPPER: ${RPD_DEV_API_PEPPER:?generate unified configuration}
+      RATE_LIMIT_RPS: 20
+      RATE_LIMIT_BURST: 40
+      STORAGE_BACKEND: local
+    volumes:
+      - rpd-storage:/data/storage
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r status <&3; [[ $$status == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 4s
+      retries: 60
+    restart: unless-stopped
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: apps/orchestrator/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      ai-engine:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://rpd:${RPD_DEV_DB_PASSWORD:?generate unified configuration}@postgres:5432/rpd?sslmode=disable
+      NATS_URL: nats://nats:4222
+      STORAGE_ROOT: /data/storage
+      NATIVE_ENGINE_PATH: /usr/local/bin/rpd-native-engine
+      AI_ENGINE_URL: http://ai-engine:8000
+      AGENT_FALLBACK_ENABLED: "false"
+      AGENT_MIN_CONFIDENCE: 0.90
+      STORAGE_BACKEND: local
+    volumes:
+      - rpd-storage:/data/storage
+    restart: unless-stopped
+
+  recon-worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    entrypoint: ["/usr/local/bin/rpd-recon-worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://rpd:${RPD_DEV_DB_PASSWORD:?generate unified configuration}@postgres:5432/rpd?sslmode=disable
+      NATS_URL: nats://nats:4222
+      STORAGE_ROOT: /data/storage
+      STORAGE_BACKEND: local
+    volumes:
+      - rpd-storage:/data/storage
+    restart: unless-stopped
+
+  identity-db:
+    image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: identity_bootstrap
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${RPD_IDENTITY_DB_BOOTSTRAP_PASSWORD:?generate unified configuration}
+      RPD_IDENTITY_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?Generate .env.identity first}
+    volumes:
+      - identity-db-data:/var/lib/postgresql/data
+      - ./infrastructure/identity/keycloak/init/01-create-identity.sql:/docker-entrypoint-initdb.d/01-create-identity.sql:ro
+    networks:
+      - identity-data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$RPD_IDENTITY_DB_PASSWORD\" psql -h 127.0.0.1 -U rpd_identity -d rpd_identity -tAc 'SELECT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+
+  keycloak:
+    image: keycloak/keycloak:26.8.2-3@sha256:75b5c435a83b530caba5923922f93d47b2e3f8b4ad9e79200581122996653e55
+    platform: linux/amd64
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://identity-db:5432/rpd_identity
+      KC_DB_USERNAME: rpd_identity
+      KC_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?Generate .env.identity first}
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-identity-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${RPD_IDENTITY_ADMIN_PASSWORD:?Generate .env.identity first}
+      RPD_CUSTOMER_CLIENT_SECRET: ${RPD_CUSTOMER_CLIENT_SECRET:?Generate .env.identity first}
+      RPD_WORKFORCE_CLIENT_SECRET: ${RPD_WORKFORCE_CLIENT_SECRET:?Generate .env.identity first}
+      KC_HOSTNAME: http://127.0.0.1:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "false"
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./infrastructure/identity/keycloak/realms:/opt/keycloak/data/import:ro
+    networks:
+      - identity-edge
+      - identity-data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r status <&3; [[ $status == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 4s
+      retries: 60
+
+  preview-db:
+    image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+    environment:
+      POSTGRES_USER: preview_owner
+      POSTGRES_DB: rpd_rls_sandbox
+      POSTGRES_PASSWORD: ${RPD_PREVIEW_OWNER_PASSWORD:?generate unified configuration}
+    ports:
+      - "127.0.0.1:55432:5432"
+    networks: [preview-data]
+    volumes:
+      - preview-data-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U preview_owner -d rpd_rls_sandbox"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  preview-migrate:
+    image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+    depends_on:
+      preview-db:
+        condition: service_healthy
+    networks: [preview-data]
+    environment:
+      PGHOST: preview-db
+      PGUSER: preview_owner
+      PGDATABASE: rpd_rls_sandbox
+      PGPASSWORD: ${RPD_PREVIEW_OWNER_PASSWORD:?generate unified configuration}
+      RPD_RLS_RUNTIME_PASSWORD: ${RPD_RLS_RUNTIME_PASSWORD:?generate unified configuration}
+      RPD_RLS_LOOKUP_PASSWORD: ${RPD_RLS_LOOKUP_PASSWORD:?generate unified configuration}
+      RPD_MIGRATION_MODE: preview
+    volumes:
+      - ./database/migrations:/migrations:ro
+      - ./database/security/rls:/rls:ro
+      - ./scripts/dev/migrate.sh:/migrate.sh:ro
+    command: ["/bin/sh", "/migrate.sh"]
+    restart: "no"
+
+  customer-preview:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.customer-preview
+    depends_on:
+      preview-migrate:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      RPD_CONNECTED_PREVIEW: synthetic
+      RPD_UNIFIED_DEV: synthetic
+      RPD_RLS_TEST_DATABASE_URL: postgres://rpd_rls_runtime:${RPD_RLS_RUNTIME_PASSWORD:?generate unified configuration}@preview-db:5432/rpd_rls_sandbox?sslmode=disable
+    networks: [preview-data, preview-edge, identity-edge]
+    ports:
+      - "127.0.0.1:8182:8182"
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8182/api/v1/customer-preview)\" = 401"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    security_opt: [no-new-privileges:true]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      customer-preview:
+        condition: service_healthy
+    environment:
+      RPD_LOCAL_BFF: synthetic
+      RPD_CONNECTED_PREVIEW: synthetic
+      RPD_UNIFIED_DEV: synthetic
+      RPD_CUSTOMER_CLIENT_SECRET: ${RPD_CUSTOMER_CLIENT_SECRET:?generate unified configuration}
+      RPD_WORKFORCE_CLIENT_SECRET: ${RPD_WORKFORCE_CLIENT_SECRET:?generate unified configuration}
+      NEXT_TELEMETRY_DISABLED: "1"
+    networks: [preview-edge, identity-edge]
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    security_opt: [no-new-privileges:true]
+
+networks:
+  identity-edge:
+  identity-data:
+    internal: true
+  preview-edge:
+  preview-data:
+    internal: true
+
+volumes:
+  rpd-postgres:
+  rpd-nats:
+  rpd-storage:
+  identity-db-data:
+  preview-data-volume:

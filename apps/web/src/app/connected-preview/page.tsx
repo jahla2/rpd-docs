@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {cookies,headers} from 'next/headers';
 import {notFound,redirect} from 'next/navigation';
-import {localEnabled,cookieName} from '@/security/local-config';
+import {localEnabled,cookieName,customerPreviewOrigin} from '@/security/local-config';
 import {sessions} from '@/security/local-session';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -26,7 +26,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   if(!token)status='Access token expired. Refresh your session.';
   else if(typeof tenant!=='string'||!([tenantA,tenantB].includes(tenant)))status='Select a synthetic tenant.';
   else {
-   const response=await fetch('http://127.0.0.1:8182/api/v1/customer-preview?tenant='+tenant,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+   const response=await fetch(customerPreviewOrigin()+'/api/v1/customer-preview?tenant='+tenant,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
    if(response.status===403)status='Access denied: no active membership or document permission.';
    else if(response.status===401)status='Identity rejected. Refresh your session.';
    else if(response.ok){

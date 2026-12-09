@@ -1,0 +1,65 @@
+name: Unified local application smoke
+on:
+  pull_request:
+    paths:
+      - 'compose.unified.yaml'
+      - 'scripts/dev/**'
+      - 'apps/**'
+      - 'database/**'
+      - 'infrastructure/identity/**'
+      - '.github/workflows/unified-local.yml'
+  push:
+    branches: [feat/mvp-foundation, main]
+    paths:
+      - 'compose.unified.yaml'
+      - 'scripts/dev/**'
+      - 'apps/**'
+      - 'database/**'
+      - 'infrastructure/identity/**'
+      - '.github/workflows/unified-local.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unified:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate isolated configuration and start all services
+        run: |
+          python3 scripts/dev/unified.py check
+          python3 scripts/dev/unified.py up
+      - name: Install browser test dependencies
+        working-directory: apps/web
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Verify actual containerized sign-in and two-tenant database access
+        working-directory: apps/web
+        env:
+          RPD_UNIFIED_TEST: '1'
+          RPD_CONNECTED_PREVIEW: synthetic
+        run: npx playwright test --config=playwright.identity.config.ts
+      - name: Verify legacy OCR API and restart persistence
+        run: |
+          curl -fsS http://127.0.0.1:8080/health/ready >/dev/null
+          docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml restart web customer-preview
+          docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml up -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:3000/login >/dev/null
+      - name: Container status
+        if: always()
+        run: |
+          if test -f .env.unified; then python3 scripts/dev/unified.py status; fi
+      - name: Destroy only disposable CI stack
+        if: always()
+        run: |
+          if test -f .env.unified; then
+            docker compose --project-name rpd-unified-dev --env-file .env.unified -f compose.unified.yaml down -v --remove-orphans
+            rm -f .env.unified
+          fi

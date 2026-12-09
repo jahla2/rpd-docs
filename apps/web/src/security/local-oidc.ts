@@ -1,11 +1,11 @@
 import {createLocalJWKSet,jwtVerify,type JWTPayload,type JSONWebKeySet} from 'jose';
-import {realmConfig,type Realm} from './local-config.ts';
+import {identityTransport,realmConfig,type Realm} from './local-config.ts';
 import {equal,type Tokens} from './local-session.ts';
 type Config=ReturnType<typeof realmConfig>;
 type Meta={issuer:string;authorization_endpoint:string;token_endpoint:string;jwks_uri:string;end_session_endpoint:string};
 const maxBody=256*1024;
 async function readJson(url:string,form?:URLSearchParams):Promise<unknown>{
-  const response=await fetch(url,{method:form?'POST':'GET',body:form,headers:form?{'Content-Type':'application/x-www-form-urlencoded'}:{Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
+  const response=await fetch(identityTransport(url),{method:form?'POST':'GET',body:form,headers:form?{'Content-Type':'application/x-www-form-urlencoded'}:{Accept:'application/json'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
   if(!response.ok||!response.body)throw new Error('Identity provider rejected request');
   const reader=response.body.getReader(), chunks:Uint8Array[]=[];let length=0;
   try{for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>maxBody)throw new Error('Identity response too large');chunks.push(value);}}
@@ -58,6 +58,6 @@ export async function refresh(realm:Realm,token:string,subject:string){
 }
 export async function endSession(realm:Realm,token:string){
   const c=realmConfig(realm),m=await metadata(c);
-  const r=await fetch(m.end_session_endpoint,{method:'POST',body:new URLSearchParams({client_id:c.client,client_secret:c.secret,refresh_token:token}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
+  const r=await fetch(identityTransport(m.end_session_endpoint),{method:'POST',body:new URLSearchParams({client_id:c.client,client_secret:c.secret,refresh_token:token}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});
   if(!r.ok)throw new Error('Identity logout unavailable');
 }

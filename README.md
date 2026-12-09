@@ -322,3 +322,6 @@ Source b1fd743 [CI 47220135431](https://github.com/jahla2/rpd-docs/actions/runs/
 
 ## Platform admin preview
 Development-only `/admin` is separate from `/app`. See [portal design](docs/ui/admin-portal.md) and [admin acceptance checklist](docs/ui/admin-portal-checklist.md). Synthetic records only; no production access or real administrative operations.
+
+## Unified local development (synthetic only)
+Start the separate unified Docker project with `python scripts/dev/unified.py up`. See [unified local setup](docs/security/unified-local.md) for ports, generated credentials, sample user membership, checks and limitations. The original Compose stack remains available. PostgreSQL 16 is retained for processing, identity and restricted preview. This is not a production deployment; actual authenticated uploads and worker isolation remain pending.
