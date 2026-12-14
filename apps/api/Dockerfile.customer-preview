@@ -1,0 +1,12 @@
+FROM golang:1.23-bookworm AS build
+WORKDIR /src
+COPY apps/api/ ./
+# Match the existing API image until complete module lockfiles are committed.
+RUN go mod tidy
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /out/rpd-customer-preview ./cmd/customer-preview
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/* && useradd --system --uid 10001 rpd
+COPY --from=build /out/rpd-customer-preview /usr/local/bin/rpd-customer-preview
+USER rpd
+EXPOSE 8182
+ENTRYPOINT ["/usr/local/bin/rpd-customer-preview"]

@@ -1,0 +1,9 @@
+import {describe,it} from 'node:test';
+import assert from 'node:assert/strict';
+import {classificationSamples,getClassificationSample,classifyPreview} from '../src/demo/classification.ts';
+describe('synthetic classification preview',()=>{
+ it('routes known financial classes to extraction with source evidence',()=>{for(const [id,expected] of [['invoice','invoice'],['statement','supplier_statement'],['bank','bank_statement']]){const sample=getClassificationSample(id);const result=classifyPreview(sample);assert.equal(result.classId,expected);assert.equal(result.route,'extraction_preview');assert.equal(result.evidence.length,2);assert.ok(result.evidence.every(line=>sample.lines.includes(line)))}});
+ it('custom rule is opt-in and does not enable extraction',()=>{const sample=getClassificationSample('purchase-order');assert.equal(classifyPreview(sample).classId,'unknown');const result=classifyPreview(sample,true);assert.equal(result.classId,'custom_purchase_order');assert.equal(result.route,'manual_review');assert.equal(result.evidence.length,2)});
+ it('unknown and conflicting documents stay in review',()=>{for(const enabled of [false,true]){const unknown=classifyPreview(getClassificationSample('unknown'),enabled);assert.equal(unknown.classId,'unknown');assert.equal(unknown.route,'manual_review');assert.equal(unknown.evidence.length,0);const conflict=classifyPreview(getClassificationSample('ambiguous'),enabled);assert.equal(conflict.classId,'unknown');assert.equal(conflict.route,'manual_review');assert.deepEqual(conflict.matchedClasses,['invoice','bank_statement']);assert.equal(conflict.evidence.length,4)}});
+ it('requires two indicators and keeps fixture identities distinct',()=>{assert.equal(new Set(classificationSamples.map(sample=>sample.id)).size,classificationSamples.length);const partial={...getClassificationSample('invoice'),lines:[{id:'l1',text:'TAX INVOICE'}]};assert.equal(classifyPreview(partial).route,'manual_review')});
+});

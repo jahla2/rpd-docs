@@ -1,0 +1,21 @@
+name: rpd-connected-preview
+services:
+  postgres:
+    image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+    environment:
+      POSTGRES_USER: preview_owner
+      POSTGRES_DB: rpd_rls_sandbox
+      POSTGRES_PASSWORD: ${RPD_PREVIEW_OWNER_PASSWORD:?required}
+      RPD_RLS_RUNTIME_PASSWORD: ${RPD_RLS_RUNTIME_PASSWORD:?required}
+      RPD_RLS_LOOKUP_PASSWORD: ${RPD_RLS_LOOKUP_PASSWORD:?required}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - preview-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U preview_owner -d rpd_rls_sandbox"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  preview-data:

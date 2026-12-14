@@ -1,0 +1,5 @@
+import { describe,it } from 'node:test';
+import assert from 'node:assert/strict';
+import { samples,getSample,sampleResult,sampleJson } from '../src/demo/fixtures.ts';
+import { navGroups,isPreviewPath } from '../src/features/marketing/navigation.ts';
+describe('isolated sample fixtures',()=>{it('have unique fields and JSON with exact decimal strings',()=>{for(const sample of samples){assert.equal(new Set(sample.fields.map(f=>f.key)).size,sample.fields.length);assert.deepEqual(JSON.parse(sampleJson(sample)),sampleResult(sample));assert.deepEqual(sample.fields.map(f=>f.line),[0,1,2,3,4]);}assert.equal(sampleResult(getSample('invoice')).grand_total,'1250.00')});it('resolves sample selection safely',()=>{assert.equal(getSample('bank').name,'Bank statement');assert.equal(getSample('bad').id,'invoice')});it('maps every navigation destination to a known route or anchor',()=>{for(const group of navGroups)for(const [,path] of group.links)assert.ok(path.startsWith('/#')||isPreviewPath(path));assert.equal(isPreviewPath('/app'),false)})});

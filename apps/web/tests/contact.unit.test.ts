@@ -1,0 +1,4 @@
+import { describe,it } from 'node:test';
+import assert from 'node:assert/strict';
+import { validateInquiry,demoIdentity,demoMessages,topics } from '../src/features/marketing/company/contact-model.ts';
+describe('local inquiry model',()=>{it('requires topic, sample and confirmation',()=>{assert.deepEqual(Object.keys(validateInquiry('','none',false)),['topic','message','consent'])});it('accepts known synthetic selections only',()=>{assert.deepEqual(validateInquiry(topics[0],'volume',true),{});assert.ok(validateInquiry('custom','private data',true).topic);assert.ok(validateInquiry(topics[0],'private data',true).message)});it('uses a reserved fictional email and fixed messages',()=>{assert.ok(demoIdentity.email.endsWith('.invalid'));assert.equal(demoMessages[0].text,'');assert.ok(demoMessages.slice(1).every(m=>m.text.includes('fictional')))})});

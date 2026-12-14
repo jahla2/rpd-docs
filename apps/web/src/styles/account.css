@@ -1,0 +1,45 @@
+.account-shell{position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;background:var(--surface);color:var(--text);color-scheme:light}
+.account-portal{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.account-portal-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,#edf3ff 0%,#f8faff 40%,#ffffff 76%);opacity:1}
+.account-portal-rings{position:absolute;width:max(100%,920px);height:auto;max-width:none;left:50%;top:50%;transform:translate(calc(-50% + var(--portal-x,0px)),calc(-50% + var(--portal-y,0px)));fill:none}
+.account-ring-base{stroke:#d9e3f3;stroke-width:1.6;opacity:.85}
+.account-ring-arc{stroke-width:2.2;stroke-linecap:round;transform-origin:1000px 1000px;opacity:.7;animation:account-ring-orbit var(--orbit-duration,38s) linear infinite}
+.account-portal-wave{stroke:#a6bdf4;stroke-width:2;transform-origin:1000px 1000px;opacity:0;animation:account-wave 7s ease-out infinite}
+@keyframes account-ring-orbit{from{rotate:0deg}to{rotate:360deg}}
+@keyframes account-wave{0%{opacity:0;transform:scale(1)}10%{opacity:.35}70%,100%{opacity:0;transform:scale(3.3)}}
+@keyframes account-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.account-header,.account-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-4) clamp(16px,4vw,56px)}
+.account-shell .brand,.account-shell .brand:hover{color:var(--text)}
+.account-shell .brand span{color:var(--primary)}
+.account-shell a:not(.brand){color:var(--primary)}
+.account-home{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--target-min);font-size:14px;font-weight:600}
+.account-main{flex:1;display:grid;place-items:center;padding:clamp(24px,4vw,56px) 16px;min-width:0}
+.account-card{width:100%;max-width:400px;min-width:0;padding:clamp(16px,3vw,28px);background:var(--surface);border:1px solid var(--border);border-radius:16px;display:grid;gap:var(--space-4);box-shadow:0 16px 48px rgb(23 32 51 / 7%);animation:account-rise .5s ease-out both}
+.account-heading{display:grid;justify-items:center;text-align:center;gap:var(--space-2)}
+.account-mark{display:grid;place-items:center;width:48px;height:48px;background:var(--selected);border:1px solid var(--border);color:var(--primary);border-radius:14px;margin-bottom:var(--space-2)}
+.account-heading h1{color:var(--text);font-size:clamp(28px,4vw,34px);letter-spacing:-.035em;text-wrap:balance}
+.account-heading p{font-size:14px;color:var(--muted)}
+.account-notice{font-size:12px;color:var(--muted);text-align:center}
+.account-fields{border:0;margin:0;padding:0;min-width:0;display:grid;gap:var(--space-3)}
+.account-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.account-fields .form-field{min-width:0;display:grid;gap:var(--space-1)}
+.account-fields label{font-size:13px;font-weight:600;color:var(--text)}
+.account-fields .ui-control:disabled{opacity:1;cursor:not-allowed;color:var(--muted);background:var(--background);border-color:#a4b1c4;min-height:48px;padding:12px 14px}
+.account-fields .ui-control::placeholder{color:var(--muted);opacity:1}
+.account-submit.button:disabled{width:100%;min-height:48px;background:var(--selected);color:var(--primary);opacity:1;cursor:not-allowed;position:relative;overflow:hidden}
+.account-submit>.ui-icon{position:absolute;right:14px}
+.account-links{display:grid;gap:var(--space-1);font-size:13px;text-align:center;justify-items:center}
+.account-links p{color:var(--muted)}
+.account-links a{display:inline-flex;align-items:center;min-height:var(--target-min);font-weight:650}
+.account-footer{font-size:12px;color:var(--muted)}
+.account-footer nav{display:flex;gap:var(--space-4)}
+.account-footer nav a{display:inline-flex;align-items:center;min-height:var(--target-min)}
+.account-shell :focus-visible{outline-color:var(--primary)}
+@media(prefers-reduced-motion:reduce){.account-card,.account-ring-arc,.account-portal-wave{animation:none!important}.account-portal-wave{display:none}.account-portal-rings{transform:translate(-50%,-50%)}}
+
+/* Continuous decorative orbit, with an independent footer motion preference. */
+.account-portal[data-tab-hidden=true] .account-ring-arc,.account-portal[data-tab-hidden=true] .account-portal-wave{animation-play-state:paused}
+.account-shell:has(#account-reduce-motion:checked) .account-ring-arc,.account-shell:has(#account-reduce-motion:checked) .account-portal-wave,.account-shell:has(#account-reduce-motion:checked) .account-card{animation:none!important}
+.account-shell:has(#account-reduce-motion:checked) .account-portal-wave{display:none}
+.account-motion-preference{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--target-min);cursor:pointer}
+.account-motion-preference input{accent-color:var(--primary);width:16px;height:16px;flex:none;margin:0}

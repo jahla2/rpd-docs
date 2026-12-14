@@ -1,0 +1,64 @@
+# Isolated local synthetic identity stack. NOT a production Compose file.
+name: rpd-identity-local
+services:
+  identity-db:
+    image: postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: identity_bootstrap
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${RPD_IDENTITY_DB_BOOTSTRAP_PASSWORD:?Generate .env.identity first}
+      RPD_IDENTITY_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?Generate .env.identity first}
+    volumes:
+      - identity-db-data:/var/lib/postgresql/data
+      - ./init/01-create-identity.sql:/docker-entrypoint-initdb.d/01-create-identity.sql:ro
+    networks:
+      - identity-data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$RPD_IDENTITY_DB_PASSWORD\" psql -h 127.0.0.1 -U rpd_identity -d rpd_identity -tAc 'SELECT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+
+  keycloak:
+    image: keycloak/keycloak:26.8.2-3@sha256:75b5c435a83b530caba5923922f93d47b2e3f8b4ad9e79200581122996653e55
+    platform: linux/amd64
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://identity-db:5432/rpd_identity
+      KC_DB_USERNAME: rpd_identity
+      KC_DB_PASSWORD: ${RPD_IDENTITY_DB_PASSWORD:?Generate .env.identity first}
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-identity-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${RPD_IDENTITY_ADMIN_PASSWORD:?Generate .env.identity first}
+      RPD_CUSTOMER_CLIENT_SECRET: ${RPD_CUSTOMER_CLIENT_SECRET:?Generate .env.identity first}
+      RPD_WORKFORCE_CLIENT_SECRET: ${RPD_WORKFORCE_CLIENT_SECRET:?Generate .env.identity first}
+      KC_HOSTNAME: http://127.0.0.1:8180
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./realms:/opt/keycloak/data/import:ro
+    networks:
+      - identity-edge
+      - identity-data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 2g
+
+networks:
+  identity-edge:
+  identity-data:
+    internal: true
+
+volumes:
+  identity-db-data:

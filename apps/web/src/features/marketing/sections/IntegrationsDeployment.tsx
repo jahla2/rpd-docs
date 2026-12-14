@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import { Card,Section,Arrow } from '@/components/ui/primitives';
+export function IntegrationsDeployment(){return <Section id="L11" anchor="integrations" title="Export formats and deployment options"><div className="grid two"><Card title="Export and ERP" appearance="plain"><p className="capability-context">Backend foundation</p><p>JSON, CSV and XLSX exports; accounting dataset import and reconciliation.</p></Card><Card title="Deployment and automation" appearance="plain"><p>Docker Compose self-hosted foundation. Hosted plans, signed webhooks and product integrations are on the roadmap.</p><Link className="text-link" href="/docs">Developer resources <Arrow/></Link></Card></div></Section>}

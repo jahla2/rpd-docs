@@ -1,0 +1,10 @@
+import {describe,it} from 'node:test';
+import assert from 'node:assert/strict';
+import {sourcePages,sourceNames,defaultBoundaries,toggleBoundary,splitPreview,mergePreview,validateLineage,moveSource} from '../src/demo/splitting.ts';
+describe('synthetic split and merge',()=>{
+ it('preserves all four pages under every boundary combination',()=>{for(let mask=0;mask<8;mask++){const cuts=[1,2,3].filter((_,i)=>mask&(1<<i));const groups=splitPreview(cuts);assert.equal(groups.length,cuts.length+1);assert.deepEqual(groups.flatMap(g=>g.pages.map(p=>p.id)),sourcePages.map(p=>p.id));assert.equal(validateLineage(groups).valid,true)}});
+ it('normalizes invalid and duplicate boundaries and toggles safely',()=>{assert.deepEqual(splitPreview([2,2,-1,0,4,1.5]).map(g=>g.pages.length),[2,2]);assert.deepEqual(toggleBoundary(defaultBoundaries,2),[]);assert.deepEqual(toggleBoundary(defaultBoundaries,1),[1,2]);assert.deepEqual(toggleBoundary(defaultBoundaries,4),[2])});
+ it('reorders whole documents but preserves source page order and identity',()=>{const order=moveSource(sourceNames,1,-1);assert.deepEqual(order,[sourceNames[1],sourceNames[0]]);const groups=mergePreview(order);assert.deepEqual(groups[0].pages.map(p=>p.id),['stmt-1','stmt-2','inv-1','inv-2']);assert.equal(validateLineage(groups).valid,true);assert.deepEqual(moveSource(order,0,-1),order)});
+ it('rejects missing and duplicate pages',()=>{const missing=validateLineage(mergePreview([sourceNames[0]]));assert.equal(missing.valid,false);assert.deepEqual(missing.missing,['stmt-1','stmt-2']);const duplicated=validateLineage(mergePreview([sourceNames[0],sourceNames[0],sourceNames[1]]));assert.equal(duplicated.valid,false);assert.deepEqual(duplicated.duplicates,['inv-1','inv-2'])});
+ it('rejects empty and unexpected output',()=>{assert.equal(validateLineage([]).valid,false);assert.equal(validateLineage([{name:'Empty',pages:[]}]).valid,false);const extra={...sourcePages[0],id:'unexpected'};const result=validateLineage([{name:'Extra',pages:[...sourcePages,extra]}]);assert.equal(result.valid,false);assert.deepEqual(result.unexpected,['unexpected'])});
+});

@@ -1,0 +1,5 @@
+import { describe,it } from 'node:test';
+import assert from 'node:assert/strict';
+import { estimateUsage,MAX_PAGES } from '../src/features/marketing/pricing/usage.ts';
+import { plans,comparison } from '../src/features/marketing/pricing/plans.ts';
+describe('pricing preview model',()=>{it('calculates illustrative units for each effort',()=>{assert.deepEqual(estimateUsage('1000','standard'),{pages:1000,units:3000,unitsPerPage:3});assert.equal(estimateUsage('1000','parse')?.units,1000);assert.equal(estimateUsage('1000','high')?.units,5000)});it('rejects invalid, fractional, negative, out-of-range and exponent values',()=>{for(const value of ['','0','-1','1.5','1e3','NaN','abc',String(MAX_PAGES+1)])assert.equal(estimateUsage(value,'standard'),null);assert.equal(estimateUsage(String(MAX_PAGES),'high')?.units,5000000)});it('does not publish paid amounts and comparison has four columns',()=>{assert.equal(plans.length,4);assert.equal(plans.filter(p=>p.price.startsWith('$')).length,1);assert.equal(plans[0].suffix,'concept');assert.ok(comparison.every(row=>row.values.length===plans.length))})});
