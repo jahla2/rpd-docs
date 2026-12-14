@@ -1,11 +1,14 @@
 import copy
+import json
+import subprocess
 import unittest
-from unified import NETWORKS, PORTS, validate
+from unittest.mock import patch
+from unified import NETWORKS, PORTS, REQUIRED_HEALTHCHECKS, check, validate
 
 def fixture():
     services = {name: {"networks": dict.fromkeys(networks), "environment": {}}
                 for name, networks in NETWORKS.items()}
-    for name in ("api", "keycloak", "customer-preview", "web"):
+    for name in REQUIRED_HEALTHCHECKS:
         services[name]["healthcheck"] = {"test": ["CMD", "probe"]}
     services["keycloak"]["healthcheck"]["test"] = ["CMD", "probe /realms/rpd-customers/.well-known/openid-configuration $line"]
     for name, ports in PORTS.items():
@@ -24,6 +27,33 @@ def fixture():
 class UnifiedPolicyTests(unittest.TestCase):
     def test_known_config(self):
         validate(fixture())
+
+    def test_required_healthchecks_cannot_be_missing_or_disabled(self):
+        for name in REQUIRED_HEALTHCHECKS:
+            for healthcheck in (None, {"disable": True, "test": ["CMD", "probe"]},
+                                {"test": ["NONE"]}, {"test": ["CMD", ""]},
+                                {"test": "probe"}, {"test": ["UNKNOWN", "probe"]}):
+                with self.subTest(service=name, healthcheck=healthcheck):
+                    config = fixture()
+                    if healthcheck is None:
+                        config["services"][name].pop("healthcheck")
+                    else:
+                        config["services"][name]["healthcheck"] = healthcheck
+                    with self.assertRaisesRegex(ValueError, "required healthcheck missing or disabled"):
+                        validate(config)
+
+    @patch("unified.run")
+    def test_check_rejects_interpolation_warning_even_with_successful_exit(self, run):
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps(fixture()),
+            'The "line" variable is not set. Defaulting to a blank string.')
+        with self.assertRaisesRegex(ValueError, "unresolved Compose interpolation"):
+            check()
+
+    @patch("unified.run")
+    def test_check_accepts_valid_resolved_configuration(self, run):
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps(fixture()), "")
+        check()
+        run.assert_called_once_with(["config", "--format", "json"], capture_output=True, text=True)
 
     def test_reject_unsafe_mutations(self):
         mutations = [

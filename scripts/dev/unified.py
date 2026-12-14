@@ -34,6 +34,11 @@ NETWORKS = {
     "web": {"preview-edge", "identity-edge"},
 }
 
+REQUIRED_HEALTHCHECKS = (
+    "postgres", "nats", "ai-engine", "api", "identity-db", "keycloak",
+    "preview-db", "customer-preview", "web",
+)
+
 def run(args, **kwargs):
     # Never let inherited secrets or COMPOSE project/file overrides change the destination.
     env = {k: v for k, v in os.environ.items()
@@ -74,10 +79,13 @@ def validate(config):
             if port.get("host_ip") != "127.0.0.1" or port.get("protocol", "tcp") != "tcp" or pair in seen.get(name, set()):
                 raise ValueError("unsafe published port")
             seen.setdefault(name, set()).add(pair)
-    for name in ("api", "keycloak", "customer-preview", "web"):
-        command = services[name].get("healthcheck", {}).get("test", [])
-        if not command or len(command) < 2:
-            raise ValueError("required healthcheck missing")
+    for name in REQUIRED_HEALTHCHECKS:
+        healthcheck = services[name].get("healthcheck", {})
+        command = healthcheck.get("test", [])
+        if (healthcheck.get("disable") or not isinstance(command, list)
+                or len(command) < 2 or command[0] not in ("CMD", "CMD-SHELL")
+                or not isinstance(command[1], str) or not command[1].strip()):
+            raise ValueError("required healthcheck missing or disabled: " + name)
     identity_check = " ".join(services["keycloak"]["healthcheck"]["test"])
     if "/realms/rpd-customers/.well-known/openid-configuration" not in identity_check or not re.search(r"\$+line\b", identity_check):
         raise ValueError("identity readiness must check discovery and HTTP status")

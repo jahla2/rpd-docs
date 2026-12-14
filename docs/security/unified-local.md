@@ -1,5 +1,11 @@
 # Unified local development — Phase A
 
+## Verified continuation checkpoint — 2026-12-14
+
+Source baseline `9963c2cde24fd0a5fc08c118c049f810f4ca71ae` (111 commits after the December 3 checkpoint) is verified: [Web preview 48418752300](https://github.com/jahla2/rpd-docs/actions/runs/48418752300) passed 92 unit, 268 production browser and 219 development browser tests (579 total, zero failures); [backend CI 48418752397](https://github.com/jahla2/rpd-docs/actions/runs/48418752397) passed all eight jobs; [unified local smoke 48418752229](https://github.com/jahla2/rpd-docs/actions/runs/48418752229), [BFF 48418752405](https://github.com/jahla2/rpd-docs/actions/runs/48418752405), [identity 48418752306](https://github.com/jahla2/rpd-docs/actions/runs/48418752306) and [security source gates 48418752224](https://github.com/jahla2/rpd-docs/actions/runs/48418752224) passed. The prior Keycloak readiness failure is resolved in CI. Unified Phase A automated evidence is green: actual synthetic sign-in, restricted two-tenant read access, legacy OCR API readiness and restart persistence. No real uploads, worker isolation or production acceptance inferred.
+
+U2.04–07 and U4.01–09 are already checked. Official UI/integration/release checklist remains 37/50 (74%); UI-only 37/42 (88.1%); formal IAM 0/28 and SEC 0/18 acceptance remain open. Manual gates U0.04, U1.17, U2.08, U3.03 and U4.10 remain open. New maintenance: require active healthchecks for all nine health-checked unified services, reject missing/disabled/invalid probes and add regression coverage for unsafe probes and unresolved Compose interpolation. New source CI pending; baseline results above are not results for this change. Next: verify maintenance CI, owner/manual UI acceptance and IAM/SEC prerequisite evidence before any further authenticated document processing or Phase B expansion. No backend business logic, public routes, deployment, dependencies, real credentials or production changes.
+
 One explicit synthetic Docker project, rpd-unified-dev. PostgreSQL 16 remains the only authoritative database technology. The original default OCR stack, identity stack and connected preview stack are unchanged. Stop competing local stacks/servers gracefully before starting; do not delete volumes or private fixtures.
 
 ## Startup (Windows CMD or PowerShell)
